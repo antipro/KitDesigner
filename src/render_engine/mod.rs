@@ -1,6 +1,7 @@
 mod catalog;
 mod layout;
 mod render;
+pub mod rust_source;
 pub mod schema;
 
 pub use render::{

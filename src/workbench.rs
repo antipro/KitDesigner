@@ -15,6 +15,7 @@ pub struct Workbench {
     design: crate::render_engine::Node,
     next_node_id: u64,
     selected_node_id: String,
+    document_name: String,
     resize_session: Option<ResizeSession>,
     component_filter: Entity<InputState>,
     _filter_subscription: Subscription,
@@ -46,6 +47,7 @@ impl Workbench {
             design,
             next_node_id,
             selected_node_id,
+            document_name: "Untitled".to_owned(),
             resize_session: None,
             component_filter,
             _filter_subscription: filter_subscription,
@@ -90,6 +92,46 @@ impl Workbench {
         let parent_id = find_parent_id(&self.design, id).unwrap_or_else(|| self.design.id.clone());
         if remove_child(&mut self.design, id) {
             self.selected_node_id = parent_id;
+        }
+    }
+
+    fn save_rust_design(&mut self) {
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("Rust source", &["rs"])
+            .set_file_name("design.rs")
+            .save_file()
+        else {
+            return;
+        };
+        let result = crate::render_engine::rust_source::generate_rust_source(&self.design)
+            .map_err(|error| error.to_string())
+            .and_then(|source| std::fs::write(&path, source).map_err(|error| error.to_string()));
+        if let Err(error) = result {
+            eprintln!("Could not save {}: {error}", path.display());
+        } else {
+            self.document_name = file_title(&path);
+        }
+    }
+
+    fn open_rust_design(&mut self) {
+        let Some(path) = rfd::FileDialog::new()
+            .add_filter("Rust source", &["rs"])
+            .pick_file()
+        else {
+            return;
+        };
+        let result = std::fs::read_to_string(&path)
+            .map_err(|error| error.to_string())
+            .and_then(|source| crate::render_engine::rust_source::parse_rust_source(&source));
+        match result {
+            Ok(design) => {
+                self.selected_node_id = design.id.clone();
+                self.next_node_id = count_nodes(&design) as u64 + 1;
+                self.design = design;
+                self.resize_session = None;
+                self.document_name = file_title(&path);
+            }
+            Err(error) => eprintln!("Could not open {}: {error}", path.display()),
         }
     }
 
@@ -139,6 +181,14 @@ impl Workbench {
     }
 }
 
+fn file_title(path: &std::path::Path) -> String {
+    path.file_stem()
+        .and_then(std::ffi::OsStr::to_str)
+        .filter(|name| !name.is_empty())
+        .unwrap_or("Untitled")
+        .to_owned()
+}
+
 fn default_component_size(node: &crate::render_engine::Node) -> (f32, f32) {
     use crate::render_engine::ComponentType;
     match &node.component_type {
@@ -166,6 +216,10 @@ fn default_component_size(node: &crate::render_engine::Node) -> (f32, f32) {
             _ => (200., 80.),
         },
     }
+}
+
+fn count_nodes(node: &crate::render_engine::Node) -> usize {
+    1 + node.children.iter().map(count_nodes).sum::<usize>()
 }
 
 #[derive(Clone, Copy)]
@@ -677,7 +731,7 @@ impl Render for Workbench {
                             .border_b_1()
                             .child(
                                 ToolbarGroup::new("workspace-title")
-                                    .content(div().child(Label::new("Untitled"))),
+                                    .content(div().child(Label::new(self.document_name.clone()))),
                             )
                             .content(div().flex_1())
                             .child(
@@ -694,14 +748,21 @@ impl Render for Workbench {
                                             .icon(IconName::Folder)
                                             .large()
                                             .label("Open")
-                                            .on_click(|_, _, _| println!("Open clicked")),
+                                            .on_click(cx.listener(|this, _, _, cx| {
+                                                this.open_rust_design();
+                                                cx.notify();
+                                            })),
                                     )
                                     .child(
                                         Button::new("save-file")
                                             .icon(IconName::File)
                                             .large()
                                             .label("Save")
-                                            .on_click(|_, _, _| println!("Save clicked")),
+                                            .on_click(
+                                                cx.listener(|this, _, _, _| {
+                                                    this.save_rust_design()
+                                                }),
+                                            ),
                                     )
                                     .child(
                                         Button::new("preview-file")
