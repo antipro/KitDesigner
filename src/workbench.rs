@@ -152,6 +152,11 @@ impl Workbench {
             .and_then(|source| std::fs::write(&path, source).map_err(|error| error.to_string()));
         if let Err(error) = result {
             eprintln!("Could not save {}: {error}", path.display());
+            rfd::MessageDialog::new()
+                .set_level(rfd::MessageLevel::Error)
+                .set_title("Could not export Rust layout")
+                .set_description(error)
+                .show();
         } else {
             self.document_name = file_title(&path);
         }
@@ -170,7 +175,7 @@ impl Workbench {
         match result {
             Ok(design) => {
                 self.selected_node_id = design.id.clone();
-                self.next_node_id = count_nodes(&design) as u64 + 1;
+                self.next_node_id = next_available_node_id(&design);
                 self.design = design;
                 self.resize_session = None;
                 self.document_name = file_title(&path);
@@ -262,8 +267,21 @@ fn default_component_size(node: &crate::render_engine::Node) -> (f32, f32) {
     }
 }
 
-fn count_nodes(node: &crate::render_engine::Node) -> usize {
-    1 + node.children.iter().map(count_nodes).sum::<usize>()
+fn next_available_node_id(node: &crate::render_engine::Node) -> u64 {
+    fn max_id(node: &crate::render_engine::Node) -> u64 {
+        let current = node
+            .id
+            .strip_prefix("node-")
+            .and_then(|id| id.parse::<u64>().ok())
+            .unwrap_or(0);
+        node.children
+            .iter()
+            .map(max_id)
+            .max()
+            .unwrap_or(0)
+            .max(current)
+    }
+    max_id(node) + 1
 }
 
 #[derive(Clone, Copy)]
@@ -1139,6 +1157,12 @@ mod tests {
         root.children.insert(index, moving);
         assert_eq!(root.children[0].id, "first");
         assert_eq!(root.children[0].props.width, Some(177.));
+    }
+
+    #[std::prelude::v1::test]
+    fn imported_nodes_do_not_reuse_existing_component_ids() {
+        let tree = Node::container("root", vec![Node::button("node-42", "OK")]);
+        assert_eq!(next_available_node_id(&tree), 43);
     }
 
     #[std::prelude::v1::test]

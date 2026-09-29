@@ -1,6 +1,8 @@
 use super::schema::{ComponentType, CrossAxisAlignment, FlexDirection, MainAxisAlignment, Node};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
+// Import compatibility only. The generator never writes these old embedded IDs.
 const NODE_ID_PREFIX: &str = "__kit_designer_node__";
 const LEGACY_METADATA_PREFIX: &str = "// kit-designer-schema: ";
 
@@ -13,13 +15,47 @@ struct NodeMarker {
 
 /// Generates a single public GPUI layout function. Opening the result parses this expression tree.
 pub fn generate_rust_source(root: &Node) -> Result<String, String> {
-    let mut source = String::from(
-        "use gpui::{InteractiveElement, ParentElement, Styled};\n\npub fn design() -> impl gpui::IntoElement {\n",
-    );
-    write_node(root, 1, &mut source)?;
-    source.push_str("\n}\n");
+    let mut textareas = Vec::new();
+    collect_textareas(root, &mut textareas);
+    let fields: HashMap<String, String> = textareas
+        .iter()
+        .enumerate()
+        .map(|(index, id)| (id.clone(), format!("textarea_{}", index + 1)))
+        .collect();
+    let mut source = String::from("use gpui::{ParentElement, Styled};\n\n");
+    if fields.is_empty() {
+        source.push_str("pub fn design() -> impl gpui::IntoElement {\n");
+        write_node(root, 1, &fields, &mut source)?;
+        source.push_str("\n}\n");
+    } else {
+        source.push_str("use gpui::AppContext as _;\n\npub struct Design {\n");
+        for id in &textareas {
+            source.push_str(&format!(
+                "    {}: gpui::Entity<gpui_component::input::TextareaState>,\n",
+                fields[id]
+            ));
+        }
+        source.push_str("}\n\nimpl Design {\n    pub fn new(window: &mut gpui::Window, cx: &mut gpui::Context<Self>) -> Self {\n        Self {\n");
+        for id in &textareas {
+            source.push_str(&format!("            {}: cx.new(|cx| gpui_component::input::TextareaState::new(window, cx)),\n", fields[id]));
+        }
+        source.push_str("        }\n    }\n}\n\nimpl gpui::Render for Design {\n    fn render(&mut self, _window: &mut gpui::Window, _cx: &mut gpui::Context<Self>) -> impl gpui::IntoElement {\n");
+        write_node(root, 2, &fields, &mut source)?;
+        source.push_str("\n    }\n}\n");
+    }
     let syntax = syn::parse_file(&source).map_err(|error| error.to_string())?;
     Ok(prettyplease::unparse(&syntax))
+}
+
+fn collect_textareas(node: &Node, result: &mut Vec<String>) {
+    if node.component_type == ComponentType::CatalogComponent
+        && node.props.component_name.as_deref() == Some("Textarea")
+    {
+        result.push(node.id.clone());
+    }
+    for child in &node.children {
+        collect_textareas(child, result);
+    }
 }
 
 /// Parses the GPUI expression tree emitted by this editor. Legacy schema comments remain importable.
@@ -35,13 +71,51 @@ pub fn parse_rust_source(source: &str) -> Result<Node, String> {
             _ => None,
         })
         .collect();
-    if public_functions.len() != 1 || public_functions[0].sig.ident != "design" {
-        return Err("Expected exactly one public function named `design`.".to_owned());
-    }
-
-    let design_fn = public_functions[0];
-    let expression = design_fn
-        .block
+    let public_designs: Vec<_> = file
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            syn::Item::Struct(value)
+                if matches!(value.vis, syn::Visibility::Public(_)) && value.ident == "Design" =>
+            {
+                Some(value)
+            }
+            _ => None,
+        })
+        .collect();
+    let block = if public_functions.len() == 1
+        && public_functions[0].sig.ident == "design"
+        && public_designs.is_empty()
+    {
+        &public_functions[0].block
+    } else if public_functions.is_empty() && public_designs.len() == 1 {
+        let render = file.items.iter().find_map(|item| {
+            let syn::Item::Impl(item) = item else {
+                return None;
+            };
+            let (_, trait_path, _) = item.trait_.as_ref()?;
+            if !trait_path.is_ident("Render") && trait_path.segments.last()?.ident != "Render" {
+                return None;
+            }
+            let syn::Type::Path(ty) = item.self_ty.as_ref() else {
+                return None;
+            };
+            if ty.path.segments.last()?.ident != "Design" {
+                return None;
+            }
+            item.items.iter().find_map(|item| match item {
+                syn::ImplItem::Fn(method) if method.sig.ident == "render" => Some(&method.block),
+                _ => None,
+            })
+        });
+        render
+            .ok_or_else(|| "Public `Design` needs a `Render::render` implementation.".to_owned())?
+    } else {
+        return Err(
+            "Expected one public `design` function or one public `Design` view struct.".to_owned(),
+        );
+    };
+    let expression = block
         .stmts
         .last()
         .and_then(|statement| match statement {
@@ -52,8 +126,11 @@ pub fn parse_rust_source(source: &str) -> Result<Node, String> {
             "The `design` function has no returned GPUI layout expression.".to_owned()
         })?;
 
-    let parse_error = match parse_node_expression(expression, None) {
-        Ok(node) => return Ok(node),
+    let parse_error = match parse_node_expression(expression, None, true) {
+        Ok(mut node) => {
+            assign_missing_ids(&mut node);
+            return Ok(node);
+        }
         Err(error) => error,
     };
 
@@ -64,13 +141,26 @@ pub fn parse_rust_source(source: &str) -> Result<Node, String> {
         .ok_or_else(|| format!("Could not parse the GPUI layout expression: {parse_error}"))?;
     let legacy: Node = serde_json::from_str(legacy_json)
         .map_err(|error| format!("Invalid legacy Kit Designer schema: {error}"))?;
-    parse_node_expression(expression, Some(&legacy)).map_err(|error| {
+    let mut node = parse_node_expression(expression, Some(&legacy), true).map_err(|error| {
         format!("Could not reverse-parse the legacy GPUI layout expression: {error}")
-    })
+    })?;
+    assign_missing_ids(&mut node);
+    Ok(node)
 }
 
-fn write_node(node: &Node, depth: usize, out: &mut String) -> Result<(), String> {
+fn write_node(
+    node: &Node,
+    depth: usize,
+    fields: &HashMap<String, String>,
+    out: &mut String,
+) -> Result<(), String> {
     use std::fmt::Write as _;
+    if !node.props.component_attributes.is_empty() {
+        return Err(format!(
+            "Cannot export {}: component-specific attributes have no Rust builder mapping.",
+            node.id
+        ));
+    }
     let indent = "    ".repeat(depth);
     match &node.component_type {
         ComponentType::Button => write!(
@@ -89,7 +179,35 @@ fn write_node(node: &Node, depth: usize, out: &mut String) -> Result<(), String>
             )
             .unwrap();
         }
-        _ => write!(out, "{indent}gpui::div().id({})", rust_string(&node.id)).unwrap(),
+        ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("Avatar") =>
+        {
+            write!(
+                out,
+                "{indent}gpui_component::avatar::Avatar::new().name(\"Jane Doe\")"
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("Textarea") =>
+        {
+            let field = fields
+                .get(&node.id)
+                .ok_or_else(|| format!("Missing Textarea state for {}", node.id))?;
+            write!(
+                out,
+                "{indent}gpui_component::input::Textarea::new(&self.{field})"
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent => {
+            return Err(format!(
+                "Cannot export {} ({}): a real GPUI component constructor and possibly retained state are required; exporting a placeholder Div would be incorrect.",
+                node.id,
+                node.props.component_name.as_deref().unwrap_or("unknown")
+            ));
+        }
+        _ => write!(out, "{indent}gpui::div()").unwrap(),
     }
 
     for (method, value) in [
@@ -154,17 +272,12 @@ fn write_node(node: &Node, depth: usize, out: &mut String) -> Result<(), String>
         });
     if matches!(node.component_type, ComponentType::Button) {
         write!(out, ".label({})", rust_string(display_label)).unwrap();
-    } else if matches!(node.component_type, ComponentType::Text)
-        || matches!(node.component_type, ComponentType::CatalogComponent)
-            && node.props.component_name.as_deref() != Some("Alert")
-    {
-        // Stateful Kit controls need an owning Entity, which this stateless function
-        // cannot create. Their fallback is an ordinary labeled GPUI div, not metadata.
+    } else if matches!(node.component_type, ComponentType::Text) {
         write!(out, ".child({})", rust_string(display_label)).unwrap();
     }
     for child in &node.children {
         out.push_str("\n.child(\n");
-        write_node(child, depth + 1, out)?;
+        write_node(child, depth + 1, fields, out)?;
         out.push_str("\n)");
     }
     Ok(())
@@ -182,7 +295,11 @@ fn is_layout_node(node: &Node) -> bool {
     })
 }
 
-fn parse_node_expression(expression: &syn::Expr, hint: Option<&Node>) -> Result<Node, String> {
+fn parse_node_expression(
+    expression: &syn::Expr,
+    hint: Option<&Node>,
+    is_root: bool,
+) -> Result<Node, String> {
     let calls = method_calls(expression)?;
     let (constructor, constructor_id) = node_constructor(expression)?;
     let element_id = calls
@@ -190,38 +307,39 @@ fn parse_node_expression(expression: &syn::Expr, hint: Option<&Node>) -> Result<
         .find(|(method, _)| *method == "id")
         .and_then(|(_, args)| args.first())
         .and_then(string_literal)
-        .or(constructor_id)
-        .ok_or_else(|| "A GPUI node is missing an ID.".to_owned())?;
+        .or(constructor_id);
     let marker = element_id
-        .strip_prefix(NODE_ID_PREFIX)
+        .as_deref()
+        .and_then(|id| id.strip_prefix(NODE_ID_PREFIX))
         .map(|marker_json| {
             serde_json::from_str::<NodeMarker>(marker_json)
                 .map_err(|error| format!("Invalid Kit Designer node marker: {error}"))
         })
         .transpose()?;
     let hint = hint.and_then(|root| {
-        find_hint_node(
-            root,
-            marker
-                .as_ref()
-                .map_or(element_id.as_str(), |value| value.id.as_str()),
-        )
+        marker
+            .as_ref()
+            .map(|value| value.id.as_str())
+            .or(element_id.as_deref())
+            .and_then(|id| find_hint_node(root, id))
+            .or_else(|| is_root.then_some(root))
     });
     let component_type = marker
         .as_ref()
         .map(|value| value.component_type.clone())
         .or_else(|| match constructor {
             "Button" => Some(ComponentType::Button),
-            "Alert" => Some(ComponentType::CatalogComponent),
+            "Alert" | "Avatar" | "Textarea" => Some(ComponentType::CatalogComponent),
             _ => None,
         })
         .or_else(|| hint.map(|node| node.component_type.clone()))
-        .unwrap_or_else(|| infer_component_type(&element_id, &calls));
+        .unwrap_or_else(|| infer_component_type(is_root, element_id.is_some(), &calls));
     let id = marker
         .as_ref()
         .map(|value| value.id.clone())
         .or_else(|| hint.map(|node| node.id.clone()))
-        .unwrap_or(element_id);
+        .or(element_id)
+        .unwrap_or_default();
     let mut node = hint
         .cloned()
         .unwrap_or_else(|| Node::new(id.clone(), component_type.clone()));
@@ -231,7 +349,9 @@ fn parse_node_expression(expression: &syn::Expr, hint: Option<&Node>) -> Result<
         .as_ref()
         .and_then(|value| value.component_name.clone())
         .or_else(|| hint.and_then(|node| node.props.component_name.clone()))
-        .or_else(|| (constructor == "Alert").then(|| "Alert".to_owned()));
+        .or_else(|| {
+            matches!(constructor, "Alert" | "Avatar" | "Textarea").then(|| constructor.to_owned())
+        });
     node.children.clear();
     node.props.width = None;
     node.props.height = None;
@@ -281,11 +401,14 @@ fn parse_node_expression(expression: &syn::Expr, hint: Option<&Node>) -> Result<
                     && button_label(child).is_some()
                 {
                     node.props.label = button_label(child);
-                } else if let Some(child_id) = element_id_for_expression(child) {
-                    let child_hint = hint.and_then(|parent| find_hint_node(parent, &child_id));
-                    children.push(parse_node_expression(child, child_hint)?);
+                } else if node_constructor(child).is_ok() {
+                    let child_hint = element_id_for_expression(child)
+                        .and_then(|id| hint.and_then(|parent| find_hint_node(parent, &id)));
+                    children.push(parse_node_expression(child, child_hint, false)?);
                 } else {
-                    node.props.label = string_literal(child);
+                    node.props.label = Some(string_literal(child).ok_or_else(|| {
+                        format!("Unsupported child expression in GPUI node `{}`.", node.id)
+                    })?);
                 }
             }
             _ => {}
@@ -343,6 +466,22 @@ fn node_constructor(expression: &syn::Expr) -> Result<(&str, Option<String>), St
         {
             Ok(("Alert", call.args.first().and_then(string_literal)))
         }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
+                && module == "avatar"
+                && component == "Avatar"
+                && constructor == "new" =>
+        {
+            Ok(("Avatar", None))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
+                && module == "input"
+                && component == "Textarea"
+                && constructor == "new" =>
+        {
+            Ok(("Textarea", None))
+        }
         _ => Err(format!(
             "Unsupported GPUI constructor `{}`.",
             segments.join("::")
@@ -350,9 +489,20 @@ fn node_constructor(expression: &syn::Expr) -> Result<(&str, Option<String>), St
     }
 }
 
-fn infer_component_type(id: &str, calls: &[MethodCall<'_>]) -> ComponentType {
-    if id == "root" {
+fn infer_component_type(is_root: bool, has_id: bool, calls: &[MethodCall<'_>]) -> ComponentType {
+    if is_root {
         return ComponentType::Container;
+    }
+    if has_id
+        && calls.iter().any(|(method, args)| {
+            *method == "child"
+                && args
+                    .first()
+                    .and_then(string_literal)
+                    .is_some_and(|value| is_catalog_label(&value))
+        })
+    {
+        return ComponentType::CatalogComponent;
     }
     if calls.iter().any(|(method, _)| *method == "flex") {
         return ComponentType::Div;
@@ -366,11 +516,6 @@ fn infer_component_type(id: &str, calls: &[MethodCall<'_>]) -> ComponentType {
         };
         if button_label(child).is_some() {
             return ComponentType::Button;
-        }
-        if let Some(label) = string_literal(child) {
-            if is_catalog_label(&label) {
-                return ComponentType::CatalogComponent;
-            }
         }
     }
     ComponentType::Text
@@ -392,11 +537,14 @@ fn is_catalog_label(label: &str) -> bool {
             | "Collapsible"
             | "Combobox"
             | "Command"
+            | "ColorPicker"
             | "DataTable"
+            | "DatePicker"
             | "DescriptionList"
             | "Dialog"
             | "Dock"
             | "DropdownButton"
+            | "Editor"
             | "Form"
             | "GroupBox"
             | "Icon"
@@ -409,10 +557,14 @@ fn is_catalog_label(label: &str) -> bool {
             | "Marker"
             | "Menu"
             | "Message"
+            | "MessageScroller"
             | "Notification"
+            | "NumberInput"
+            | "OtpInput"
             | "Pagination"
             | "Popover"
             | "Progress"
+            | "Questionnaire"
             | "Radio"
             | "Rating"
             | "Resizable"
@@ -424,6 +576,7 @@ fn is_catalog_label(label: &str) -> bool {
             | "Shimmer"
             | "Sidebar"
             | "Skeleton"
+            | "Slider"
             | "Spinner"
             | "StatusBar"
             | "Stepper"
@@ -435,6 +588,7 @@ fn is_catalog_label(label: &str) -> bool {
             | "Textarea"
             | "TextView"
             | "Theme"
+            | "TimeField"
             | "Toggle"
             | "Toolbar"
             | "Tooltip"
@@ -482,6 +636,39 @@ fn find_hint_node<'a>(root: &'a Node, id: &str) -> Option<&'a Node> {
     root.children
         .iter()
         .find_map(|child| find_hint_node(child, id))
+}
+
+fn assign_missing_ids(root: &mut Node) {
+    use std::collections::HashSet;
+    fn collect(node: &Node, ids: &mut HashSet<String>) {
+        if !node.id.is_empty() {
+            ids.insert(node.id.clone());
+        }
+        for child in &node.children {
+            collect(child, ids);
+        }
+    }
+    fn assign(node: &mut Node, ids: &mut HashSet<String>, next: &mut usize) {
+        if node.id.is_empty() {
+            loop {
+                let candidate = format!("node-{next}");
+                *next += 1;
+                if ids.insert(candidate.clone()) {
+                    node.id = candidate;
+                    break;
+                }
+            }
+        }
+        for child in &mut node.children {
+            assign(child, ids, next);
+        }
+    }
+    if root.id.is_empty() {
+        root.id = "root".to_owned();
+    }
+    let mut ids = HashSet::new();
+    collect(root, &mut ids);
+    assign(root, &mut ids, &mut 1);
 }
 
 fn string_literal(expression: &syn::Expr) -> Option<String> {
@@ -547,6 +734,45 @@ fn rust_string(value: &str) -> String {
 mod tests {
     use super::*;
 
+    #[allow(dead_code)]
+    fn direct_components_compile() -> impl gpui::IntoElement {
+        use gpui::{ParentElement, Styled};
+        gpui::div()
+            .flex()
+            .child(
+                gpui_component::button::Button::new("submit")
+                    .w(gpui::px(120.))
+                    .label("Save"),
+            )
+            .child(gpui_component::alert::Alert::info("notice", "Saved").w(gpui::px(320.)))
+    }
+
+    #[allow(dead_code)]
+    struct StatefulDesignProbe {
+        textarea: gpui::Entity<gpui_component::input::TextareaState>,
+    }
+    #[allow(dead_code)]
+    impl StatefulDesignProbe {
+        fn new(window: &mut gpui::Window, cx: &mut gpui::Context<Self>) -> Self {
+            use gpui::AppContext as _;
+            Self {
+                textarea: cx.new(|cx| gpui_component::input::TextareaState::new(window, cx)),
+            }
+        }
+    }
+    impl gpui::Render for StatefulDesignProbe {
+        fn render(
+            &mut self,
+            _: &mut gpui::Window,
+            _: &mut gpui::Context<Self>,
+        ) -> impl gpui::IntoElement {
+            use gpui::{ParentElement, Styled};
+            gpui::div()
+                .child(gpui_component::input::Textarea::new(&self.textarea).w(gpui::px(240.)))
+                .child(gpui_component::avatar::Avatar::new().name("Jane Doe"))
+        }
+    }
+
     #[test]
     fn generated_expression_tree_round_trips_structure_and_properties() {
         let mut div = Node::new("panel", ComponentType::Div);
@@ -554,33 +780,94 @@ mod tests {
         div.props.height = Some(252.);
         div.props.flex_direction = Some(FlexDirection::Row);
         div.props.gap = Some(12.);
-        let mut textarea = Node::catalog_component("field", "Textarea");
-        textarea.props.width = Some(240.);
-        div.children.push(textarea);
+        let mut text = Node::text("field", "Hello");
+        text.props.width = Some(240.);
+        div.children.push(text);
         div.children.push(Node::button("submit", "Save"));
+        div.children
+            .push(Node::catalog_component("notice", "Alert"));
         let design = Node::container("root", vec![div]);
 
         let source = generate_rust_source(&design).unwrap();
         assert!(!source.contains("kit-designer-schema:"));
         assert!(!source.contains("//"));
+        assert!(!source.contains("__kit_designer_node__"));
+        assert!(!source.contains(".id("));
+        assert_eq!(source.matches("gpui::div()").count(), 3);
+        assert!(source.contains("gpui_component::button::Button::new(\"submit\")"));
+        assert!(source.contains("gpui_component::alert::Alert::info("));
         let restored = parse_rust_source(&source).unwrap();
         let panel = &restored.children[0];
-        assert_eq!(panel.id, "panel");
+        assert_eq!(panel.id, "node-1");
         assert_eq!(panel.props.width, Some(340.));
         assert!(matches!(
             panel.props.flex_direction,
             Some(FlexDirection::Row)
         ));
-        assert_eq!(
-            panel.children[0].props.component_name.as_deref(),
-            Some("Textarea")
-        );
+        assert_eq!(panel.children[0].props.label.as_deref(), Some("Hello"));
         assert_eq!(panel.children[1].props.label.as_deref(), Some("Save"));
+        assert_eq!(
+            panel.children[2].props.component_name.as_deref(),
+            Some("Alert")
+        );
 
         // Import follows the GPUI expression itself, not a serialized schema copy.
         let edited_source = source.replace(".w(gpui::px(340))", ".w(gpui::px(510))");
         let edited = parse_rust_source(&edited_source).unwrap();
         assert_eq!(edited.children[0].props.width, Some(510.));
+    }
+
+    #[test]
+    fn stateful_textarea_and_direct_components_round_trip_without_metadata() {
+        let mut design = Node::container(
+            "root",
+            vec![Node::container(
+                "panel",
+                vec![
+                    Node::catalog_component("field", "Textarea"),
+                    Node::button("submit", "Save"),
+                    Node::catalog_component("notice", "Alert"),
+                    Node::catalog_component("portrait", "Avatar"),
+                ],
+            )],
+        );
+        design.children[0].children[0].props.width = Some(240.);
+        let source = generate_rust_source(&design).unwrap();
+        assert!(source.contains("pub struct Design"));
+        assert!(source.contains("impl gpui::Render for Design"));
+        assert!(source.contains("TextareaState::new(window, cx)"));
+        assert!(source.contains("Textarea::new(&self.textarea_1)"));
+        assert!(source.contains("Avatar::new().name(\"Jane Doe\")"));
+        assert!(!source.contains("pub fn design()"));
+        assert!(!source.contains("__kit_designer_node__"));
+        assert!(!source.contains("//"));
+        assert_eq!(source.matches("gpui::div()").count(), 2);
+        let restored = parse_rust_source(&source).unwrap();
+        let children = &restored.children[0].children;
+        assert_eq!(
+            children
+                .iter()
+                .map(|node| node.props.component_name.as_deref())
+                .collect::<Vec<_>>(),
+            vec![Some("Textarea"), None, Some("Alert"), Some("Avatar")]
+        );
+        assert_eq!(children[1].props.label.as_deref(), Some("Save"));
+        let edited = source.replace(".w(gpui::px(240))", ".w(gpui::px(310))");
+        assert_eq!(
+            parse_rust_source(&edited).unwrap().children[0].children[0]
+                .props
+                .width,
+            Some(310.)
+        );
+    }
+
+    #[test]
+    fn plain_text_equal_to_a_component_name_stays_text() {
+        let design = Node::container("root", vec![Node::text("title", "Alert")]);
+        let source = generate_rust_source(&design).unwrap();
+        let restored = parse_rust_source(&source).unwrap();
+        assert_eq!(restored.children[0].component_type, ComponentType::Text);
+        assert_eq!(restored.children[0].props.label.as_deref(), Some("Alert"));
     }
 
     #[test]
