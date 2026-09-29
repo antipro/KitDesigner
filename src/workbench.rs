@@ -1,10 +1,15 @@
 use gpui::*;
 use gpui_component::{
-    Icon, IconName, Side, h_flex,
+    Icon, IconName, Side, Sizable,
+    button::{Button, ButtonVariants},
+    h_flex,
+    label::{HighlightsMatch, Label},
     separator::Separator,
     sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarMenuItem},
+    toolbar::{Toolbar, ToolbarGroup},
     v_flex,
 };
+use gpui_kit::assets::IconName as AssetIconName;
 
 /// Main application sidebar and its accompanying workspace content area.
 pub fn workspace_sidebar() -> impl IntoElement {
@@ -129,12 +134,45 @@ pub fn workspace_sidebar() -> impl IntoElement {
                 .size_full()
                 .min_w_0()
                 .child(
-                    h_flex()
-                        .h_12()
-                        .items_center()
-                        .px_4()
+                    Toolbar::new("main-toolbar")
+                        .w_full()
                         .border_b_1()
-                        .child("Kit Designer"),
+                        .child(
+                            ToolbarGroup::new("workspace-title")
+                                .content(div().child(Label::new("Unknown"))),
+                        )
+                        .content(div().flex_1())
+                        .child(
+                            ToolbarGroup::new("workspace-actions")
+                                .gap_1()
+                                .child(
+                                    Button::new("new-file")
+                                        .icon(IconName::Plus)
+                                        .label("New")
+                                        .on_click(|_, _, _| println!("New clicked")),
+                                )
+                                .child(
+                                    Button::new("open-file")
+                                        .primary()
+                                        .large()
+                                        .label("Open")
+                                        .on_click(|_, _, _| println!("Open clicked")),
+                                )
+                                .child(
+                                    Button::new("save-file")
+                                        .icon(AssetIconName::Save)
+                                        .large()
+                                        .label("Save")
+                                        .on_click(|_, _, _| println!("Save clicked")),
+                                )
+                                .child(
+                                    Button::new("preview-file")
+                                        .primary()
+                                        .large()
+                                        .label("Preview")
+                                        .on_click(|_, _, _| println!("Preview clicked")),
+                                ),
+                        ),
                 )
                 .child(Separator::horizontal())
                 .child(
