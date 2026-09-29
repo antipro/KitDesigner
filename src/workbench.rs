@@ -10,7 +10,6 @@ use gpui_component::{
     toolbar::{Toolbar, ToolbarGroup},
     v_flex,
 };
-use gpui_kit::assets::IconName as AssetIconName;
 
 pub struct Workbench {
     design: crate::render_engine::Node,
@@ -469,7 +468,8 @@ impl Render for Workbench {
                         v_flex().flex_1().items_center().justify_center().child(
                             div()
                                 .id("design-canvas")
-                                .w(px(760.))
+                                .w_full()
+                                .max_w(px(760.))
                                 .p(px(32.))
                                 .rounded(px(12.))
                                 .border_1()
@@ -487,18 +487,13 @@ impl Render for Workbench {
             )
             .child(
                 v_flex()
-                    .absolute()
-                    .right(px(12.))
-                    .top(px(60.))
                     .w(px(286.))
-                    .max_h(px(620.))
+                    .h_full()
                     .p_3()
                     .gap_3()
-                    .rounded(px(8.))
-                    .border_1()
+                    .border_l_1()
                     .border_color(rgb(0xe2e8f0))
                     .bg(rgb(0xffffff))
-                    .shadow_lg()
                     .child(Label::new("Properties"))
                     .child(
                         v_flex()
