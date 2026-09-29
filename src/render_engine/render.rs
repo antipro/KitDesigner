@@ -68,23 +68,23 @@ pub fn render_node(
         }
     };
 
-    let selected = node.id == selected_node_id;
     let click_handler = make_click_handler(node.id.clone());
-    let wrapper = div()
+    let mut wrapper = div()
         .id(format!("node-frame-{}", node.id))
         .child(content)
-        .capture_any_mouse_down(move |event, window, cx| click_handler(event, window, cx))
-        .border_1()
-        .border_color(if selected {
-            rgb(0x2563eb)
-        } else {
-            rgb(0x000000).opacity(0.)
-        });
-    let mut wrapper = if node.children.is_empty() {
-        wrapper.hover(|this| this.border_color(rgb(0x94a3b8)))
-    } else {
-        wrapper
-    };
+        .capture_any_mouse_down(move |event, window, cx| click_handler(event, window, cx));
+    if !is_root {
+        wrapper = wrapper
+            .border_1()
+            .border_color(if node.id == selected_node_id {
+                rgb(0x2563eb)
+            } else {
+                rgb(0x000000).opacity(0.)
+            });
+        if node.children.is_empty() {
+            wrapper = wrapper.hover(|this| this.border_color(rgb(0x94a3b8)));
+        }
+    }
     if is_layout_node(node) {
         let drop_handler = make_drop_handler(node.id.clone());
         wrapper = wrapper

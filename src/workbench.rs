@@ -584,37 +584,52 @@ impl Render for Workbench {
                     .child(Separator::horizontal())
                     .child(
                         // Render Engine
-                        v_flex().flex_1().items_center().justify_center().child(
-                            div()
-                                .id("design-canvas")
-                                .w_full()
-                                .max_w(px(760.))
-                                .p(px(32.))
-                                .rounded(px(12.))
-                                .border_1()
-                                .border_color(rgb(0xd1d5db))
-                                .bg(rgb(0xffffff))
-                                .child(crate::render_engine::render_node(
-                                    &self.design,
-                                    &self.selected_node_id,
-                                    true,
-                                    &make_click_handler,
-                                    &make_drop_handler,
-                                ))
-                                .on_drop(cx.listener(
-                                    |this,
-                                     dragged: &crate::render_engine::DraggedComponent,
-                                     _,
-                                     cx| {
-                                        let crate::render_engine::DraggedComponent::Catalog(name) =
-                                            dragged;
-                                        let root_id = this.design.id.clone();
-                                        this.add_catalog_component_to(name.clone(), &root_id);
-                                        cx.notify();
-                                    },
-                                ))
-                                .hover(|this| this.border_color(rgb(0x2563eb))),
-                        ),
+                        v_flex()
+                            .flex_1()
+                            .w_full()
+                            .min_h_0()
+                            .items_center()
+                            .justify_center()
+                            .child(
+                                div()
+                                    .id("design-canvas")
+                                    .w_full()
+                                    .max_w(px(900.))
+                                    .h_full()
+                                    .min_h(px(320.))
+                                    .p(px(32.))
+                                    .bg(rgb(0xffffff))
+                                    .can_drop(|drag, _, _| {
+                                        drag.is::<crate::render_engine::DraggedComponent>()
+                                    })
+                                    .drag_over::<crate::render_engine::DraggedComponent>(
+                                        |style, _, _, _| {
+                                            style.border_1().border_color(rgb(0x2563eb))
+                                        },
+                                    )
+                                    .when(!self.design.children.is_empty(), |canvas| {
+                                        canvas.child(crate::render_engine::render_node(
+                                            &self.design,
+                                            &self.selected_node_id,
+                                            true,
+                                            &make_click_handler,
+                                            &make_drop_handler,
+                                        ))
+                                    })
+                                    .on_drop(cx.listener(
+                                        |this,
+                                         dragged: &crate::render_engine::DraggedComponent,
+                                         _,
+                                         cx| {
+                                            let crate::render_engine::DraggedComponent::Catalog(
+                                                name,
+                                            ) = dragged;
+                                            let root_id = this.design.id.clone();
+                                            this.add_catalog_component_to(name.clone(), &root_id);
+                                            cx.notify();
+                                        },
+                                    )),
+                            ),
                     ),
             )
             .child(
