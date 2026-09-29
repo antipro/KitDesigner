@@ -1,7 +1,7 @@
 use gpui::{InteractiveElement, prelude::FluentBuilder, *};
 use gpui_component::{
     Collapsible, Icon, IconName, Side, Sizable,
-    button::{Button, ButtonVariants},
+    button::Button,
     h_flex,
     input::{Input, InputState},
     label::Label,
@@ -207,29 +207,6 @@ fn can_contain_children(node: &crate::render_engine::Node) -> bool {
     })
 }
 
-fn collect_nodes<'a>(
-    node: &'a crate::render_engine::Node,
-    depth: usize,
-    out: &mut Vec<(String, String)>,
-) {
-    let label = node
-        .props
-        .component_name
-        .as_deref()
-        .or(node.props.label.as_deref())
-        .unwrap_or(match &node.component_type {
-            crate::render_engine::ComponentType::Container => "Container",
-            crate::render_engine::ComponentType::Div => "Div",
-            crate::render_engine::ComponentType::Button => "Button",
-            crate::render_engine::ComponentType::Text => "Text",
-            crate::render_engine::ComponentType::CatalogComponent => "Component",
-        });
-    out.push((node.id.clone(), format!("{}{}", "  ".repeat(depth), label)));
-    for child in &node.children {
-        collect_nodes(child, depth + 1, out);
-    }
-}
-
 fn attribute_rows(node: &crate::render_engine::Node) -> Vec<(String, String)> {
     use crate::render_engine::{
         ComponentType, CrossAxisAlignment, FlexDirection, MainAxisAlignment,
@@ -421,9 +398,6 @@ impl Render for Workbench {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let query = self.component_filter.read(cx).value().to_lowercase();
         let selected = find_node(&self.design, &self.selected_node_id).cloned();
-        let selected_id = self.selected_node_id.clone();
-        let mut nodes = Vec::new();
-        collect_nodes(&self.design, 0, &mut nodes);
         let make_click_handler = |id: String| {
             let handler = cx.listener(move |this, _: &MouseDownEvent, _, cx| {
                 this.selected_node_id = id.clone();
@@ -646,22 +620,6 @@ impl Render for Workbench {
                     .border_color(rgb(0xe2e8f0))
                     .bg(rgb(0xffffff))
                     .child(Label::new("Properties"))
-                    .child(
-                        v_flex()
-                            .gap_1()
-                            .max_h(px(180.))
-                            .children(nodes.into_iter().map(|(id, label)| {
-                                let selected_item = id == selected_id;
-                                Button::new(format!("select-node-{id}"))
-                                    .small()
-                                    .when(selected_item, |button| button.primary())
-                                    .label(label)
-                                    .on_click(cx.listener(move |this, _, _, cx| {
-                                        this.selected_node_id = id.clone();
-                                        cx.notify();
-                                    }))
-                            })),
-                    )
                     .when_some(selected, |panel, node| {
                         let id = node.id.clone();
                         let name = node
