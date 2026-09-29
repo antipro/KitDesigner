@@ -1,15 +1,8 @@
 use gpui::*;
 use gpui_component::*;
 
+mod render_engine;
 mod workbench;
-
-struct App;
-
-impl Render for App {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().child(workbench::workspace_sidebar())
-    }
-}
 
 fn main() {
     gpui_platform::application().run(move |cx| {
@@ -26,7 +19,7 @@ fn main() {
                     ..Default::default()
                 },
                 |window, cx| {
-                    let view = cx.new(|_| App);
+                    let view = cx.new(|_| workbench::Workbench::new());
                     cx.new(|cx| Root::new(view, window, cx))
                 },
             )
