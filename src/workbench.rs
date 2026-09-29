@@ -176,6 +176,7 @@ pub fn workspace_sidebar() -> impl IntoElement {
                 )
                 .child(Separator::horizontal())
                 .child(
+                    // Render Engine
                     v_flex()
                         .flex_1()
                         .items_center()
