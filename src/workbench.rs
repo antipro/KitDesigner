@@ -2,10 +2,12 @@ use gpui::{InteractiveElement, prelude::FluentBuilder, *};
 use gpui_component::{
     Collapsible, Icon, IconName, Side, Sizable,
     button::Button,
+    combobox::{Combobox, ComboboxEvent, ComboboxState},
     h_flex,
     input::{Input, InputState},
     label::Label,
     scroll::ScrollableElement,
+    searchable_list::SearchableVec,
     separator::Separator,
     sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarItem},
     toolbar::{Toolbar, ToolbarGroup},
@@ -19,10 +21,14 @@ pub struct Workbench {
     selected_node_id: String,
     document_name: String,
     resize_session: Option<ResizeSession>,
+    properties_resize_session: Option<PropertiesResizeSession>,
+    properties_panel_width: f32,
     component_filter: Entity<InputState>,
     _filter_subscription: Subscription,
     property_inputs: HashMap<String, Entity<InputState>>,
     property_input_subscriptions: HashMap<String, Subscription>,
+    property_combos: HashMap<String, Entity<ComboboxState<SearchableVec<String>>>>,
+    property_combo_subscriptions: HashMap<String, Subscription>,
 }
 
 #[derive(Clone)]
@@ -36,6 +42,12 @@ struct ResizeSession {
     height: f32,
     offset_x: f32,
     offset_y: f32,
+}
+
+#[derive(Clone, Copy)]
+struct PropertiesResizeSession {
+    start_x: Pixels,
+    start_width: f32,
 }
 
 impl Workbench {
@@ -53,10 +65,14 @@ impl Workbench {
             selected_node_id,
             document_name: "Untitled".to_owned(),
             resize_session: None,
+            properties_resize_session: None,
+            properties_panel_width: 286.,
             component_filter,
             _filter_subscription: filter_subscription,
             property_inputs: HashMap::new(),
             property_input_subscriptions: HashMap::new(),
+            property_combos: HashMap::new(),
+            property_combo_subscriptions: HashMap::new(),
         }
     }
 
@@ -128,13 +144,6 @@ impl Workbench {
         self.selected_node_id = source_id.to_owned();
     }
 
-    fn adjust_selected(&mut self, change: PropertyChange) {
-        let selected_id = self.selected_node_id.clone();
-        if let Some(node) = find_node_mut(&mut self.design, &selected_id) {
-            change.apply(&mut node.props);
-        }
-    }
-
     fn set_component_property(
         &mut self,
         node_id: &str,
@@ -159,6 +168,7 @@ impl Workbench {
         match storage {
             "node.width" => node.props.width = number(),
             "node.height" => node.props.height = number(),
+            "node.gap" => node.props.gap = number(),
             "node.padding" => node.props.padding = number(),
             "node.margin" => node.props.margin = number(),
             "node.bg_color" => node.props.bg_color = color(),
@@ -175,9 +185,13 @@ impl Workbench {
                 node.props.label = value.as_str().map(str::to_owned);
             }
             _ => {
-                node.props
-                    .component_attributes
-                    .insert(key.to_owned(), value);
+                if value.is_null() {
+                    node.props.component_attributes.remove(key);
+                } else {
+                    node.props
+                        .component_attributes
+                        .insert(key.to_owned(), value);
+                }
             }
         }
     }
@@ -195,13 +209,16 @@ impl Workbench {
             return;
         };
         for definition in spec.attributes.iter().chain(spec.api_attributes.iter()) {
-            if !matches!(definition.value_type.as_str(), "string" | "color")
-                || definition.editor == "readonly"
-                || (definition.storage.starts_with("node.")
-                    && !matches!(
-                        definition.key.as_str(),
-                        "text_color" | "bg_color" | "border_color"
-                    ))
+            if !matches!(
+                definition.value_type.as_str(),
+                "string" | "color" | "number" | "integer"
+            ) || definition.editor == "readonly"
+                || !definition.options.is_empty()
+                || definition.key == "font_family"
+                || matches!(
+                    definition.storage.as_str(),
+                    "node.width" | "node.height" | "node.gap" | "node.padding" | "node.margin"
+                )
             {
                 continue;
             }
@@ -212,37 +229,297 @@ impl Workbench {
             let current = component_property_value(node, definition);
             let value = match current {
                 serde_json::Value::String(value) => value,
-                serde_json::Value::Number(value) => format!("#{:06X}", value.as_u64().unwrap_or(0)),
+                serde_json::Value::Number(value) if definition.value_type == "color" => {
+                    format!("#{:06X}", value.as_u64().unwrap_or(0))
+                }
+                serde_json::Value::Number(value) => value.to_string(),
                 _ => definition
                     .default
                     .as_ref()
-                    .and_then(serde_json::Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned(),
+                    .map(|value| {
+                        value
+                            .as_str()
+                            .map(str::to_owned)
+                            .unwrap_or_else(|| value.to_string())
+                    })
+                    .unwrap_or_default(),
+            };
+            let placeholder = if matches!(definition.value_type.as_str(), "number" | "integer") {
+                String::new()
+            } else {
+                definition.label.clone()
             };
             let input = cx.new(|cx| {
                 InputState::new(window, cx)
                     .default_value(value)
-                    .placeholder(definition.label.clone())
+                    .placeholder(placeholder)
             });
             let observed_input = input.clone();
             let observed_node_id = node.id.clone();
             let observed_key = definition.key.clone();
             let storage = definition.storage.clone();
+            let value_type = definition.value_type.clone();
+            let (minimum, maximum) = numeric_property_bounds(definition);
             let subscription = cx.observe(&observed_input, move |this, state, cx| {
-                let value = state.read(cx).value().to_string();
-                this.set_component_property(
-                    &observed_node_id,
-                    &observed_key,
-                    &storage,
-                    serde_json::Value::String(value),
-                );
+                let raw = state.read(cx).value().to_string();
+                let value = parse_property_input_value(&raw, &value_type, minimum, maximum);
+                if let Some(value) = value {
+                    this.set_component_property(&observed_node_id, &observed_key, &storage, value);
+                }
                 cx.notify();
             });
             self.property_inputs
                 .insert(property_input_key.clone(), input);
             self.property_input_subscriptions
                 .insert(property_input_key, subscription);
+        }
+    }
+
+    fn prepare_property_combos(
+        &mut self,
+        node: &crate::render_engine::Node,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(name) = component_spec_name(node) else {
+            return;
+        };
+        let Some(spec) = crate::render_engine::component_specs::component_spec(name) else {
+            return;
+        };
+        for definition in spec.attributes.iter().chain(spec.api_attributes.iter()) {
+            let system_font_list = definition.key == "font_family";
+            if (definition.options.is_empty() && !system_font_list)
+                || definition.editor == "readonly"
+            {
+                continue;
+            }
+
+            let combo_key = format!("{}::{}", node.id, definition.key);
+            if self.property_combos.contains_key(&combo_key) {
+                continue;
+            }
+
+            let mut options = if system_font_list {
+                cx.text_system().all_font_names()
+            } else {
+                definition.options.clone()
+            };
+            let selected = component_property_value(node, definition)
+                .as_str()
+                .map(str::to_owned);
+            if let Some(selected) = &selected
+                && !options.contains(selected)
+            {
+                options.push(selected.clone());
+            }
+            let selected_indices = selected
+                .as_ref()
+                .and_then(|selected| options.iter().position(|option| option == selected))
+                .map(gpui_component::IndexPath::new)
+                .into_iter()
+                .collect();
+            let state = cx.new(|cx| {
+                ComboboxState::new(SearchableVec::new(options), selected_indices, window, cx)
+                    .searchable(true)
+            });
+
+            let observed_state = state.clone();
+            let node_id = node.id.clone();
+            let key = definition.key.clone();
+            let storage = definition.storage.clone();
+            let subscription = cx.subscribe(
+                &observed_state,
+                move |this, _, event: &ComboboxEvent<SearchableVec<String>>, cx| {
+                    if let ComboboxEvent::Change(values) = event {
+                        let value = values
+                            .first()
+                            .cloned()
+                            .map(serde_json::Value::String)
+                            .unwrap_or(serde_json::Value::Null);
+                        this.set_component_property(&node_id, &key, &storage, value);
+                        cx.notify();
+                    }
+                },
+            );
+            self.property_combos.insert(combo_key.clone(), state);
+            self.property_combo_subscriptions
+                .insert(combo_key, subscription);
+        }
+    }
+
+    fn prepare_layout_inputs(
+        &mut self,
+        node: &crate::render_engine::Node,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (default_width, default_height) = default_component_size(node);
+        let values = [
+            ("gap", "node.gap", node.props.gap.unwrap_or(12.), 0.),
+            (
+                "width",
+                "node.width",
+                node.props.width.unwrap_or(default_width),
+                20.,
+            ),
+            (
+                "height",
+                "node.height",
+                node.props.height.unwrap_or(default_height),
+                20.,
+            ),
+            (
+                "padding",
+                "node.padding",
+                node.props.padding.unwrap_or(8.),
+                0.,
+            ),
+            ("margin", "node.margin", node.props.margin.unwrap_or(0.), 0.),
+        ];
+        for (key, storage, current, minimum) in values {
+            let input_key = format!("{}::layout::{key}", node.id);
+            if self.property_inputs.contains_key(&input_key) {
+                continue;
+            }
+            let input = cx.new(|cx| {
+                InputState::new(window, cx)
+                    .default_value(current.to_string())
+                    .placeholder(key)
+            });
+            let observed_input = input.clone();
+            let node_id = node.id.clone();
+            let key = key.to_owned();
+            let storage = storage.to_owned();
+            let subscription = cx.observe(&observed_input, move |this, state, cx| {
+                let raw = state.read(cx).value().to_string();
+                if let Some(value) =
+                    parse_property_input_value(&raw, "number", Some(minimum as f64), None)
+                {
+                    this.set_component_property(&node_id, &key, &storage, value);
+                }
+                cx.notify();
+            });
+            self.property_inputs.insert(input_key.clone(), input);
+            self.property_input_subscriptions
+                .insert(input_key, subscription);
+        }
+    }
+
+    fn prepare_layout_combos(
+        &mut self,
+        node: &crate::render_engine::Node,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::render_engine::{CrossAxisAlignment, FlexDirection, MainAxisAlignment};
+
+        let selections = [
+            (
+                "direction",
+                vec!["Column".to_owned(), "Row".to_owned()],
+                if matches!(node.props.flex_direction, Some(FlexDirection::Row)) {
+                    "Row".to_owned()
+                } else {
+                    "Column".to_owned()
+                },
+            ),
+            (
+                "justify",
+                vec![
+                    "Start".to_owned(),
+                    "Center".to_owned(),
+                    "End".to_owned(),
+                    "Space between".to_owned(),
+                ],
+                match node.props.justify_content {
+                    Some(MainAxisAlignment::Center) => "Center",
+                    Some(MainAxisAlignment::End) => "End",
+                    Some(MainAxisAlignment::Between) => "Space between",
+                    _ => "Start",
+                }
+                .to_owned(),
+            ),
+            (
+                "align",
+                vec![
+                    "Start".to_owned(),
+                    "Center".to_owned(),
+                    "End".to_owned(),
+                    "Stretch".to_owned(),
+                ],
+                match node.props.align_items {
+                    Some(CrossAxisAlignment::Center) => "Center",
+                    Some(CrossAxisAlignment::End) => "End",
+                    Some(CrossAxisAlignment::Stretch) => "Stretch",
+                    _ => "Start",
+                }
+                .to_owned(),
+            ),
+        ];
+
+        for (property, options, selected) in selections {
+            let combo_key = format!("{}::layout-combo::{property}", node.id);
+            if self.property_combos.contains_key(&combo_key) {
+                continue;
+            }
+            let selected_index = options
+                .iter()
+                .position(|option| option == &selected)
+                .map(gpui_component::IndexPath::new)
+                .into_iter()
+                .collect();
+            let state = cx.new(|cx| {
+                ComboboxState::new(SearchableVec::new(options), selected_index, window, cx)
+                    .searchable(false)
+            });
+
+            let observed_state = state.clone();
+            let node_id = node.id.clone();
+            let property = property.to_owned();
+            let subscription = cx.subscribe(
+                &observed_state,
+                move |this, _, event: &ComboboxEvent<SearchableVec<String>>, cx| {
+                    if let ComboboxEvent::Change(values) = event {
+                        if let Some(node) = find_node_mut(&mut this.design, &node_id) {
+                            let selected = values.first().map(String::as_str);
+                            match property.as_str() {
+                                "direction" => {
+                                    node.props.flex_direction = selected.map(|value| {
+                                        if value == "Row" {
+                                            FlexDirection::Row
+                                        } else {
+                                            FlexDirection::Column
+                                        }
+                                    });
+                                }
+                                "justify" => {
+                                    node.props.justify_content =
+                                        selected.map(|value| match value {
+                                            "Center" => MainAxisAlignment::Center,
+                                            "End" => MainAxisAlignment::End,
+                                            "Space between" => MainAxisAlignment::Between,
+                                            _ => MainAxisAlignment::Start,
+                                        });
+                                }
+                                "align" => {
+                                    node.props.align_items = selected.map(|value| match value {
+                                        "Center" => CrossAxisAlignment::Center,
+                                        "End" => CrossAxisAlignment::End,
+                                        "Stretch" => CrossAxisAlignment::Stretch,
+                                        _ => CrossAxisAlignment::Start,
+                                    });
+                                }
+                                _ => {}
+                            }
+                        }
+                        cx.notify();
+                    }
+                },
+            );
+            self.property_combos.insert(combo_key.clone(), state);
+            self.property_combo_subscriptions
+                .insert(combo_key, subscription);
         }
     }
 
@@ -295,8 +572,11 @@ impl Workbench {
                 self.next_node_id = next_available_node_id(&design);
                 self.design = design;
                 self.resize_session = None;
+                self.properties_resize_session = None;
                 self.property_inputs.clear();
                 self.property_input_subscriptions.clear();
+                self.property_combos.clear();
+                self.property_combo_subscriptions.clear();
                 self.document_name = file_title(&path);
             }
             Err(error) => eprintln!("Could not open {}: {error}", path.display()),
@@ -346,6 +626,14 @@ impl Workbench {
                 node.props.height = Some(height);
             }
         }
+    }
+
+    fn update_properties_panel_resize(&mut self, position: Point<Pixels>) {
+        let Some(session) = self.properties_resize_session else {
+            return;
+        };
+        let delta = (position.x - session.start_x).as_f32();
+        self.properties_panel_width = (session.start_width - delta).clamp(180., 640.);
     }
 }
 
@@ -401,63 +689,6 @@ fn next_available_node_id(node: &crate::render_engine::Node) -> u64 {
             .max(current)
     }
     max_id(node) + 1
-}
-
-#[derive(Clone, Copy)]
-enum PropertyChange {
-    ToggleDirection,
-    Gap(f32),
-    Width(f32),
-    Height(f32),
-    Padding(f32),
-    Margin(f32),
-    ToggleJustify,
-    ToggleAlign,
-}
-
-impl PropertyChange {
-    fn apply(self, props: &mut crate::render_engine::NodeProps) {
-        use crate::render_engine::FlexDirection;
-        match self {
-            Self::ToggleDirection => {
-                props.flex_direction = Some(match props.flex_direction {
-                    Some(FlexDirection::Row) => FlexDirection::Column,
-                    _ => FlexDirection::Row,
-                });
-            }
-            Self::Gap(delta) => props.gap = Some((props.gap.unwrap_or(12.) + delta).max(0.)),
-            Self::Width(delta) => {
-                props.width = Some((props.width.unwrap_or(240.) + delta).max(20.))
-            }
-            Self::Height(delta) => {
-                props.height = Some((props.height.unwrap_or(80.) + delta).max(20.))
-            }
-            Self::Padding(delta) => {
-                props.padding = Some((props.padding.unwrap_or(8.) + delta).max(0.))
-            }
-            Self::Margin(delta) => {
-                props.margin = Some((props.margin.unwrap_or(0.) + delta).max(0.))
-            }
-            Self::ToggleJustify => {
-                use crate::render_engine::MainAxisAlignment as Align;
-                props.justify_content = Some(match props.justify_content {
-                    None | Some(Align::Start) => Align::Center,
-                    Some(Align::Center) => Align::End,
-                    Some(Align::End) => Align::Between,
-                    Some(Align::Between) => Align::Start,
-                });
-            }
-            Self::ToggleAlign => {
-                use crate::render_engine::CrossAxisAlignment as Align;
-                props.align_items = Some(match props.align_items {
-                    None | Some(Align::Start) => Align::Center,
-                    Some(Align::Center) => Align::End,
-                    Some(Align::End) => Align::Stretch,
-                    Some(Align::Stretch) => Align::Start,
-                });
-            }
-        }
-    }
 }
 
 fn find_node<'a>(
@@ -587,6 +818,10 @@ fn component_property_value(
             .props
             .height
             .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.gap" => node
+            .props
+            .gap
+            .map_or(serde_json::Value::Null, |value| json!(value)),
         "node.padding" => node
             .props
             .padding
@@ -660,11 +895,58 @@ fn property_value_label(
     }
 }
 
+fn parse_property_input_value(
+    raw: &str,
+    value_type: &str,
+    minimum: Option<f64>,
+    maximum: Option<f64>,
+) -> Option<serde_json::Value> {
+    let trimmed = raw.trim();
+    if matches!(value_type, "number" | "integer") && trimmed.is_empty() {
+        return Some(serde_json::Value::Null);
+    }
+    match value_type {
+        "number" => trimmed
+            .parse::<f64>()
+            .ok()
+            .filter(|value| {
+                value.is_finite()
+                    && minimum.is_none_or(|minimum| *value >= minimum)
+                    && maximum.is_none_or(|maximum| *value <= maximum)
+            })
+            .and_then(serde_json::Number::from_f64)
+            .map(serde_json::Value::Number),
+        "integer" => trimmed
+            .parse::<i64>()
+            .ok()
+            .filter(|value| {
+                minimum.is_none_or(|minimum| (*value as f64) >= minimum)
+                    && maximum.is_none_or(|maximum| (*value as f64) <= maximum)
+            })
+            .map(serde_json::Value::from),
+        _ => Some(serde_json::Value::String(raw.to_owned())),
+    }
+}
+
+fn numeric_property_bounds(
+    definition: &crate::render_engine::component_specs::PropertyDefinition,
+) -> (Option<f64>, Option<f64>) {
+    let minimum = definition.min.or_else(|| {
+        matches!(
+            definition.key.as_str(),
+            "width" | "height" | "min_width" | "max_width" | "min_height" | "max_height"
+        )
+        .then_some(1.)
+    });
+    (minimum, definition.max)
+}
+
 fn property_definition_row(
     cx: &Context<Workbench>,
     node: &crate::render_engine::Node,
     definition: &crate::render_engine::component_specs::PropertyDefinition,
     input: Option<Entity<InputState>>,
+    combo: Option<Entity<ComboboxState<SearchableVec<String>>>>,
 ) -> AnyElement {
     use serde_json::{Value, json};
 
@@ -700,102 +982,107 @@ fn property_definition_row(
             )
             .into_any_element()
     } else {
-        match definition.value_type.as_str() {
-            "number" | "integer" => {
-                let raw = current
-                    .as_f64()
-                    .or_else(|| definition.default.as_ref().and_then(Value::as_f64))
-                    .unwrap_or(if definition.value_type == "integer" {
-                        0.
-                    } else {
-                        14.
-                    });
-                let step = definition
-                    .step
-                    .unwrap_or(if definition.value_type == "integer" {
-                        1.
-                    } else {
-                        1.
-                    });
-                let minimum = definition.min.unwrap_or(
-                    if matches!(
-                        definition.key.as_str(),
-                        "width" | "height" | "min_width" | "min_height"
-                    ) {
-                        1.
-                    } else {
-                        0.
-                    },
-                );
-                let maximum = definition.max.unwrap_or(f64::MAX);
-                let make_value_button = |delta: f64, sign: &'static str| {
-                    let node_id = node_id.clone();
-                    let key = key.clone();
-                    let storage = storage.clone();
-                    let value = (raw + delta).clamp(minimum, maximum);
-                    Button::new(format!("{base_id}-{sign}"))
+        if !definition.options.is_empty() || definition.key == "font_family" {
+            let (placeholder, search_placeholder) = if definition.key == "font_family" {
+                ("Select a system font…", "Search installed fonts…")
+            } else {
+                ("Choose an option…", "Search options…")
+            };
+            combo
+                .map(|state| {
+                    Combobox::new(&state)
+                        .w(px(136.))
+                        .placeholder(placeholder)
+                        .search_placeholder(search_placeholder)
+                        .menu_width(px(220.))
+                        .menu_max_h(px(280.))
+                        .cleanable(true)
+                        .into_any_element()
+                })
+                .unwrap_or_else(|| Label::new(current_label).into_any_element())
+        } else {
+            match definition.value_type.as_str() {
+                "number" | "integer" => {
+                    let raw = current
+                        .as_f64()
+                        .or_else(|| definition.default.as_ref().and_then(Value::as_f64))
+                        .unwrap_or(0.);
+                    let step = definition
+                        .step
+                        .unwrap_or(if definition.value_type == "integer" {
+                            1.
+                        } else {
+                            1.
+                        });
+                    let (minimum, maximum) = numeric_property_bounds(definition);
+                    let minimum = minimum.unwrap_or(f64::MIN);
+                    let maximum = maximum.unwrap_or(f64::MAX);
+                    let make_value_button = |delta: f64, sign: &'static str| {
+                        let node_id = node_id.clone();
+                        let key = key.clone();
+                        let storage = storage.clone();
+                        let input = input.clone();
+                        let value_type = definition.value_type.clone();
+                        let value = (raw + delta).clamp(minimum, maximum);
+                        let value = if value_type == "integer" {
+                            value.round()
+                        } else {
+                            value
+                        };
+                        Button::new(format!("{base_id}-{sign}"))
+                            .xsmall()
+                            .label(sign)
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                if let Some(input) = &input {
+                                    let value = value.to_string();
+                                    let _ = input.update(cx, |state, input_cx| {
+                                        state.set_value(value, window, input_cx);
+                                    });
+                                } else {
+                                    let value = if value_type == "integer" {
+                                        json!(value as i64)
+                                    } else {
+                                        json!(value)
+                                    };
+                                    this.set_component_property(&node_id, &key, &storage, value);
+                                }
+                                cx.notify();
+                            }))
+                            .into_any_element()
+                    };
+                    let value_input = input
+                        .as_ref()
+                        .map(|state| Input::new(state).w(px(76.)).into_any_element())
+                        .unwrap_or_else(|| Label::new(current_label.clone()).into_any_element());
+                    let mut row = h_flex().items_center().gap_1().child(value_input);
+                    if let Some(unit) = &definition.unit {
+                        row = row.child(Label::new(unit.clone()));
+                    }
+                    row.child(make_value_button(-step, "−"))
+                        .child(make_value_button(step, "+"))
+                        .into_any_element()
+                }
+                "boolean" => {
+                    let default = definition
+                        .default
+                        .as_ref()
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false);
+                    let checked = current.as_bool().unwrap_or(default);
+                    Button::new(base_id)
                         .xsmall()
-                        .label(sign)
+                        .label(if checked { "On" } else { "Off" })
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.set_component_property(&node_id, &key, &storage, json!(value));
+                            this.set_component_property(&node_id, &key, &storage, json!(!checked));
                             cx.notify();
                         }))
                         .into_any_element()
-                };
-                h_flex()
-                    .items_center()
-                    .gap_1()
-                    .child(Label::new(current_label))
-                    .child(make_value_button(-step, "minus"))
-                    .child(make_value_button(step, "plus"))
-                    .into_any_element()
+                }
+                "string" | "color" => input
+                    .map(|state| Input::new(&state).w(px(124.)).into_any_element())
+                    .unwrap_or_else(|| Label::new(current_label).into_any_element()),
+                _ => Label::new(current_label).into_any_element(),
             }
-            "boolean" => {
-                let default = definition
-                    .default
-                    .as_ref()
-                    .and_then(Value::as_bool)
-                    .unwrap_or(false);
-                let checked = current.as_bool().unwrap_or(default);
-                Button::new(base_id)
-                    .xsmall()
-                    .label(if checked { "On" } else { "Off" })
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.set_component_property(&node_id, &key, &storage, json!(!checked));
-                        cx.notify();
-                    }))
-                    .into_any_element()
-            }
-            "enum" if !definition.options.is_empty() => {
-                let selected = current
-                    .as_str()
-                    .or_else(|| definition.default.as_ref().and_then(Value::as_str))
-                    .unwrap_or(
-                        definition
-                            .options
-                            .first()
-                            .map(String::as_str)
-                            .unwrap_or("—"),
-                    );
-                let next_index = definition
-                    .options
-                    .iter()
-                    .position(|option| option == selected)
-                    .map_or(0, |index| (index + 1) % definition.options.len());
-                let next = definition.options[next_index].clone();
-                Button::new(base_id)
-                    .xsmall()
-                    .label(current_label)
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.set_component_property(&node_id, &key, &storage, json!(next));
-                        cx.notify();
-                    }))
-                    .into_any_element()
-            }
-            "string" | "color" => input
-                .map(|state| Input::new(&state).w(px(124.)).into_any_element())
-                .unwrap_or_else(|| Label::new(current_label).into_any_element()),
-            _ => Label::new(current_label).into_any_element(),
         }
     };
 
@@ -913,21 +1200,6 @@ fn attribute_rows(node: &crate::render_engine::Node) -> Vec<(String, String)> {
     rows
 }
 
-fn property_button(
-    cx: &Context<Workbench>,
-    id: String,
-    label: String,
-    change: PropertyChange,
-) -> impl IntoElement {
-    Button::new(id)
-        .small()
-        .label(label)
-        .on_click(cx.listener(move |this, _, _, cx| {
-            this.adjust_selected(change);
-            cx.notify();
-        }))
-}
-
 struct DragPreview {
     label: String,
 }
@@ -998,6 +1270,9 @@ impl Render for Workbench {
         let selected = find_node(&self.design, &self.selected_node_id).cloned();
         if let Some(node) = selected.as_ref() {
             self.prepare_property_inputs(node, window, cx);
+            self.prepare_property_combos(node, window, cx);
+            self.prepare_layout_inputs(node, window, cx);
+            self.prepare_layout_combos(node, window, cx);
         }
         let mut component_property_controls: Vec<AnyElement> = Vec::new();
         if let Some(node) = selected.as_ref()
@@ -1008,7 +1283,7 @@ impl Render for Workbench {
             for definition in spec.attributes.iter().chain(spec.api_attributes.iter()) {
                 if matches!(
                     definition.storage.as_str(),
-                    "node.width" | "node.height" | "node.padding" | "node.margin"
+                    "node.width" | "node.height" | "node.gap" | "node.padding" | "node.margin"
                 ) {
                     continue;
                 }
@@ -1023,6 +1298,7 @@ impl Render for Workbench {
                     node,
                     definition,
                     self.property_inputs.get(&input_key).cloned(),
+                    self.property_combos.get(&input_key).cloned(),
                 ));
             }
             let known_keys: std::collections::HashSet<_> = spec
@@ -1209,15 +1485,23 @@ impl Render for Workbench {
                 },
             ))
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
-                if event.pressed_button == Some(MouseButton::Left) && this.resize_session.is_some()
-                {
-                    this.update_resize(event.position);
-                    cx.notify();
+                if event.pressed_button == Some(MouseButton::Left) {
+                    if this.properties_resize_session.is_some() {
+                        this.update_properties_panel_resize(event.position);
+                        cx.notify();
+                    } else if this.resize_session.is_some() {
+                        this.update_resize(event.position);
+                        cx.notify();
+                    }
                 }
             }))
             .capture_any_mouse_up(cx.listener(|this, event: &MouseUpEvent, _, cx| {
-                if event.button == MouseButton::Left && this.resize_session.take().is_some() {
-                    cx.notify();
+                if event.button == MouseButton::Left {
+                    let ended_node_resize = this.resize_session.take().is_some();
+                    let ended_panel_resize = this.properties_resize_session.take().is_some();
+                    if ended_node_resize || ended_panel_resize {
+                        cx.notify();
+                    }
                 }
             }))
             .child(
@@ -1346,7 +1630,8 @@ impl Render for Workbench {
             )
             .child(
                 v_flex()
-                    .size_full()
+                    .flex_1()
+                    .h_full()
                     .min_w_0()
                     .child(
                         Toolbar::new("main-toolbar")
@@ -1462,17 +1747,43 @@ impl Render for Workbench {
                     ),
             )
             .child(
-                v_flex()
-                    .w(px(286.))
+                div()
+                    .id("properties-resize-handle")
+                    .w(px(5.))
                     .h_full()
-                    .overflow_y_scrollbar()
-                    .p_3()
-                    .gap_3()
+                    .flex_none()
+                    .bg(rgb(0xe2e8f0))
+                    .cursor_ew_resize()
+                    .hover(|style| style.bg(rgb(0x94a3b8)))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                            this.properties_resize_session = Some(PropertiesResizeSession {
+                                start_x: event.position.x,
+                                start_width: this.properties_panel_width,
+                            });
+                            cx.notify();
+                        }),
+                    ),
+            )
+            .child(
+                v_flex()
+                    .w(px(self.properties_panel_width))
+                    .h_full()
+                    .flex_none()
+                    .min_w_0()
+                    .min_h_0()
                     .border_l_1()
                     .border_color(rgb(0xe2e8f0))
                     .bg(rgb(0xffffff))
-                    .child(Label::new("Properties"))
-                    .when_some(selected, |panel, node| {
+                    .overflow_scrollbar()
+                    .child(
+                        v_flex()
+                            .min_w(px(260.))
+                            .p_3()
+                            .gap_3()
+                            .child(Label::new("Properties"))
+                            .when_some(selected, |panel, node| {
                         let id = node.id.clone();
                         let (default_width, default_height) = default_component_size(&node);
                         let name = node
@@ -1493,50 +1804,23 @@ impl Render for Workbench {
                         panel
                             .child(Label::new(format!("{name} · {}", node.id)))
                             .child(Label::new("Layout"))
-                            .child(property_button(
-                                cx,
-                                format!("direction-{id}"),
-                                format!(
-                                    "Direction: {}",
-                                    match node.props.flex_direction {
-                                        Some(crate::render_engine::FlexDirection::Row) => "Row",
-                                        _ => "Column",
-                                    }
-                                ),
-                                PropertyChange::ToggleDirection,
+                            .child(layout_combo_row(
+                                "Direction",
+                                self.property_combos
+                                    .get(&format!("{id}::layout-combo::direction"))
+                                    .expect("Direction combobox is prepared before rendering properties"),
                             ))
-                            .child(property_button(
-                                cx,
-                                format!("justify-{id}"),
-                                format!(
-                                    "Justify: {}",
-                                    match node.props.justify_content {
-                                        Some(crate::render_engine::MainAxisAlignment::Center) =>
-                                            "Center",
-                                        Some(crate::render_engine::MainAxisAlignment::End) => "End",
-                                        Some(crate::render_engine::MainAxisAlignment::Between) =>
-                                            "Space between",
-                                        _ => "Start",
-                                    }
-                                ),
-                                PropertyChange::ToggleJustify,
+                            .child(layout_combo_row(
+                                "Justify",
+                                self.property_combos
+                                    .get(&format!("{id}::layout-combo::justify"))
+                                    .expect("Justify combobox is prepared before rendering properties"),
                             ))
-                            .child(property_button(
-                                cx,
-                                format!("align-{id}"),
-                                format!(
-                                    "Align: {}",
-                                    match node.props.align_items {
-                                        Some(crate::render_engine::CrossAxisAlignment::Center) =>
-                                            "Center",
-                                        Some(crate::render_engine::CrossAxisAlignment::End) =>
-                                            "End",
-                                        Some(crate::render_engine::CrossAxisAlignment::Stretch) =>
-                                            "Stretch",
-                                        _ => "Start",
-                                    }
-                                ),
-                                PropertyChange::ToggleAlign,
+                            .child(layout_combo_row(
+                                "Align",
+                                self.property_combos
+                                    .get(&format!("{id}::layout-combo::align"))
+                                    .expect("Align combobox is prepared before rendering properties"),
                             ))
                             .child(property_stepper(
                                 cx,
@@ -1544,7 +1828,11 @@ impl Render for Workbench {
                                 "Gap",
                                 node.props.gap.unwrap_or(12.),
                                 4.,
-                                PropertyChange::Gap(0.),
+                                0.,
+                                self.property_inputs
+                                    .get(&format!("{id}::layout::gap"))
+                                    .cloned()
+                                    .expect("Gap input is prepared before rendering properties"),
                             ))
                             .child(Label::new("Self attributes"))
                             .child(property_stepper(
@@ -1553,7 +1841,11 @@ impl Render for Workbench {
                                 "Width",
                                 node.props.width.unwrap_or(default_width),
                                 20.,
-                                PropertyChange::Width(0.),
+                                20.,
+                                self.property_inputs
+                                    .get(&format!("{id}::layout::width"))
+                                    .cloned()
+                                    .expect("Width input is prepared before rendering properties"),
                             ))
                             .child(property_stepper(
                                 cx,
@@ -1561,7 +1853,11 @@ impl Render for Workbench {
                                 "Height",
                                 node.props.height.unwrap_or(default_height),
                                 20.,
-                                PropertyChange::Height(0.),
+                                20.,
+                                self.property_inputs
+                                    .get(&format!("{id}::layout::height"))
+                                    .cloned()
+                                    .expect("Height input is prepared before rendering properties"),
                             ))
                             .child(Label::new("Common CSS"))
                             .child(property_stepper(
@@ -1570,7 +1866,13 @@ impl Render for Workbench {
                                 "Padding",
                                 node.props.padding.unwrap_or(8.),
                                 4.,
-                                PropertyChange::Padding(0.),
+                                0.,
+                                self.property_inputs
+                                    .get(&format!("{id}::layout::padding"))
+                                    .cloned()
+                                    .expect(
+                                        "Padding input is prepared before rendering properties",
+                                    ),
                             ))
                             .child(property_stepper(
                                 cx,
@@ -1578,7 +1880,11 @@ impl Render for Workbench {
                                 "Margin",
                                 node.props.margin.unwrap_or(0.),
                                 4.,
-                                PropertyChange::Margin(0.),
+                                0.,
+                                self.property_inputs
+                                    .get(&format!("{id}::layout::margin"))
+                                    .cloned()
+                                    .expect("Margin input is prepared before rendering properties"),
                             ))
                             .child(Label::new("Drop components into the selected layout node."))
                             .child(Label::new(format!(
@@ -1595,9 +1901,28 @@ impl Render for Workbench {
                                     .child(div().text_xs().child(key))
                                     .child(div().text_xs().text_color(rgb(0x64748b)).child(value))
                             }))
-                    }),
+                            }),
+                    ),
             )
     }
+}
+
+fn layout_combo_row(
+    title: &str,
+    state: &Entity<ComboboxState<SearchableVec<String>>>,
+) -> impl IntoElement {
+    h_flex()
+        .w_full()
+        .items_center()
+        .justify_between()
+        .gap_2()
+        .child(Label::new(title.to_owned()))
+        .child(
+            Combobox::new(state)
+                .w(px(136.))
+                .placeholder(format!("Select {title}"))
+                .menu_width(px(180.)),
+        )
 }
 
 fn property_stepper(
@@ -1606,47 +1931,35 @@ fn property_stepper(
     title: &str,
     value: f32,
     step: f32,
-    change: PropertyChange,
+    minimum: f32,
+    input: Entity<InputState>,
 ) -> impl IntoElement {
-    let down = match change {
-        PropertyChange::Gap(_) => PropertyChange::Gap(-step),
-        PropertyChange::Width(_) => PropertyChange::Width(-step),
-        PropertyChange::Height(_) => PropertyChange::Height(-step),
-        PropertyChange::Padding(_) => PropertyChange::Padding(-step),
-        PropertyChange::Margin(_) => PropertyChange::Margin(-step),
-        PropertyChange::ToggleDirection => PropertyChange::ToggleDirection,
-        PropertyChange::ToggleJustify => PropertyChange::ToggleJustify,
-        PropertyChange::ToggleAlign => PropertyChange::ToggleAlign,
-    };
-    let up = match change {
-        PropertyChange::Gap(_) => PropertyChange::Gap(step),
-        PropertyChange::Width(_) => PropertyChange::Width(step),
-        PropertyChange::Height(_) => PropertyChange::Height(step),
-        PropertyChange::Padding(_) => PropertyChange::Padding(step),
-        PropertyChange::Margin(_) => PropertyChange::Margin(step),
-        PropertyChange::ToggleDirection => PropertyChange::ToggleDirection,
-        PropertyChange::ToggleJustify => PropertyChange::ToggleJustify,
-        PropertyChange::ToggleAlign => PropertyChange::ToggleAlign,
+    let make_value_button = |delta: f32, sign: &'static str| {
+        let input = input.clone();
+        let next_value = (value + delta).max(minimum);
+        Button::new(format!("{id}-{title}-{sign}"))
+            .xsmall()
+            .label(sign)
+            .on_click(cx.listener(move |_, _, window, cx| {
+                let value = next_value.to_string();
+                let _ = input.update(cx, |state, input_cx| {
+                    state.set_value(value, window, input_cx);
+                });
+                cx.notify();
+            }))
     };
     h_flex()
         .items_center()
         .justify_between()
-        .child(Label::new(format!("{title}: {:.0}px", value)))
+        .child(Label::new(title.to_owned()))
         .child(
             h_flex()
+                .items_center()
                 .gap_1()
-                .child(property_button(
-                    cx,
-                    format!("{id}-{title}-minus"),
-                    "−".to_owned(),
-                    down,
-                ))
-                .child(property_button(
-                    cx,
-                    format!("{id}-{title}-plus"),
-                    "+".to_owned(),
-                    up,
-                )),
+                .child(Input::new(&input).w(px(76.)))
+                .child(Label::new("px"))
+                .child(make_value_button(-step, "−"))
+                .child(make_value_button(step, "+")),
         )
 }
 
@@ -1654,6 +1967,51 @@ fn property_stepper(
 mod tests {
     use super::*;
     use crate::render_engine::Node;
+
+    #[std::prelude::v1::test]
+    fn numeric_property_input_accepts_free_values_and_respects_units_separately() {
+        assert_eq!(
+            parse_property_input_value(" 12.75 ", "number", Some(0.), Some(100.)),
+            Some(serde_json::json!(12.75))
+        );
+        assert_eq!(
+            parse_property_input_value("12px", "number", None, None),
+            None
+        );
+        assert_eq!(
+            parse_property_input_value("-2.5", "number", None, None),
+            Some(serde_json::json!(-2.5))
+        );
+        assert_eq!(
+            parse_property_input_value("101", "number", Some(0.), Some(100.)),
+            None
+        );
+        assert_eq!(
+            parse_property_input_value("7", "integer", Some(1.), Some(10.)),
+            Some(serde_json::json!(7))
+        );
+        assert_eq!(
+            parse_property_input_value("7.5", "integer", None, None),
+            None
+        );
+        assert_eq!(
+            parse_property_input_value("", "number", None, None),
+            Some(serde_json::Value::Null)
+        );
+
+        let definition: crate::render_engine::component_specs::PropertyDefinition =
+            serde_json::from_value(serde_json::json!({
+                "key": "width",
+                "label": "Width",
+                "type": "number",
+                "unit": "px"
+            }))
+            .unwrap();
+        assert_eq!(
+            property_value_label(&serde_json::json!(12.5), &definition),
+            "12.5px"
+        );
+    }
 
     #[std::prelude::v1::test]
     fn deleting_a_layout_node_also_removes_its_descendants() {

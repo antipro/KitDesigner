@@ -1133,8 +1133,15 @@ fn parse_node_expression(
             {
                 set_boolean_attribute(&mut node, &method.to_string(), args.first());
             }
-            "value" | "count" if matches!(node.component_type, ComponentType::CatalogComponent) => {
+            "value" if matches!(node.component_type, ComponentType::CatalogComponent) => {
                 set_numeric_attribute(&mut node, &method.to_string(), args.first());
+            }
+            "count" if matches!(node.component_type, ComponentType::CatalogComponent) => {
+                if let Some(value) = args.first().and_then(number_in_call) {
+                    node.props
+                        .component_attributes
+                        .insert("count".to_owned(), serde_json::json!(value.max(0.) as u64));
+                }
             }
             "child" => {
                 let Some(child) = args.first() else {
@@ -1869,6 +1876,77 @@ mod tests {
             restored.children[1].props.component_attributes["size"],
             "large"
         );
+    }
+
+    #[test]
+    fn basic_stateful_catalog_controls_round_trip_component_properties() {
+        let mut checkbox = Node::catalog_component("accept", "Checkbox");
+        checkbox.props.component_attributes.extend([
+            ("label".to_owned(), serde_json::json!("Accept terms")),
+            ("checked".to_owned(), serde_json::json!(true)),
+            ("disabled".to_owned(), serde_json::json!(true)),
+        ]);
+        let mut radio = Node::catalog_component("option", "Radio");
+        radio.props.component_attributes.extend([
+            ("label".to_owned(), serde_json::json!("Option B")),
+            ("checked".to_owned(), serde_json::json!(true)),
+            ("disabled".to_owned(), serde_json::json!(false)),
+        ]);
+        let mut switch = Node::catalog_component("enabled", "Switch");
+        switch.props.component_attributes.extend([
+            ("label".to_owned(), serde_json::json!("Enabled")),
+            ("checked".to_owned(), serde_json::json!(true)),
+        ]);
+        let mut progress = Node::catalog_component("upload", "Progress");
+        progress
+            .props
+            .component_attributes
+            .insert("value".to_owned(), serde_json::json!(42.5));
+        let mut badge = Node::catalog_component("unread", "Badge");
+        badge
+            .props
+            .component_attributes
+            .insert("count".to_owned(), serde_json::json!(12));
+
+        let source = generate_rust_source(&Node::container(
+            "root",
+            vec![checkbox, radio, switch, progress, badge],
+        ))
+        .unwrap();
+        for constructor in [
+            "checkbox::Checkbox::new(\"accept\")",
+            "radio::Radio::new(\"option\")",
+            "switch::Switch::new(\"enabled\")",
+            "progress::Progress::new(\"upload\")",
+            "badge::Badge::new()",
+        ] {
+            assert!(
+                source.contains(constructor),
+                "missing {constructor}:\n{source}"
+            );
+        }
+        let restored = parse_rust_source(&source).unwrap();
+        assert_eq!(
+            restored.children[0].props.component_attributes["checked"],
+            true
+        );
+        assert_eq!(
+            restored.children[0].props.component_attributes["label"],
+            "Accept terms"
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["label"],
+            "Option B"
+        );
+        assert_eq!(
+            restored.children[2].props.component_attributes["checked"],
+            true
+        );
+        assert_eq!(
+            restored.children[3].props.component_attributes["value"],
+            42.5
+        );
+        assert_eq!(restored.children[4].props.component_attributes["count"], 12);
     }
 
     #[test]
