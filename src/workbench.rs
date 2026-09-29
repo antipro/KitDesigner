@@ -442,21 +442,21 @@ impl Render for Workbench {
                                     )
                                     .child(
                                         Button::new("open-file")
-                                            .primary()
+                                            .icon(IconName::Folder)
                                             .large()
                                             .label("Open")
                                             .on_click(|_, _, _| println!("Open clicked")),
                                     )
                                     .child(
                                         Button::new("save-file")
-                                            .icon(AssetIconName::Save)
+                                            .icon(IconName::File)
                                             .large()
                                             .label("Save")
                                             .on_click(|_, _, _| println!("Save clicked")),
                                     )
                                     .child(
                                         Button::new("preview-file")
-                                            .primary()
+                                            .icon(IconName::Play)
                                             .large()
                                             .label("Preview")
                                             .on_click(|_, _, _| println!("Preview clicked")),
