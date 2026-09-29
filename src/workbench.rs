@@ -69,13 +69,57 @@ impl Workbench {
             _ => crate::render_engine::Node::catalog_component(id, name),
         };
         let parent_id = find_node(&self.design, target_id)
-            .filter(|parent| can_contain_children(parent))
-            .map(|parent| parent.id.clone())
+            .filter(|target| can_contain_children(target))
+            .map(|target| target.id.clone())
+            .or_else(|| find_parent_id(&self.design, target_id))
             .unwrap_or_else(|| self.design.id.clone());
-        if let Some(parent) = find_node_mut(&mut self.design, &parent_id) {
-            parent.children.push(node);
-            self.selected_node_id = parent.children.last().unwrap().id.clone();
+        if parent_id == target_id || target_id == self.design.id {
+            if let Some(parent) = find_node_mut(&mut self.design, &parent_id) {
+                parent.children.push(node);
+                self.selected_node_id = parent.children.last().unwrap().id.clone();
+            }
+        } else if let Some(parent) = find_node_mut(&mut self.design, &parent_id) {
+            let index = parent
+                .children
+                .iter()
+                .position(|child| child.id == target_id)
+                .unwrap_or(parent.children.len());
+            parent.children.insert(index, node);
+            self.selected_node_id = parent.children[index].id.clone();
         }
+    }
+
+    fn move_node_to(&mut self, source_id: &str, target_id: &str) {
+        if source_id == self.design.id
+            || source_id == target_id
+            || is_descendant(&self.design, source_id, target_id)
+        {
+            return;
+        }
+        let Some(mut moving) = extract_node(&mut self.design, source_id) else {
+            return;
+        };
+        let destination_id = find_node(&self.design, target_id)
+            .filter(|target| can_contain_children(target))
+            .map(|target| target.id.clone())
+            .or_else(|| find_parent_id(&self.design, target_id))
+            .unwrap_or_else(|| self.design.id.clone());
+        if destination_id == target_id || target_id == self.design.id {
+            if let Some(destination) = find_node_mut(&mut self.design, &destination_id) {
+                destination.children.push(moving);
+            }
+        } else if let Some(destination) = find_node_mut(&mut self.design, &destination_id) {
+            let index = destination
+                .children
+                .iter()
+                .position(|child| child.id == target_id)
+                .unwrap_or(destination.children.len());
+            destination.children.insert(index, moving);
+        } else {
+            moving.id = source_id.to_owned();
+            self.design.children.push(moving);
+        }
+        self.selected_node_id = source_id.to_owned();
     }
 
     fn adjust_selected(&mut self, change: PropertyChange) {
@@ -320,6 +364,34 @@ fn remove_child(node: &mut crate::render_engine::Node, id: &str) -> bool {
         .any(|child| remove_child(child, id))
 }
 
+fn extract_node(
+    node: &mut crate::render_engine::Node,
+    id: &str,
+) -> Option<crate::render_engine::Node> {
+    if let Some(index) = node.children.iter().position(|child| child.id == id) {
+        return Some(node.children.remove(index));
+    }
+    node.children
+        .iter_mut()
+        .find_map(|child| extract_node(child, id))
+}
+
+fn is_descendant(node: &crate::render_engine::Node, ancestor_id: &str, candidate_id: &str) -> bool {
+    if node.id == ancestor_id {
+        return node
+            .children
+            .iter()
+            .any(|child| contains_id(child, candidate_id));
+    }
+    node.children
+        .iter()
+        .any(|child| is_descendant(child, ancestor_id, candidate_id))
+}
+
+fn contains_id(node: &crate::render_engine::Node, id: &str) -> bool {
+    node.id == id || node.children.iter().any(|child| contains_id(child, id))
+}
+
 fn can_contain_children(node: &crate::render_engine::Node) -> bool {
     matches!(
         &node.component_type,
@@ -518,8 +590,10 @@ impl SidebarItem for ComponentCatalogItem {
             .on_drag(
                 crate::render_engine::DraggedComponent::Catalog(label.to_owned()),
                 |drag: &crate::render_engine::DraggedComponent, _, _, cx| {
-                    let crate::render_engine::DraggedComponent::Catalog(label) = drag;
-                    let label = label.clone();
+                    let label = match drag {
+                        crate::render_engine::DraggedComponent::Catalog(label) => label.clone(),
+                        crate::render_engine::DraggedComponent::Node(id) => format!("Move {id}"),
+                    };
                     cx.new(|_| DragPreview { label })
                 },
             )
@@ -550,8 +624,14 @@ impl Render for Workbench {
         let make_drop_handler = |target_id: String| {
             let handler = cx.listener(
                 move |this, drag: &crate::render_engine::DraggedComponent, _, cx| {
-                    let crate::render_engine::DraggedComponent::Catalog(name) = drag;
-                    this.add_catalog_component_to(name.clone(), &target_id);
+                    match drag {
+                        crate::render_engine::DraggedComponent::Catalog(name) => {
+                            this.add_catalog_component_to(name.clone(), &target_id);
+                        }
+                        crate::render_engine::DraggedComponent::Node(source_id) => {
+                            this.move_node_to(source_id, &target_id);
+                        }
+                    }
                     cx.notify();
                 },
             );
@@ -815,11 +895,23 @@ impl Render for Workbench {
                                          dragged: &crate::render_engine::DraggedComponent,
                                          _,
                                          cx| {
-                                            let crate::render_engine::DraggedComponent::Catalog(
-                                                name,
-                                            ) = dragged;
-                                            let root_id = this.design.id.clone();
-                                            this.add_catalog_component_to(name.clone(), &root_id);
+                                            match dragged {
+                                                crate::render_engine::DraggedComponent::Catalog(
+                                                    name,
+                                                ) => {
+                                                    let root_id = this.design.id.clone();
+                                                    this.add_catalog_component_to(
+                                                        name.clone(),
+                                                        &root_id,
+                                                    );
+                                                }
+                                                crate::render_engine::DraggedComponent::Node(
+                                                    source_id,
+                                                ) => {
+                                                    let root_id = this.design.id.clone();
+                                                    this.move_node_to(source_id, &root_id);
+                                                }
+                                            }
                                             cx.notify();
                                         },
                                     )),
@@ -1026,5 +1118,39 @@ mod tests {
         assert!(remove_child(&mut root, "layout"));
         assert!(find_node(&root, "layout").is_none());
         assert!(find_node(&root, "nested-button").is_none());
+    }
+
+    #[std::prelude::v1::test]
+    fn moving_a_node_preserves_its_properties_and_reorders_siblings() {
+        let mut root = Node::container(
+            "root",
+            vec![
+                Node::button("first", "Keep me"),
+                Node::button("second", "Second"),
+            ],
+        );
+        find_node_mut(&mut root, "first").unwrap().props.width = Some(177.);
+        let moving = extract_node(&mut root, "first").unwrap();
+        let index = root
+            .children
+            .iter()
+            .position(|child| child.id == "second")
+            .unwrap();
+        root.children.insert(index, moving);
+        assert_eq!(root.children[0].id, "first");
+        assert_eq!(root.children[0].props.width, Some(177.));
+    }
+
+    #[std::prelude::v1::test]
+    fn descendant_drop_cycle_detection_rejects_self_containment() {
+        let tree = Node::container(
+            "root",
+            vec![Node::container(
+                "parent",
+                vec![Node::button("child", "Child")],
+            )],
+        );
+        assert!(is_descendant(&tree, "parent", "child"));
+        assert!(!is_descendant(&tree, "child", "parent"));
     }
 }

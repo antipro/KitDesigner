@@ -4,8 +4,9 @@ use super::{
     schema::*,
 };
 use gpui::{
-    AnyElement, App, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, ParentElement,
-    Styled, Window, div, prelude::FluentBuilder, px, rgb,
+    AnyElement, App, AppContext, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
+    ParentElement, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
+    rgb,
 };
 use gpui_component::menu::ContextMenuExt;
 use std::rc::Rc;
@@ -35,6 +36,24 @@ pub struct ResizePreview {
 #[derive(Clone)]
 pub enum DraggedComponent {
     Catalog(String),
+    Node(String),
+}
+
+pub(crate) struct NodeDragPreview {
+    label: String,
+}
+impl gpui::Render for NodeDragPreview {
+    fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+        div()
+            .px_3()
+            .py_2()
+            .rounded(px(6.))
+            .border_1()
+            .border_color(rgb(0x60a5fa))
+            .bg(rgb(0xffffff))
+            .shadow_md()
+            .child(format!("Move {}", self.label))
+    }
 }
 
 pub type NodeDropHandler = Rc<dyn Fn(&DraggedComponent, &mut Window, &mut App)>;
@@ -177,6 +196,25 @@ pub fn render_node(
             .can_drop(|drag, _, _| drag.is::<DraggedComponent>())
             .drag_over::<DraggedComponent>(|style, _, _, _| style.border_color(rgb(0x2563eb)))
             .on_drop(move |drag: &DraggedComponent, window, cx| drop_handler(drag, window, cx));
+    } else {
+        let drop_handler = make_drop_handler(node.id.clone());
+        wrapper = wrapper
+            .can_drop(|drag, _, _| drag.is::<DraggedComponent>())
+            .drag_over::<DraggedComponent>(|style, _, _, _| style.border_color(rgb(0x2563eb)))
+            .on_drop(move |drag: &DraggedComponent, window, cx| drop_handler(drag, window, cx));
+    }
+    if !is_root {
+        let node_id = node.id.clone();
+        let label = node
+            .props
+            .component_name
+            .clone()
+            .or_else(|| node.props.label.clone())
+            .unwrap_or_else(|| format!("{:?}", node.component_type));
+        wrapper = wrapper.on_drag(DraggedComponent::Node(node_id), move |_, _, _, cx| {
+            let label = label.clone();
+            cx.new(|_| NodeDragPreview { label })
+        });
     }
     if let Some(width) = node.props.width {
         wrapper = wrapper.w(px(width));

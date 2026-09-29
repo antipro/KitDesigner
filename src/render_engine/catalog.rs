@@ -53,7 +53,14 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
             .min_h(px(48.))
             .child("Div")
             .into_any_element(),
-        "Alert" => Alert::info(id, "Your changes have been saved.").into_any_element(),
+        // Alert renders itself with `w_full()`. Give it a definite preview
+        // width so a width-auto parent layout (for example a newly dropped
+        // Div) never has to resolve a percentage against an indefinite size.
+        "Alert" => div()
+            .id(format!("{id}-preview-frame"))
+            .w(px(node.props.width.unwrap_or(320.)))
+            .child(Alert::info(id, "Your changes have been saved."))
+            .into_any_element(),
         "Accordion" => Accordion::new(id)
             .item(|item| {
                 item.title("What is GPUI Kit?")

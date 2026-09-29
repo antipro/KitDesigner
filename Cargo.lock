@@ -3574,6 +3574,7 @@ dependencies = [
  "gpui-kit-assets",
  "gpui-pre",
  "gpui-pre-platform",
+ "prettyplease",
  "rfd",
  "serde",
  "serde_json",
