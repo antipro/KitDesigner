@@ -83,14 +83,19 @@ fn write_node(node: &Node, depth: usize, out: &mut String) {
             out.push_str(&format!(".gap(gpui::px({gap}))"));
         }
     }
-    if node.children.is_empty() {
+    if matches!(node.component_type, ComponentType::Button) {
+        out.push_str(&format!(
+            ".child(gpui_component::button::Button::new({}).label({}))",
+            rust_string(&node.id),
+            rust_string(label)
+        ));
+    } else if node.children.is_empty() {
         out.push_str(&format!(".child({})", rust_string(label)));
-    } else {
-        for child in &node.children {
-            out.push_str("\n.child(\n");
-            write_node(child, depth + 1, out);
-            out.push_str("\n)");
-        }
+    }
+    for child in &node.children {
+        out.push_str("\n.child(\n");
+        write_node(child, depth + 1, out);
+        out.push_str("\n)");
     }
 }
 
