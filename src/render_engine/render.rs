@@ -68,16 +68,45 @@ pub fn render_node(
     make_drop_handler: &dyn Fn(String) -> NodeDropHandler,
     resize_preview: Option<&ResizePreview>,
 ) -> AnyElement {
+    // Build children before parents without nesting GPUI builder stack frames.
+    let mut pending = vec![(node, false)];
+    let mut rendered = Vec::new();
+    while let Some((current, visited)) = pending.pop() {
+        if visited {
+            let split = rendered.len() - current.children.len();
+            let children = rendered.split_off(split);
+            rendered.push(render_single_node(
+                current,
+                children,
+                selected_node_id,
+                is_root && std::ptr::eq(current, node),
+                make_click_handler,
+                make_resize_handler,
+                make_drop_handler,
+                resize_preview,
+            ));
+        } else {
+            pending.push((current, true));
+            for child in current.children.iter().rev() {
+                pending.push((child, false));
+            }
+        }
+    }
+    rendered.pop().expect("root node must render")
+}
+
+fn render_single_node(
+    node: &Node,
+    children: Vec<AnyElement>,
+    selected_node_id: &str,
+    is_root: bool,
+    make_click_handler: &dyn Fn(String) -> NodeClickHandler,
+    make_resize_handler: &dyn Fn(String, ResizeAxis) -> NodeResizeHandler,
+    make_drop_handler: &dyn Fn(String) -> NodeDropHandler,
+    resize_preview: Option<&ResizePreview>,
+) -> AnyElement {
     let content = match &node.component_type {
-        ComponentType::Container | ComponentType::Div => render_layout_node(
-            node,
-            None,
-            selected_node_id,
-            make_click_handler,
-            make_resize_handler,
-            make_drop_handler,
-            resize_preview,
-        ),
+        ComponentType::Container | ComponentType::Div => render_layout_node(node, None, children),
         ComponentType::Button => div()
             .flex()
             .size_full()
@@ -101,15 +130,7 @@ pub fn render_node(
         ComponentType::CatalogComponent => {
             let name = node.props.component_name.as_deref().unwrap_or_default();
             if is_layout_component(name) {
-                render_layout_node(
-                    node,
-                    Some(render_catalog_component(node)),
-                    selected_node_id,
-                    make_click_handler,
-                    make_resize_handler,
-                    make_drop_handler,
-                    resize_preview,
-                )
+                render_layout_node(node, Some(render_catalog_component(node)), children)
             } else {
                 render_catalog_component(node)
             }

@@ -1153,4 +1153,46 @@ mod tests {
         assert!(is_descendant(&tree, "parent", "child"));
         assert!(!is_descendant(&tree, "child", "parent"));
     }
+
+    #[std::prelude::v1::test]
+    fn drawing_imported_design_does_not_recurse() {
+        use gpui_component::Root;
+        std::thread::Builder::new()
+            .stack_size(1024 * 1024)
+            .spawn(|| {
+                let mut cx = gpui::TestAppContext::build(gpui::TestDispatcher::new(0), None);
+                let source = r#"pub fn design() -> impl gpui::IntoElement {
+            gpui::div().id("root").flex().flex_col().child(
+                gpui::div().id("node-1").w(gpui::px(340)).h(gpui::px(252)).flex().flex_col()
+                    .child(gpui::div().id("node-2").child("Textarea"))
+                    .child(gpui::div().id("node-3").child(
+                        gpui_component::button::Button::new("node-3").label("Button"))),
+            )
+        }"#;
+                let design = crate::render_engine::rust_source::parse_rust_source(source).unwrap();
+                cx.update(gpui_component::init);
+                let window = cx.update(|cx| {
+                    cx.open_window(Default::default(), |window, cx| {
+                        let view = cx.new(|cx| {
+                            let mut workbench = Workbench::new(window, cx);
+                            workbench.design = design;
+                            workbench
+                        });
+                        cx.new(|cx| Root::new(view, window, cx))
+                    })
+                    .unwrap()
+                });
+                cx.update_window(window.into(), |_, window, cx| {
+                    let _ = window.draw(cx);
+                })
+                .unwrap();
+                cx.update_window(window.into(), |_, window, cx| {
+                    let _ = window.draw(cx);
+                })
+                .unwrap();
+            })
+            .unwrap()
+            .join()
+            .unwrap();
+    }
 }

@@ -1,10 +1,4 @@
-use super::{
-    render::{
-        NodeClickHandler, NodeDropHandler, NodeResizeHandler, ResizeAxis, ResizePreview,
-        render_node,
-    },
-    schema::*,
-};
+use super::schema::*;
 use gpui::{AnyElement, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 pub(crate) fn is_layout_component(name: &str) -> bool {
     matches!(
@@ -40,11 +34,7 @@ pub(crate) fn is_layout_node(node: &Node) -> bool {
 pub(crate) fn render_layout_node(
     node: &Node,
     own_component: Option<AnyElement>,
-    selected_node_id: &str,
-    make_click_handler: &dyn Fn(String) -> NodeClickHandler,
-    make_resize_handler: &dyn Fn(String, ResizeAxis) -> NodeResizeHandler,
-    make_drop_handler: &dyn Fn(String) -> NodeDropHandler,
-    resize_preview: Option<&ResizePreview>,
+    children: Vec<AnyElement>,
 ) -> AnyElement {
     let mut layout = div().id(node.id.clone()).flex();
     if matches!(node.component_type, ComponentType::Div) {
@@ -85,16 +75,6 @@ pub(crate) fn render_layout_node(
     if let Some(component) = own_component {
         layout = layout.child(component);
     }
-    for child in &node.children {
-        layout = layout.child(render_node(
-            child,
-            selected_node_id,
-            false,
-            make_click_handler,
-            make_resize_handler,
-            make_drop_handler,
-            resize_preview,
-        ));
-    }
+    layout = layout.children(children);
     layout.into_any_element()
 }
