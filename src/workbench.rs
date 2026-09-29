@@ -21,9 +21,8 @@ pub struct Workbench {
 
 impl Workbench {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let design = crate::render_engine::parse_schema(crate::render_engine::DEMO_SCHEMA_JSON)
-            .unwrap_or_else(|_| crate::render_engine::demo_schema());
-        let next_node_id = design.children.len() as u64 + 1;
+        let design = crate::render_engine::Node::container("root", Vec::new());
+        let next_node_id = 1;
         let selected_node_id = design.id.clone();
         let component_filter =
             cx.new(|cx| InputState::new(window, cx).placeholder("Filter components…"));
@@ -44,19 +43,15 @@ impl Workbench {
         id
     }
 
-    fn add_catalog_component(&mut self, name: String) {
+    fn add_catalog_component_to(&mut self, name: String, target_id: &str) {
         let id = self.next_id();
         let node = match name.as_str() {
             "Div" => crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Div),
-            "Button" | "DropdownButton" => {
-                crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Button)
-            }
-            "Text" | "Label" | "TextView" => {
-                crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Text)
-            }
+            "Button" | "DropdownButton" => crate::render_engine::Node::button(id, name.clone()),
+            "Text" | "Label" | "TextView" => crate::render_engine::Node::text(id, name.clone()),
             _ => crate::render_engine::Node::catalog_component(id, name),
         };
-        let parent_id = find_node(&self.design, &self.selected_node_id)
+        let parent_id = find_node(&self.design, target_id)
             .filter(|parent| can_contain_children(parent))
             .map(|parent| parent.id.clone())
             .unwrap_or_else(|| self.design.id.clone());
@@ -326,11 +321,6 @@ fn property_button(
         }))
 }
 
-#[derive(Clone)]
-enum DraggedComponent {
-    Catalog(String),
-}
-
 struct DragPreview {
     label: String,
 }
@@ -383,11 +373,10 @@ impl SidebarItem for ComponentCatalogItem {
             .hover(|this| this.bg(rgb(0xf1f5f9)))
             .child(label)
             .on_drag(
-                DraggedComponent::Catalog(label.to_owned()),
-                |drag: &DraggedComponent, _, _, cx| {
-                    let label = match drag {
-                        DraggedComponent::Catalog(name) => name.clone(),
-                    };
+                crate::render_engine::DraggedComponent::Catalog(label.to_owned()),
+                |drag: &crate::render_engine::DraggedComponent, _, _, cx| {
+                    let crate::render_engine::DraggedComponent::Catalog(label) = drag;
+                    let label = label.clone();
                     cx.new(|_| DragPreview { label })
                 },
             )
@@ -404,6 +393,16 @@ impl Render for Workbench {
                 cx.notify();
             });
             std::rc::Rc::new(handler) as crate::render_engine::NodeClickHandler
+        };
+        let make_drop_handler = |target_id: String| {
+            let handler = cx.listener(
+                move |this, drag: &crate::render_engine::DraggedComponent, _, cx| {
+                    let crate::render_engine::DraggedComponent::Catalog(name) = drag;
+                    this.add_catalog_component_to(name.clone(), &target_id);
+                    cx.notify();
+                },
+            );
+            std::rc::Rc::new(handler) as crate::render_engine::NodeDropHandler
         };
         h_flex()
             .size_full()
@@ -547,7 +546,7 @@ impl Render for Workbench {
                             .border_b_1()
                             .child(
                                 ToolbarGroup::new("workspace-title")
-                                    .content(div().child(Label::new("Unknown"))),
+                                    .content(div().child(Label::new("Untitled"))),
                             )
                             .content(div().flex_1())
                             .child(
@@ -600,12 +599,20 @@ impl Render for Workbench {
                                     &self.selected_node_id,
                                     true,
                                     &make_click_handler,
+                                    &make_drop_handler,
                                 ))
-                                .on_drop(cx.listener(|this, dragged: &DraggedComponent, _, cx| {
-                                    let DraggedComponent::Catalog(name) = dragged;
-                                    this.add_catalog_component(name.clone());
-                                    cx.notify();
-                                }))
+                                .on_drop(cx.listener(
+                                    |this,
+                                     dragged: &crate::render_engine::DraggedComponent,
+                                     _,
+                                     cx| {
+                                        let crate::render_engine::DraggedComponent::Catalog(name) =
+                                            dragged;
+                                        let root_id = this.design.id.clone();
+                                        this.add_catalog_component_to(name.clone(), &root_id);
+                                        cx.notify();
+                                    },
+                                ))
                                 .hover(|this| this.border_color(rgb(0x2563eb))),
                         ),
                     ),

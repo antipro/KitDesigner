@@ -1,5 +1,5 @@
 use super::{
-    render::{NodeClickHandler, render_node},
+    render::{NodeClickHandler, NodeDropHandler, render_node},
     schema::*,
 };
 use gpui::{AnyElement, InteractiveElement, IntoElement, ParentElement, Styled, div, px, rgb};
@@ -23,11 +23,23 @@ pub(crate) fn is_layout_component(name: &str) -> bool {
     )
 }
 
+pub(crate) fn is_layout_node(node: &Node) -> bool {
+    matches!(
+        node.component_type,
+        ComponentType::Container | ComponentType::Div
+    ) || node
+        .props
+        .component_name
+        .as_deref()
+        .is_some_and(is_layout_component)
+}
+
 pub(crate) fn render_layout_node(
     node: &Node,
     own_component: Option<AnyElement>,
     selected_node_id: &str,
     make_click_handler: &dyn Fn(String) -> NodeClickHandler,
+    make_drop_handler: &dyn Fn(String) -> NodeDropHandler,
 ) -> AnyElement {
     let mut layout = div().id(node.id.clone()).flex();
     if matches!(node.component_type, ComponentType::Div) {
@@ -80,6 +92,7 @@ pub(crate) fn render_layout_node(
             selected_node_id,
             false,
             make_click_handler,
+            make_drop_handler,
         ));
     }
     layout.into_any_element()

@@ -1,6 +1,6 @@
 use super::{
     catalog::render_catalog_component,
-    layout::{is_layout_component, render_layout_node},
+    layout::{is_layout_component, is_layout_node, render_layout_node},
     schema::*,
 };
 use gpui::{
@@ -18,17 +18,29 @@ pub struct DeleteComponent {
 
 pub type NodeClickHandler = Rc<dyn Fn(&MouseDownEvent, &mut Window, &mut App)>;
 
+#[derive(Clone)]
+pub enum DraggedComponent {
+    Catalog(String),
+}
+
+pub type NodeDropHandler = Rc<dyn Fn(&DraggedComponent, &mut Window, &mut App)>;
+
 /// Recursively turns the design schema into GPUI elements.
 pub fn render_node(
     node: &Node,
     selected_node_id: &str,
     is_root: bool,
     make_click_handler: &dyn Fn(String) -> NodeClickHandler,
+    make_drop_handler: &dyn Fn(String) -> NodeDropHandler,
 ) -> AnyElement {
     let content = match &node.component_type {
-        ComponentType::Container | ComponentType::Div => {
-            render_layout_node(node, None, selected_node_id, make_click_handler)
-        }
+        ComponentType::Container | ComponentType::Div => render_layout_node(
+            node,
+            None,
+            selected_node_id,
+            make_click_handler,
+            make_drop_handler,
+        ),
         ComponentType::Button => Button::new(node.id.clone())
             .label(node.props.label.as_deref().unwrap_or("Button"))
             .into_any_element(),
@@ -48,6 +60,7 @@ pub fn render_node(
                     Some(render_catalog_component(node)),
                     selected_node_id,
                     make_click_handler,
+                    make_drop_handler,
                 )
             } else {
                 render_catalog_component(node)
@@ -72,6 +85,13 @@ pub fn render_node(
     } else {
         wrapper
     };
+    if is_layout_node(node) {
+        let drop_handler = make_drop_handler(node.id.clone());
+        wrapper = wrapper
+            .can_drop(|drag, _, _| drag.is::<DraggedComponent>())
+            .drag_over::<DraggedComponent>(|style, _, _, _| style.border_color(rgb(0x2563eb)))
+            .on_drop(move |drag: &DraggedComponent, window, cx| drop_handler(drag, window, cx));
+    }
     if let Some(width) = node.props.width {
         wrapper = wrapper.w(px(width));
     }

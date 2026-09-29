@@ -1,19 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const DEMO_SCHEMA_JSON: &str = r#"
-{
-  "id": "demo-root",
-  "component_type": "container",
-  "props": { "padding": 20, "bg_color": 16777215, "border_width": 1, "border_color": 13882323 },
-  "children": [
-    { "id": "demo-heading", "component_type": "text", "props": { "label": "Your design starts here", "text_color": 2236962 } },
-    { "id": "demo-description", "component_type": "text", "props": { "label": "Rendered from a serializable component schema.", "text_color": 6710886 } },
-    { "id": "demo-button", "component_type": "button", "props": { "label": "Get started" } }
-  ]
-}
-"#;
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ComponentType {
@@ -160,22 +147,9 @@ impl Node {
 }
 
 /// Deserialize a design document from JSON before passing it to the renderer.
+#[allow(dead_code)] // Used by the future Open/Load actions and directly by schema tests.
 pub fn parse_schema(json: &str) -> Result<Node, serde_json::Error> {
     serde_json::from_str(json)
-}
-
-pub fn demo_schema() -> Node {
-    Node::container(
-        "demo-root",
-        vec![
-            Node::text("demo-heading", "Your design starts here"),
-            Node::text(
-                "demo-description",
-                "Rendered from a serializable component schema.",
-            ),
-            Node::button("demo-button", "Get started"),
-        ],
-    )
 }
 
 #[cfg(test)]
@@ -184,11 +158,11 @@ mod tests {
 
     #[test]
     fn schema_round_trips_through_json() {
-        let schema = demo_schema();
+        let schema = Node::container("root", vec![Node::text("heading", "Hello")]);
         let json = serde_json::to_string(&schema).expect("schema should serialize");
         let parsed = parse_schema(&json).expect("schema should deserialize");
-        assert_eq!(parsed.id, "demo-root");
-        assert_eq!(parsed.children.len(), 3);
+        assert_eq!(parsed.id, "root");
+        assert_eq!(parsed.children.len(), 1);
     }
 
     #[test]
