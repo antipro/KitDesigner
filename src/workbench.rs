@@ -3,6 +3,7 @@ use gpui_component::{
     Collapsible, Icon, IconName, Side, Sizable,
     button::{Button, ButtonVariants},
     h_flex,
+    input::{Input, InputState},
     label::Label,
     separator::Separator,
     sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarItem},
@@ -14,24 +15,25 @@ use gpui_kit::assets::IconName as AssetIconName;
 pub struct Workbench {
     design: crate::render_engine::Node,
     next_node_id: u64,
+    component_filter: Entity<InputState>,
+    _filter_subscription: Subscription,
 }
 
 impl Workbench {
-    pub fn new() -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let design = crate::render_engine::parse_schema(crate::render_engine::DEMO_SCHEMA_JSON)
             .unwrap_or_else(|_| crate::render_engine::demo_schema());
         let next_node_id = design.children.len() as u64 + 1;
+        let component_filter =
+            cx.new(|cx| InputState::new(window, cx).placeholder("Filter components…"));
+        let observed_filter = component_filter.clone();
+        let filter_subscription = cx.observe(&observed_filter, |_, _, cx| cx.notify());
         Self {
             design,
             next_node_id,
+            component_filter,
+            _filter_subscription: filter_subscription,
         }
-    }
-
-    fn add_component(&mut self, component: crate::render_engine::ComponentType) {
-        let id = self.next_id();
-        self.design
-            .children
-            .push(crate::render_engine::Node::new(id, component));
     }
 
     fn next_id(&mut self) -> String {
@@ -57,7 +59,6 @@ impl Workbench {
 
 #[derive(Clone)]
 enum DraggedComponent {
-    BuiltIn(crate::render_engine::ComponentType),
     Catalog(String),
 }
 
@@ -77,29 +78,6 @@ impl Render for DragPreview {
             .shadow_md()
             .child(format!("Add {}", self.label))
     }
-}
-
-fn draggable_component(component: crate::render_engine::ComponentType) -> impl IntoElement {
-    let label = component.label();
-    div()
-        .id(format!("palette-{}", label.to_lowercase()))
-        .px_2()
-        .py_1()
-        .rounded(px(5.))
-        .border_1()
-        .border_color(rgb(0xd1d5db))
-        .bg(rgb(0xffffff))
-        .child(label)
-        .on_drag(
-            DraggedComponent::BuiltIn(component),
-            |drag: &DraggedComponent, _, _, cx| {
-                let label = match drag {
-                    DraggedComponent::BuiltIn(component) => component.label().to_owned(),
-                    DraggedComponent::Catalog(name) => name.clone(),
-                };
-                cx.new(|_| DragPreview { label })
-            },
-        )
 }
 
 #[derive(Clone)]
@@ -139,7 +117,6 @@ impl SidebarItem for ComponentCatalogItem {
                 DraggedComponent::Catalog(label.to_owned()),
                 |drag: &DraggedComponent, _, _, cx| {
                     let label = match drag {
-                        DraggedComponent::BuiltIn(component) => component.label().to_owned(),
                         DraggedComponent::Catalog(name) => name.clone(),
                     };
                     cx.new(|_| DragPreview { label })
@@ -150,6 +127,7 @@ impl SidebarItem for ComponentCatalogItem {
 
 impl Render for Workbench {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let query = self.component_filter.read(cx).value().to_lowercase();
         h_flex()
             .size_full()
             .child(
@@ -168,21 +146,7 @@ impl Render for Workbench {
                                         .child(Icon::new(IconName::GalleryVerticalEnd))
                                         .child("Kit Designer"),
                                 )
-                                .child(
-                                    div()
-                                        .text_xs()
-                                        .text_color(rgb(0x64748b))
-                                        .child("Drag onto canvas"),
-                                )
-                                .child(h_flex().gap_2().children([
-                                    draggable_component(
-                                        crate::render_engine::ComponentType::Container,
-                                    ),
-                                    draggable_component(
-                                        crate::render_engine::ComponentType::Button,
-                                    ),
-                                    draggable_component(crate::render_engine::ComponentType::Text),
-                                ])),
+                                .child(Input::new(&self.component_filter).w_full()),
                         ),
                     )
                     .child(
@@ -221,12 +185,14 @@ impl Render for Workbench {
                                 "Tooltip",
                             ]
                             .into_iter()
+                            .filter(|name| name.to_lowercase().contains(&query))
                             .map(ComponentCatalogItem::new),
                         ),
                     )
                     .child(
                         SidebarGroup::new("Form Components").children(
                             [
+                                "Input Field",
                                 "Input",
                                 "Textarea",
                                 "Editor",
@@ -240,6 +206,7 @@ impl Render for Workbench {
                                 "Form",
                             ]
                             .into_iter()
+                            .filter(|name| name.to_lowercase().contains(&query))
                             .map(ComponentCatalogItem::new),
                         ),
                     )
@@ -261,6 +228,7 @@ impl Render for Workbench {
                                 "Toolbar",
                             ]
                             .into_iter()
+                            .filter(|name| name.to_lowercase().contains(&query))
                             .map(ComponentCatalogItem::new),
                         ),
                     )
@@ -281,6 +249,7 @@ impl Render for Workbench {
                                 "VirtualList",
                             ]
                             .into_iter()
+                            .filter(|name| name.to_lowercase().contains(&query))
                             .map(ComponentCatalogItem::new),
                         ),
                     ),
@@ -344,14 +313,8 @@ impl Render for Workbench {
                                 .bg(rgb(0xffffff))
                                 .child(crate::render_engine::render_node(&self.design))
                                 .on_drop(cx.listener(|this, dragged: &DraggedComponent, _, cx| {
-                                    match dragged {
-                                        DraggedComponent::BuiltIn(component) => {
-                                            this.add_component(component.clone());
-                                        }
-                                        DraggedComponent::Catalog(name) => {
-                                            this.add_catalog_component(name.clone());
-                                        }
-                                    }
+                                    let DraggedComponent::Catalog(name) = dragged;
+                                    this.add_catalog_component(name.clone());
                                     cx.notify();
                                 }))
                                 .hover(|this| this.border_color(rgb(0x2563eb))),

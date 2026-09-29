@@ -13,6 +13,10 @@ use gpui_component::{
     button::{Button, ButtonVariants as _, DropdownButton, Toggle},
     checkbox::Checkbox,
     collapsible::Collapsible,
+    description_list::DescriptionList,
+    form::{Field, Form},
+    group_box::GroupBox,
+    h_flex,
     kbd::Kbd,
     label::Label,
     marker::{Marker, MarkerContent},
@@ -21,10 +25,14 @@ use gpui_component::{
     progress::Progress,
     radio::Radio,
     rating::Rating,
+    shimmer::ShimmerText,
     skeleton::Skeleton,
     spinner::Spinner,
+    status_bar::StatusBar,
+    stepper::{Stepper, StepperItem},
     switch::Switch,
     tag::Tag,
+    text::TextView,
 };
 use serde::{Deserialize, Serialize};
 
@@ -48,17 +56,6 @@ pub enum ComponentType {
     Button,
     Text,
     CatalogComponent,
-}
-
-impl ComponentType {
-    pub fn label(&self) -> &'static str {
-        match self {
-            Self::Container => "Container",
-            Self::Button => "Button",
-            Self::Text => "Text",
-            Self::CatalogComponent => "Component",
-        }
-    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -267,6 +264,24 @@ fn render_catalog_component(node: &Node) -> AnyElement {
             .into_any_element(),
         "Icon" => Icon::new(IconName::CircleCheck).into_any_element(),
         "Image" => img("icons/inbox.svg").size(px(64.)).into_any_element(),
+        "Input Field" | "Input" => div()
+            .v_flex()
+            .gap_1()
+            .w(px(240.))
+            .child(Label::new("Email address"))
+            .child(
+                div()
+                    .w_full()
+                    .px_3()
+                    .py_2()
+                    .rounded(px(6.))
+                    .border_1()
+                    .border_color(rgb(0xcbd5e1))
+                    .bg(rgb(0xffffff))
+                    .text_color(rgb(0x64748b))
+                    .child("name@example.com"),
+            )
+            .into_any_element(),
         "Kbd" => Kbd::new(Keystroke::parse("cmd-s").expect("valid shortcut")).into_any_element(),
         "Label" => Label::new("Form label").into_any_element(),
         "Marker" => Marker::new()
@@ -301,6 +316,100 @@ fn render_catalog_component(node: &Node) -> AnyElement {
             .child("Details")
             .content("Expanded component content")
             .into_any_element(),
+        "DescriptionList" => DescriptionList::new()
+            .columns(2)
+            .item("Name", "Jane Doe", 1)
+            .item("Role", "Designer", 1)
+            .item("Team", "Product", 2)
+            .into_any_element(),
+        "GroupBox" => GroupBox::new()
+            .title("Account details")
+            .child("Jane Doe")
+            .child("jane@example.com")
+            .into_any_element(),
+        "Form" => Form::new()
+            .child(Field::new().label("Name").child("Jane Doe"))
+            .child(Field::new().label("Email").child("jane@example.com"))
+            .into_any_element(),
+        "StatusBar" => StatusBar::new()
+            .left("Ready")
+            .right("2 items")
+            .into_any_element(),
+        "Stepper" => Stepper::new(id)
+            .selected_index(1)
+            .item(StepperItem::new().child("Details"))
+            .item(StepperItem::new().child("Review"))
+            .item(StepperItem::new().child("Complete"))
+            .into_any_element(),
+        "TextView" => TextView::markdown(
+            id,
+            "### Markdown preview\n\nRendered with **GPUI Kit TextView**.",
+        )
+        .into_any_element(),
+        "Shimmer" => ShimmerText::new("Loading your content…")
+            .id(id)
+            .into_any_element(),
+        // These component families need app-level state, data models, or
+        // overlays. Show a representative native layout rather than the old
+        // empty rectangle while keeping their interaction out of the canvas.
+        "Calendar" => preview_card(
+            "September 2026",
+            [
+                "Mo  Tu  We  Th  Fr  Sa  Su",
+                "14  15  16  17  18  19  20",
+                "21  22  23  24  25  26  27",
+            ],
+        ),
+        "Chart" | "Plot" => div()
+            .v_flex()
+            .gap_2()
+            .child(Label::new("Monthly activity"))
+            .child(
+                h_flex().h(px(76.)).items_end().gap_2().children(
+                    [28., 52., 40., 68., 46., 60., 34.]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(index, height)| {
+                            div()
+                                .id(format!("{id}-bar-{index}"))
+                                .w(px(16.))
+                                .h(px(height))
+                                .rounded(px(3.))
+                                .bg(rgb(0x6366f1))
+                        }),
+                ),
+            )
+            .into_any_element(),
+        "DataTable" | "Table" => preview_card(
+            "Recent items",
+            [
+                "Name              Status",
+                "Draft proposal    In review",
+                "Design system     Ready",
+            ],
+        ),
+        "List" | "VirtualList" => preview_card(
+            "Tasks",
+            [
+                "✓  Define layout",
+                "◉  Build components",
+                "○  Review design",
+            ],
+        ),
+        "Tabs" => preview_card(
+            "Overview     Activity     Settings",
+            ["Project summary and recent updates"],
+        ),
+        "Tree" => preview_card(
+            "Files",
+            ["▾ src", "   ▾ components", "      button.rs", "   main.rs"],
+        ),
+        "Tooltip" | "HoverCard" | "Popover" => div()
+            .v_flex()
+            .gap_2()
+            .child(Button::new(id).label("Hover for details"))
+            .child(Label::new("Tooltip / popover content"))
+            .into_any_element(),
         _ => div()
             .v_flex()
             .gap_1()
@@ -312,6 +421,21 @@ fn render_catalog_component(node: &Node) -> AnyElement {
             )
             .into_any_element(),
     }
+}
+
+fn preview_card<const N: usize>(title: &str, rows: [&str; N]) -> AnyElement {
+    let mut card = div()
+        .v_flex()
+        .gap_2()
+        .p_3()
+        .rounded(px(6.))
+        .border_1()
+        .border_color(rgb(0xd1d5db))
+        .child(Label::new(title.to_owned()));
+    for row in rows {
+        card = card.child(div().text_sm().child(row.to_owned()));
+    }
+    card.into_any_element()
 }
 
 /// Deserialize a design document from JSON before passing it to the renderer.

@@ -21,7 +21,7 @@ fn main() {
                         ..Default::default()
                     },
                     |window, cx| {
-                        let view = cx.new(|_| workbench::Workbench::new());
+                        let view = cx.new(|cx| workbench::Workbench::new(window, cx));
                         cx.new(|cx| Root::new(view, window, cx))
                     },
                 )
