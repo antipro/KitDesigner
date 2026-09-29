@@ -1809,10 +1809,16 @@ mod tests {
         assert_eq!(button.props.component_attributes["font_size"], 18.0);
         assert_eq!(button.props.component_attributes["font_weight"], 700.0);
         assert_eq!(button.props.component_attributes["font_style"], "italic");
-        assert_eq!(button.props.component_attributes["text_decoration"], "underline");
+        assert_eq!(
+            button.props.component_attributes["text_decoration"],
+            "underline"
+        );
         assert_eq!(button.props.component_attributes["text_align"], "right");
         assert_eq!(button.props.component_attributes["content_align_x"], "end");
-        assert_eq!(button.props.component_attributes["content_align_y"], "start");
+        assert_eq!(
+            button.props.component_attributes["content_align_y"],
+            "start"
+        );
         assert_eq!(button.props.component_attributes["disabled"], true);
         assert_eq!(button.props.component_attributes["icon"], "Plus");
     }

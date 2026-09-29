@@ -415,7 +415,7 @@
     "trait_apis": [
       "gpui::Styled"
     ],
-    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+    "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
   },
   "limitations": []
 }

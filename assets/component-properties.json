@@ -289,7 +289,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -620,7 +620,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -968,7 +968,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -1248,7 +1248,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -1539,7 +1539,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -1836,7 +1836,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -2385,7 +2385,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -2720,7 +2720,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -2993,7 +2993,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -3258,7 +3258,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -3544,15 +3544,15 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
     "Image": {
       "name": "Image",
       "category": "Basic",
-      "crate": "gpui@0.2.2",
-      "docs": "https://docs.rs/gpui/0.2.2/gpui/struct.Image.html",
+      "crate": "gpui-pre@0.3.7",
+      "docs": "https://docs.rs/gpui-pre/0.3.7/gpui/struct.Image.html",
       "constructor": "gpui::img(source)",
       "available_in_0_7_0": true,
       "state_model": "configured_element",
@@ -3777,7 +3777,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -4033,7 +4033,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -4306,7 +4306,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -4681,7 +4681,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -5035,7 +5035,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -5391,7 +5391,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -5680,7 +5680,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -5966,7 +5966,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -6199,7 +6199,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -6523,7 +6523,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -6827,7 +6827,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -7069,7 +7069,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -7341,7 +7341,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -7614,7 +7614,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -7940,7 +7940,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -8275,7 +8275,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -8552,7 +8552,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -8973,7 +8973,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -9264,7 +9264,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -9641,7 +9641,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -10158,7 +10158,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -10549,7 +10549,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -10898,7 +10898,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -11282,7 +11282,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -11648,7 +11648,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -11936,7 +11936,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -12237,7 +12237,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -12486,7 +12486,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -12735,7 +12735,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -13036,7 +13036,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -13376,15 +13376,15 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
     "Div": {
       "name": "Div",
       "category": "Layout",
-      "crate": "gpui@0.2.2",
-      "docs": "https://docs.rs/gpui/0.2.2/gpui/struct.Div.html",
+      "crate": "gpui-pre@0.3.7",
+      "docs": "https://docs.rs/gpui-pre/0.3.7/gpui/struct.Div.html",
       "constructor": "gpui::div()",
       "available_in_0_7_0": true,
       "state_model": "configured_element",
@@ -13609,7 +13609,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -13943,7 +13943,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -14242,7 +14242,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -14475,7 +14475,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -14866,7 +14866,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -15282,7 +15282,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -15669,7 +15669,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -16066,7 +16066,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -16301,7 +16301,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -16548,7 +16548,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -16865,7 +16865,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -17190,7 +17190,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -17450,7 +17450,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -17749,7 +17749,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": []
     },
@@ -18009,7 +18009,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -18258,7 +18258,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -18663,7 +18663,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -19218,7 +19218,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -19480,7 +19480,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -19938,7 +19938,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -20282,7 +20282,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -20557,7 +20557,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -20792,7 +20792,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -21202,7 +21202,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -21451,7 +21451,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
@@ -21686,7 +21686,7 @@
         "trait_apis": [
           "gpui::Styled"
         ],
-        "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+        "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
       },
       "limitations": [
         "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
