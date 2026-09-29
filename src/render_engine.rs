@@ -53,6 +53,7 @@ pub const DEMO_SCHEMA_JSON: &str = r#"
 #[serde(rename_all = "snake_case")]
 pub enum ComponentType {
     Container,
+    Div,
     Button,
     Text,
     CatalogComponent,
@@ -64,6 +65,26 @@ pub enum FlexDirection {
     Row,
     #[default]
     Column,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum MainAxisAlignment {
+    #[default]
+    Start,
+    Center,
+    End,
+    Between,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum CrossAxisAlignment {
+    #[default]
+    Start,
+    Center,
+    End,
+    Stretch,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -86,6 +107,11 @@ pub struct NodeProps {
     pub padding: Option<f32>,
     pub margin: Option<f32>,
     pub flex_direction: Option<FlexDirection>,
+    #[serde(default)]
+    pub justify_content: Option<MainAxisAlignment>,
+    #[serde(default)]
+    pub align_items: Option<CrossAxisAlignment>,
+    pub gap: Option<f32>,
     /// RGB color in 0xRRGGBB form.
     pub bg_color: Option<u32>,
     /// RGB color in 0xRRGGBB form.
@@ -99,6 +125,7 @@ impl Node {
     pub fn new(id: impl Into<String>, component_type: ComponentType) -> Self {
         let label = match &component_type {
             ComponentType::Container => None,
+            ComponentType::Div => None,
             ComponentType::Button => Some("Button".to_owned()),
             ComponentType::Text => Some("Text".to_owned()),
             ComponentType::CatalogComponent => None,
@@ -165,22 +192,7 @@ impl Node {
 /// Recursively turns the design schema into GPUI elements.
 pub fn render_node(node: &Node) -> AnyElement {
     let content = match &node.component_type {
-        ComponentType::Container => {
-            let mut container = div().id(node.id.clone()).flex().gap_3();
-            match node
-                .props
-                .flex_direction
-                .as_ref()
-                .unwrap_or(&FlexDirection::Column)
-            {
-                FlexDirection::Row => container = container.flex_row(),
-                FlexDirection::Column => container = container.flex_col(),
-            }
-            for child in &node.children {
-                container = container.child(render_node(child));
-            }
-            container.into_any_element()
-        }
+        ComponentType::Container | ComponentType::Div => render_layout_node(node, None),
         ComponentType::Button => Button::new(node.id.clone())
             .label(node.props.label.as_deref().unwrap_or("Button"))
             .into_any_element(),
@@ -192,7 +204,14 @@ pub fn render_node(node: &Node) -> AnyElement {
                 .unwrap_or_else(|| "Text".to_owned());
             div().id(node.id.clone()).child(label).into_any_element()
         }
-        ComponentType::CatalogComponent => render_catalog_component(node),
+        ComponentType::CatalogComponent => {
+            let name = node.props.component_name.as_deref().unwrap_or_default();
+            if is_layout_component(name) {
+                render_layout_node(node, Some(render_catalog_component(node)))
+            } else {
+                render_catalog_component(node)
+            }
+        }
     };
 
     let mut wrapper = div().child(content);
@@ -223,6 +242,78 @@ pub fn render_node(node: &Node) -> AnyElement {
     wrapper.into_any_element()
 }
 
+fn is_layout_component(name: &str) -> bool {
+    matches!(
+        name,
+        "Div"
+            | "DescriptionList"
+            | "GroupBox"
+            | "Root"
+            | "Theme"
+            | "Dialog"
+            | "Notification"
+            | "Popover"
+            | "Resizable"
+            | "Scrollable"
+            | "Sheet"
+            | "Sidebar"
+            | "Toolbar"
+            | "StatusBar"
+    )
+}
+
+fn render_layout_node(node: &Node, own_component: Option<AnyElement>) -> AnyElement {
+    let mut layout = div().id(node.id.clone()).flex();
+    if matches!(node.component_type, ComponentType::Div) {
+        layout = layout
+            .min_w(px(120.))
+            .min_h(px(80.))
+            .p_2()
+            .rounded(px(4.))
+            .border_1()
+            .border_color(rgb(0xcbd5e1));
+    }
+    match node
+        .props
+        .flex_direction
+        .as_ref()
+        .unwrap_or(&FlexDirection::Column)
+    {
+        FlexDirection::Row => layout = layout.flex_row(),
+        FlexDirection::Column => layout = layout.flex_col(),
+    }
+    layout = layout.gap(px(node.props.gap.unwrap_or(12.)));
+    match node
+        .props
+        .justify_content
+        .as_ref()
+        .unwrap_or(&MainAxisAlignment::Start)
+    {
+        MainAxisAlignment::Start => layout = layout.justify_start(),
+        MainAxisAlignment::Center => layout = layout.justify_center(),
+        MainAxisAlignment::End => layout = layout.justify_end(),
+        MainAxisAlignment::Between => layout = layout.justify_between(),
+    }
+    match node
+        .props
+        .align_items
+        .as_ref()
+        .unwrap_or(&CrossAxisAlignment::Start)
+    {
+        CrossAxisAlignment::Start => layout = layout.items_start(),
+        CrossAxisAlignment::Center => layout = layout.items_center(),
+        CrossAxisAlignment::End => layout = layout.items_end(),
+        CrossAxisAlignment::Stretch => layout = layout.items_stretch(),
+    }
+    if let Some(component) = own_component {
+        layout = layout.child(component);
+    }
+    for child in &node.children {
+        layout = layout.child(render_node(child));
+    }
+    layout.into_any_element()
+}
+
 /// Prefer real GPUI Kit controls for catalog previews. Complex controls that
 /// require retained state use an explicit text fallback until their editor
 /// state is wired into the schema renderer.
@@ -236,6 +327,16 @@ fn render_catalog_component(node: &Node) -> AnyElement {
     let id = node.id.clone();
 
     match name {
+        "Div" => div()
+            .min_w(px(80.))
+            .min_h(px(48.))
+            .p_2()
+            .rounded(px(4.))
+            .border_1()
+            .border_color(rgb(0xcbd5e1))
+            .bg(rgb(0xf8fafc))
+            .child("Div")
+            .into_any_element(),
         "Alert" => Alert::info(id, "Your changes have been saved.").into_any_element(),
         "Accordion" => Accordion::new(id)
             .item(|item| {

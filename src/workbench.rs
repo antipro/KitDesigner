@@ -1,4 +1,4 @@
-use gpui::{InteractiveElement, *};
+use gpui::{InteractiveElement, prelude::FluentBuilder, *};
 use gpui_component::{
     Collapsible, Icon, IconName, Side, Sizable,
     button::{Button, ButtonVariants},
@@ -15,6 +15,7 @@ use gpui_kit::assets::IconName as AssetIconName;
 pub struct Workbench {
     design: crate::render_engine::Node,
     next_node_id: u64,
+    selected_node_id: String,
     component_filter: Entity<InputState>,
     _filter_subscription: Subscription,
 }
@@ -24,6 +25,7 @@ impl Workbench {
         let design = crate::render_engine::parse_schema(crate::render_engine::DEMO_SCHEMA_JSON)
             .unwrap_or_else(|_| crate::render_engine::demo_schema());
         let next_node_id = design.children.len() as u64 + 1;
+        let selected_node_id = design.id.clone();
         let component_filter =
             cx.new(|cx| InputState::new(window, cx).placeholder("Filter components…"));
         let observed_filter = component_filter.clone();
@@ -31,6 +33,7 @@ impl Workbench {
         Self {
             design,
             next_node_id,
+            selected_node_id,
             component_filter,
             _filter_subscription: filter_subscription,
         }
@@ -45,6 +48,7 @@ impl Workbench {
     fn add_catalog_component(&mut self, name: String) {
         let id = self.next_id();
         let node = match name.as_str() {
+            "Div" => crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Div),
             "Button" | "DropdownButton" => {
                 crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Button)
             }
@@ -53,8 +57,164 @@ impl Workbench {
             }
             _ => crate::render_engine::Node::catalog_component(id, name),
         };
-        self.design.children.push(node);
+        let parent_id = find_node(&self.design, &self.selected_node_id)
+            .filter(|parent| can_contain_children(parent))
+            .map(|parent| parent.id.clone())
+            .unwrap_or_else(|| self.design.id.clone());
+        if let Some(parent) = find_node_mut(&mut self.design, &parent_id) {
+            parent.children.push(node);
+            self.selected_node_id = parent.children.last().unwrap().id.clone();
+        }
     }
+
+    fn adjust_selected(&mut self, change: PropertyChange) {
+        let selected_id = self.selected_node_id.clone();
+        if let Some(node) = find_node_mut(&mut self.design, &selected_id) {
+            change.apply(&mut node.props);
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum PropertyChange {
+    ToggleDirection,
+    Gap(f32),
+    Width(f32),
+    Height(f32),
+    Padding(f32),
+    Margin(f32),
+    ToggleJustify,
+    ToggleAlign,
+}
+
+impl PropertyChange {
+    fn apply(self, props: &mut crate::render_engine::NodeProps) {
+        use crate::render_engine::FlexDirection;
+        match self {
+            Self::ToggleDirection => {
+                props.flex_direction = Some(match props.flex_direction {
+                    Some(FlexDirection::Row) => FlexDirection::Column,
+                    _ => FlexDirection::Row,
+                });
+            }
+            Self::Gap(delta) => props.gap = Some((props.gap.unwrap_or(12.) + delta).max(0.)),
+            Self::Width(delta) => {
+                props.width = Some((props.width.unwrap_or(240.) + delta).max(20.))
+            }
+            Self::Height(delta) => {
+                props.height = Some((props.height.unwrap_or(80.) + delta).max(20.))
+            }
+            Self::Padding(delta) => {
+                props.padding = Some((props.padding.unwrap_or(8.) + delta).max(0.))
+            }
+            Self::Margin(delta) => {
+                props.margin = Some((props.margin.unwrap_or(0.) + delta).max(0.))
+            }
+            Self::ToggleJustify => {
+                use crate::render_engine::MainAxisAlignment as Align;
+                props.justify_content = Some(match props.justify_content {
+                    None | Some(Align::Start) => Align::Center,
+                    Some(Align::Center) => Align::End,
+                    Some(Align::End) => Align::Between,
+                    Some(Align::Between) => Align::Start,
+                });
+            }
+            Self::ToggleAlign => {
+                use crate::render_engine::CrossAxisAlignment as Align;
+                props.align_items = Some(match props.align_items {
+                    None | Some(Align::Start) => Align::Center,
+                    Some(Align::Center) => Align::End,
+                    Some(Align::End) => Align::Stretch,
+                    Some(Align::Stretch) => Align::Start,
+                });
+            }
+        }
+    }
+}
+
+fn find_node<'a>(
+    node: &'a crate::render_engine::Node,
+    id: &str,
+) -> Option<&'a crate::render_engine::Node> {
+    if node.id == id {
+        return Some(node);
+    }
+    node.children.iter().find_map(|child| find_node(child, id))
+}
+
+fn find_node_mut<'a>(
+    node: &'a mut crate::render_engine::Node,
+    id: &str,
+) -> Option<&'a mut crate::render_engine::Node> {
+    if node.id == id {
+        return Some(node);
+    }
+    node.children
+        .iter_mut()
+        .find_map(|child| find_node_mut(child, id))
+}
+
+fn can_contain_children(node: &crate::render_engine::Node) -> bool {
+    matches!(
+        &node.component_type,
+        crate::render_engine::ComponentType::Container | crate::render_engine::ComponentType::Div
+    ) || node.props.component_name.as_deref().is_some_and(|name| {
+        matches!(
+            name,
+            "Div"
+                | "DescriptionList"
+                | "GroupBox"
+                | "Root"
+                | "Theme"
+                | "Dialog"
+                | "Notification"
+                | "Popover"
+                | "Resizable"
+                | "Scrollable"
+                | "Sheet"
+                | "Sidebar"
+                | "Toolbar"
+                | "StatusBar"
+        )
+    })
+}
+
+fn collect_nodes<'a>(
+    node: &'a crate::render_engine::Node,
+    depth: usize,
+    out: &mut Vec<(String, String)>,
+) {
+    let label = node
+        .props
+        .component_name
+        .as_deref()
+        .or(node.props.label.as_deref())
+        .unwrap_or(match &node.component_type {
+            crate::render_engine::ComponentType::Container => "Container",
+            crate::render_engine::ComponentType::Div => "Div",
+            crate::render_engine::ComponentType::Button => "Button",
+            crate::render_engine::ComponentType::Text => "Text",
+            crate::render_engine::ComponentType::CatalogComponent => "Component",
+        });
+    out.push((node.id.clone(), format!("{}{}", "  ".repeat(depth), label)));
+    for child in &node.children {
+        collect_nodes(child, depth + 1, out);
+    }
+}
+
+fn property_button(
+    cx: &Context<Workbench>,
+    id: String,
+    label: String,
+    change: PropertyChange,
+) -> impl IntoElement {
+    Button::new(id)
+        .small()
+        .label(label)
+        .on_click(cx.listener(move |this, _, _, cx| {
+            this.adjust_selected(change);
+            cx.notify();
+        }))
 }
 
 #[derive(Clone)]
@@ -128,6 +288,10 @@ impl SidebarItem for ComponentCatalogItem {
 impl Render for Workbench {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let query = self.component_filter.read(cx).value().to_lowercase();
+        let selected = find_node(&self.design, &self.selected_node_id).cloned();
+        let selected_id = self.selected_node_id.clone();
+        let mut nodes = Vec::new();
+        collect_nodes(&self.design, 0, &mut nodes);
         h_flex()
             .size_full()
             .child(
@@ -192,7 +356,6 @@ impl Render for Workbench {
                     .child(
                         SidebarGroup::new("Form Components").children(
                             [
-                                "Input Field",
                                 "Input",
                                 "Textarea",
                                 "Editor",
@@ -213,6 +376,7 @@ impl Render for Workbench {
                     .child(
                         SidebarGroup::new("Layout Components").children(
                             [
+                                "Div",
                                 "DescriptionList",
                                 "GroupBox",
                                 "Root",
@@ -321,5 +485,196 @@ impl Render for Workbench {
                         ),
                     ),
             )
+            .child(
+                v_flex()
+                    .absolute()
+                    .right(px(12.))
+                    .top(px(60.))
+                    .w(px(286.))
+                    .max_h(px(620.))
+                    .p_3()
+                    .gap_3()
+                    .rounded(px(8.))
+                    .border_1()
+                    .border_color(rgb(0xe2e8f0))
+                    .bg(rgb(0xffffff))
+                    .shadow_lg()
+                    .child(Label::new("Properties"))
+                    .child(
+                        v_flex()
+                            .gap_1()
+                            .max_h(px(180.))
+                            .children(nodes.into_iter().map(|(id, label)| {
+                                let selected_item = id == selected_id;
+                                Button::new(format!("select-node-{id}"))
+                                    .small()
+                                    .when(selected_item, |button| button.primary())
+                                    .label(label)
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.selected_node_id = id.clone();
+                                        cx.notify();
+                                    }))
+                            })),
+                    )
+                    .when_some(selected, |panel, node| {
+                        let id = node.id.clone();
+                        let name = node
+                            .props
+                            .component_name
+                            .as_deref()
+                            .or(node.props.label.as_deref())
+                            .unwrap_or(match &node.component_type {
+                                crate::render_engine::ComponentType::Container => "Container",
+                                crate::render_engine::ComponentType::Div => "Div",
+                                crate::render_engine::ComponentType::Button => "Button",
+                                crate::render_engine::ComponentType::Text => "Text",
+                                crate::render_engine::ComponentType::CatalogComponent => {
+                                    "Component"
+                                }
+                            })
+                            .to_owned();
+                        panel
+                            .child(Label::new(format!("{name} · {}", node.id)))
+                            .child(Label::new("Layout"))
+                            .child(property_button(
+                                cx,
+                                format!("direction-{id}"),
+                                format!(
+                                    "Direction: {}",
+                                    match node.props.flex_direction {
+                                        Some(crate::render_engine::FlexDirection::Row) => "Row",
+                                        _ => "Column",
+                                    }
+                                ),
+                                PropertyChange::ToggleDirection,
+                            ))
+                            .child(property_button(
+                                cx,
+                                format!("justify-{id}"),
+                                format!(
+                                    "Justify: {}",
+                                    match node.props.justify_content {
+                                        Some(crate::render_engine::MainAxisAlignment::Center) =>
+                                            "Center",
+                                        Some(crate::render_engine::MainAxisAlignment::End) => "End",
+                                        Some(crate::render_engine::MainAxisAlignment::Between) =>
+                                            "Space between",
+                                        _ => "Start",
+                                    }
+                                ),
+                                PropertyChange::ToggleJustify,
+                            ))
+                            .child(property_button(
+                                cx,
+                                format!("align-{id}"),
+                                format!(
+                                    "Align: {}",
+                                    match node.props.align_items {
+                                        Some(crate::render_engine::CrossAxisAlignment::Center) =>
+                                            "Center",
+                                        Some(crate::render_engine::CrossAxisAlignment::End) =>
+                                            "End",
+                                        Some(crate::render_engine::CrossAxisAlignment::Stretch) =>
+                                            "Stretch",
+                                        _ => "Start",
+                                    }
+                                ),
+                                PropertyChange::ToggleAlign,
+                            ))
+                            .child(property_stepper(
+                                cx,
+                                &id,
+                                "Gap",
+                                node.props.gap.unwrap_or(12.),
+                                4.,
+                                PropertyChange::Gap(0.),
+                            ))
+                            .child(Label::new("Self attributes"))
+                            .child(property_stepper(
+                                cx,
+                                &id,
+                                "Width",
+                                node.props.width.unwrap_or(240.),
+                                20.,
+                                PropertyChange::Width(0.),
+                            ))
+                            .child(property_stepper(
+                                cx,
+                                &id,
+                                "Height",
+                                node.props.height.unwrap_or(80.),
+                                20.,
+                                PropertyChange::Height(0.),
+                            ))
+                            .child(Label::new("Common CSS"))
+                            .child(property_stepper(
+                                cx,
+                                &id,
+                                "Padding",
+                                node.props.padding.unwrap_or(8.),
+                                4.,
+                                PropertyChange::Padding(0.),
+                            ))
+                            .child(property_stepper(
+                                cx,
+                                &id,
+                                "Margin",
+                                node.props.margin.unwrap_or(0.),
+                                4.,
+                                PropertyChange::Margin(0.),
+                            ))
+                            .child(Label::new("Drop components into the selected layout node."))
+                    }),
+            )
     }
+}
+
+fn property_stepper(
+    cx: &Context<Workbench>,
+    id: &str,
+    title: &str,
+    value: f32,
+    step: f32,
+    change: PropertyChange,
+) -> impl IntoElement {
+    let down = match change {
+        PropertyChange::Gap(_) => PropertyChange::Gap(-step),
+        PropertyChange::Width(_) => PropertyChange::Width(-step),
+        PropertyChange::Height(_) => PropertyChange::Height(-step),
+        PropertyChange::Padding(_) => PropertyChange::Padding(-step),
+        PropertyChange::Margin(_) => PropertyChange::Margin(-step),
+        PropertyChange::ToggleDirection => PropertyChange::ToggleDirection,
+        PropertyChange::ToggleJustify => PropertyChange::ToggleJustify,
+        PropertyChange::ToggleAlign => PropertyChange::ToggleAlign,
+    };
+    let up = match change {
+        PropertyChange::Gap(_) => PropertyChange::Gap(step),
+        PropertyChange::Width(_) => PropertyChange::Width(step),
+        PropertyChange::Height(_) => PropertyChange::Height(step),
+        PropertyChange::Padding(_) => PropertyChange::Padding(step),
+        PropertyChange::Margin(_) => PropertyChange::Margin(step),
+        PropertyChange::ToggleDirection => PropertyChange::ToggleDirection,
+        PropertyChange::ToggleJustify => PropertyChange::ToggleJustify,
+        PropertyChange::ToggleAlign => PropertyChange::ToggleAlign,
+    };
+    h_flex()
+        .items_center()
+        .justify_between()
+        .child(Label::new(format!("{title}: {:.0}px", value)))
+        .child(
+            h_flex()
+                .gap_1()
+                .child(property_button(
+                    cx,
+                    format!("{id}-{title}-minus"),
+                    "−".to_owned(),
+                    down,
+                ))
+                .child(property_button(
+                    cx,
+                    format!("{id}-{title}-plus"),
+                    "+".to_owned(),
+                    up,
+                )),
+        )
 }
