@@ -1,11 +1,11 @@
 use gpui::{InteractiveElement, *};
 use gpui_component::{
-    Icon, IconName, Side, Sizable,
+    Collapsible, Icon, IconName, Side, Sizable,
     button::{Button, ButtonVariants},
     h_flex,
     label::Label,
     separator::Separator,
-    sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarMenuItem},
+    sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarItem},
     toolbar::{Toolbar, ToolbarGroup},
     v_flex,
 };
@@ -28,12 +28,37 @@ impl Workbench {
     }
 
     fn add_component(&mut self, component: crate::render_engine::ComponentType) {
-        let id = format!("node-{}", self.next_node_id);
-        self.next_node_id += 1;
+        let id = self.next_id();
         self.design
             .children
             .push(crate::render_engine::Node::new(id, component));
     }
+
+    fn next_id(&mut self) -> String {
+        let id = format!("node-{}", self.next_node_id);
+        self.next_node_id += 1;
+        id
+    }
+
+    fn add_catalog_component(&mut self, name: String) {
+        let id = self.next_id();
+        let node = match name.as_str() {
+            "Button" | "DropdownButton" => {
+                crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Button)
+            }
+            "Text" | "Label" | "TextView" => {
+                crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Text)
+            }
+            _ => crate::render_engine::Node::catalog_component(id, name),
+        };
+        self.design.children.push(node);
+    }
+}
+
+#[derive(Clone)]
+enum DraggedComponent {
+    BuiltIn(crate::render_engine::ComponentType),
+    Catalog(String),
 }
 
 struct DragPreview {
@@ -66,13 +91,61 @@ fn draggable_component(component: crate::render_engine::ComponentType) -> impl I
         .bg(rgb(0xffffff))
         .child(label)
         .on_drag(
-            component,
-            |component: &crate::render_engine::ComponentType, _, _, cx| {
-                cx.new(|_| DragPreview {
-                    label: component.label().to_owned(),
-                })
+            DraggedComponent::BuiltIn(component),
+            |drag: &DraggedComponent, _, _, cx| {
+                let label = match drag {
+                    DraggedComponent::BuiltIn(component) => component.label().to_owned(),
+                    DraggedComponent::Catalog(name) => name.clone(),
+                };
+                cx.new(|_| DragPreview { label })
             },
         )
+}
+
+#[derive(Clone)]
+struct ComponentCatalogItem {
+    label: &'static str,
+}
+
+impl ComponentCatalogItem {
+    fn new(label: &'static str) -> Self {
+        Self { label }
+    }
+}
+
+impl Collapsible for ComponentCatalogItem {
+    fn collapsed(self, _: bool) -> Self {
+        self
+    }
+
+    fn is_collapsed(&self) -> bool {
+        false
+    }
+}
+
+impl SidebarItem for ComponentCatalogItem {
+    fn render(self, id: impl Into<ElementId>, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let label = self.label;
+        div()
+            .id(id)
+            .w_full()
+            .px_2()
+            .py_1()
+            .rounded(px(5.))
+            .cursor_move()
+            .hover(|this| this.bg(rgb(0xf1f5f9)))
+            .child(label)
+            .on_drag(
+                DraggedComponent::Catalog(label.to_owned()),
+                |drag: &DraggedComponent, _, _, cx| {
+                    let label = match drag {
+                        DraggedComponent::BuiltIn(component) => component.label().to_owned(),
+                        DraggedComponent::Catalog(name) => name.clone(),
+                    };
+                    cx.new(|_| DragPreview { label })
+                },
+            )
+    }
 }
 
 impl Render for Workbench {
@@ -148,7 +221,7 @@ impl Render for Workbench {
                                 "Tooltip",
                             ]
                             .into_iter()
-                            .map(SidebarMenuItem::new),
+                            .map(ComponentCatalogItem::new),
                         ),
                     )
                     .child(
@@ -167,7 +240,7 @@ impl Render for Workbench {
                                 "Form",
                             ]
                             .into_iter()
-                            .map(SidebarMenuItem::new),
+                            .map(ComponentCatalogItem::new),
                         ),
                     )
                     .child(
@@ -188,7 +261,7 @@ impl Render for Workbench {
                                 "Toolbar",
                             ]
                             .into_iter()
-                            .map(SidebarMenuItem::new),
+                            .map(ComponentCatalogItem::new),
                         ),
                     )
                     .child(
@@ -208,7 +281,7 @@ impl Render for Workbench {
                                 "VirtualList",
                             ]
                             .into_iter()
-                            .map(SidebarMenuItem::new),
+                            .map(ComponentCatalogItem::new),
                         ),
                     ),
             )
@@ -262,6 +335,7 @@ impl Render for Workbench {
                         // Render Engine
                         v_flex().flex_1().items_center().justify_center().child(
                             div()
+                                .id("design-canvas")
                                 .w(px(760.))
                                 .p(px(32.))
                                 .rounded(px(12.))
@@ -269,15 +343,17 @@ impl Render for Workbench {
                                 .border_color(rgb(0xd1d5db))
                                 .bg(rgb(0xffffff))
                                 .child(crate::render_engine::render_node(&self.design))
-                                .on_drop(cx.listener(
-                                    |this,
-                                     component: &crate::render_engine::ComponentType,
-                                     _,
-                                     cx| {
-                                        this.add_component(*component);
-                                        cx.notify();
-                                    },
-                                ))
+                                .on_drop(cx.listener(|this, dragged: &DraggedComponent, _, cx| {
+                                    match dragged {
+                                        DraggedComponent::BuiltIn(component) => {
+                                            this.add_component(component.clone());
+                                        }
+                                        DraggedComponent::Catalog(name) => {
+                                            this.add_catalog_component(name.clone());
+                                        }
+                                    }
+                                    cx.notify();
+                                }))
                                 .hover(|this| this.border_color(rgb(0x2563eb))),
                         ),
                     ),
