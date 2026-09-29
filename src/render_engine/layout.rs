@@ -1,8 +1,11 @@
 use super::{
-    render::{NodeClickHandler, NodeDropHandler, render_node},
+    render::{
+        NodeClickHandler, NodeDropHandler, NodeResizeHandler, ResizeAxis, ResizePreview,
+        render_node,
+    },
     schema::*,
 };
-use gpui::{AnyElement, InteractiveElement, IntoElement, ParentElement, Styled, div, px, rgb};
+use gpui::{AnyElement, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
 pub(crate) fn is_layout_component(name: &str) -> bool {
     matches!(
         name,
@@ -39,17 +42,13 @@ pub(crate) fn render_layout_node(
     own_component: Option<AnyElement>,
     selected_node_id: &str,
     make_click_handler: &dyn Fn(String) -> NodeClickHandler,
+    make_resize_handler: &dyn Fn(String, ResizeAxis) -> NodeResizeHandler,
     make_drop_handler: &dyn Fn(String) -> NodeDropHandler,
+    resize_preview: Option<&ResizePreview>,
 ) -> AnyElement {
     let mut layout = div().id(node.id.clone()).flex();
     if matches!(node.component_type, ComponentType::Div) {
-        layout = layout
-            .min_w(px(120.))
-            .min_h(px(80.))
-            .p_2()
-            .rounded(px(4.))
-            .border_1()
-            .border_color(rgb(0xcbd5e1));
+        layout = layout.min_w(px(120.)).min_h(px(80.));
     }
     match node
         .props
@@ -92,7 +91,9 @@ pub(crate) fn render_layout_node(
             selected_node_id,
             false,
             make_click_handler,
+            make_resize_handler,
             make_drop_handler,
+            resize_preview,
         ));
     }
     layout.into_any_element()

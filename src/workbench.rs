@@ -15,8 +15,22 @@ pub struct Workbench {
     design: crate::render_engine::Node,
     next_node_id: u64,
     selected_node_id: String,
+    resize_session: Option<ResizeSession>,
     component_filter: Entity<InputState>,
     _filter_subscription: Subscription,
+}
+
+#[derive(Clone)]
+struct ResizeSession {
+    node_id: String,
+    start_position: Point<Pixels>,
+    start_width: f32,
+    start_height: f32,
+    axis: crate::render_engine::ResizeAxis,
+    width: f32,
+    height: f32,
+    offset_x: f32,
+    offset_y: f32,
 }
 
 impl Workbench {
@@ -32,6 +46,7 @@ impl Workbench {
             design,
             next_node_id,
             selected_node_id,
+            resize_session: None,
             component_filter,
             _filter_subscription: filter_subscription,
         }
@@ -76,6 +91,80 @@ impl Workbench {
         if remove_child(&mut self.design, id) {
             self.selected_node_id = parent_id;
         }
+    }
+
+    fn update_resize(&mut self, position: Point<Pixels>) {
+        let Some(session) = self.resize_session.clone() else {
+            return;
+        };
+        let dx = (position.x - session.start_position.x).as_f32();
+        let dy = (position.y - session.start_position.y).as_f32();
+        let width = if matches!(
+            session.axis,
+            crate::render_engine::ResizeAxis::Horizontal | crate::render_engine::ResizeAxis::Both
+        ) {
+            (session.start_width + dx).max(24.)
+        } else {
+            session.start_width
+        };
+        let height = if matches!(
+            session.axis,
+            crate::render_engine::ResizeAxis::Vertical | crate::render_engine::ResizeAxis::Both
+        ) {
+            (session.start_height + dy).max(24.)
+        } else {
+            session.start_height
+        };
+        if let Some(active) = self.resize_session.as_mut() {
+            active.width = width;
+            active.height = height;
+            active.offset_x = dx;
+            active.offset_y = dy;
+        }
+        if let Some(node) = find_node_mut(&mut self.design, &session.node_id) {
+            if matches!(
+                session.axis,
+                crate::render_engine::ResizeAxis::Horizontal
+                    | crate::render_engine::ResizeAxis::Both
+            ) {
+                node.props.width = Some(width);
+            }
+            if matches!(
+                session.axis,
+                crate::render_engine::ResizeAxis::Vertical | crate::render_engine::ResizeAxis::Both
+            ) {
+                node.props.height = Some(height);
+            }
+        }
+    }
+}
+
+fn default_component_size(node: &crate::render_engine::Node) -> (f32, f32) {
+    use crate::render_engine::ComponentType;
+    match &node.component_type {
+        ComponentType::Container => (480., 160.),
+        ComponentType::Div => (120., 80.),
+        ComponentType::Button => (120., 36.),
+        ComponentType::Text => {
+            let width = node
+                .props
+                .label
+                .as_deref()
+                .unwrap_or("Text")
+                .chars()
+                .count() as f32
+                * 8.;
+            (width.max(48.) + 16., 28.)
+        }
+        ComponentType::CatalogComponent => match node.props.component_name.as_deref() {
+            Some("Input" | "Textarea" | "Select" | "Combobox") => (240., 64.),
+            Some("Avatar" | "Icon" | "Spinner") => (48., 48.),
+            Some("Badge" | "Tag" | "Kbd") => (96., 36.),
+            Some("GroupBox" | "Form" | "DescriptionList" | "Scrollable" | "Resizable") => {
+                (240., 120.)
+            }
+            _ => (200., 80.),
+        },
     }
 }
 
@@ -387,6 +476,16 @@ impl Render for Workbench {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let query = self.component_filter.read(cx).value().to_lowercase();
         let selected = find_node(&self.design, &self.selected_node_id).cloned();
+        let resize_preview =
+            self.resize_session
+                .as_ref()
+                .map(|session| crate::render_engine::ResizePreview {
+                    node_id: session.node_id.clone(),
+                    width: session.width,
+                    height: session.height,
+                    offset_x: session.offset_x,
+                    offset_y: session.offset_y,
+                });
         let make_click_handler = |id: String| {
             let handler = cx.listener(move |this, _: &MouseDownEvent, _, cx| {
                 this.selected_node_id = id.clone();
@@ -404,6 +503,26 @@ impl Render for Workbench {
             );
             std::rc::Rc::new(handler) as crate::render_engine::NodeDropHandler
         };
+        let make_resize_handler = |target_id: String, axis: crate::render_engine::ResizeAxis| {
+            let handler = cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                if let Some(node) = find_node(&this.design, &target_id) {
+                    let (default_width, default_height) = default_component_size(node);
+                    this.resize_session = Some(ResizeSession {
+                        node_id: target_id.clone(),
+                        start_position: event.position,
+                        start_width: node.props.width.unwrap_or(default_width),
+                        start_height: node.props.height.unwrap_or(default_height),
+                        axis,
+                        width: node.props.width.unwrap_or(default_width),
+                        height: node.props.height.unwrap_or(default_height),
+                        offset_x: 0.,
+                        offset_y: 0.,
+                    });
+                    cx.notify();
+                }
+            });
+            std::rc::Rc::new(handler) as crate::render_engine::NodeResizeHandler
+        };
         h_flex()
             .size_full()
             .on_action(cx.listener(
@@ -412,6 +531,18 @@ impl Render for Workbench {
                     cx.notify();
                 },
             ))
+            .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
+                if event.pressed_button == Some(MouseButton::Left) && this.resize_session.is_some()
+                {
+                    this.update_resize(event.position);
+                    cx.notify();
+                }
+            }))
+            .capture_any_mouse_up(cx.listener(|this, event: &MouseUpEvent, _, cx| {
+                if event.button == MouseButton::Left && this.resize_session.take().is_some() {
+                    cx.notify();
+                }
+            }))
             .child(
                 Sidebar::new("main-sidebar")
                     .side(Side::Left)
@@ -613,7 +744,9 @@ impl Render for Workbench {
                                             &self.selected_node_id,
                                             true,
                                             &make_click_handler,
+                                            &make_resize_handler,
                                             &make_drop_handler,
+                                            resize_preview.as_ref(),
                                         ))
                                     })
                                     .on_drop(cx.listener(
@@ -644,6 +777,7 @@ impl Render for Workbench {
                     .child(Label::new("Properties"))
                     .when_some(selected, |panel, node| {
                         let id = node.id.clone();
+                        let (default_width, default_height) = default_component_size(&node);
                         let name = node
                             .props
                             .component_name
@@ -720,7 +854,7 @@ impl Render for Workbench {
                                 cx,
                                 &id,
                                 "Width",
-                                node.props.width.unwrap_or(240.),
+                                node.props.width.unwrap_or(default_width),
                                 20.,
                                 PropertyChange::Width(0.),
                             ))
@@ -728,7 +862,7 @@ impl Render for Workbench {
                                 cx,
                                 &id,
                                 "Height",
-                                node.props.height.unwrap_or(80.),
+                                node.props.height.unwrap_or(default_height),
                                 20.,
                                 PropertyChange::Height(0.),
                             ))

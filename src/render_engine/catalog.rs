@@ -51,11 +51,6 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
         "Div" => div()
             .min_w(px(80.))
             .min_h(px(48.))
-            .p_2()
-            .rounded(px(4.))
-            .border_1()
-            .border_color(rgb(0xcbd5e1))
-            .bg(rgb(0xf8fafc))
             .child("Div")
             .into_any_element(),
         "Alert" => Alert::info(id, "Your changes have been saved.").into_any_element(),
