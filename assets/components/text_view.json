@@ -1,0 +1,421 @@
+{
+  "name": "TextView",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/text/struct.TextView.html",
+  "constructor": "gpui_component::text::TextView",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "markdown_mdx",
+      "label": "Enables the MDX Markdown extensions",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "markdown_mdx",
+      "source": "gpui-component inherent builder"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "style",
+      "label": "Sets the style, folded onto the one derived from the active theme",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "style",
+      "rust_type": "TextViewStyle",
+      "description": "Sets the style, folded onto the one derived from the active theme.",
+      "editor": "readonly"
+    },
+    {
+      "key": "selectable",
+      "label": "Sets whether the text can be selected with the mouse",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "selectable",
+      "rust_type": "bool",
+      "description": "Sets whether the text can be selected with the mouse.",
+      "editor": "readonly"
+    },
+    {
+      "key": "selection_format",
+      "label": "Sets whether a copied selection carries Markdown source or plain text",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "selection_format",
+      "rust_type": "SelectionFormat",
+      "description": "Sets whether a copied selection carries Markdown source or plain text.",
+      "editor": "readonly"
+    },
+    {
+      "key": "scrollable",
+      "label": "Sets whether the view scrolls its own content",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "scrollable",
+      "rust_type": "bool",
+      "description": "Sets whether the view scrolls its own content.",
+      "editor": "readonly"
+    },
+    {
+      "key": "stream_fade",
+      "label": "Fades streamed text in the way Claude reveals a reply: the words a `set_text` or `push_str` adds start transparent and light up one after another, each reaching full color over 280 ms",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "stream_fade",
+      "rust_type": "bool",
+      "description": "Fades streamed text in the way Claude reveals a reply: the words a `set_text` or `push_str` adds start transparent and light up one after another, each reaching full color over 280 ms. A chunk far larger than one keystroke burst -- a backfill, a replay -- fades as a whole instead, since nobody typed it. Text that replaces rather than extends the current content shows at once, and reduced motion disables the fade. Use [`Self::motion`] for other timing.",
+      "editor": "readonly"
+    },
+    {
+      "key": "motion",
+      "label": "Sets the motion policy explicitly, overriding [`Self::stream_fade`]'s theme timing",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "motion",
+      "rust_type": "TextViewMotion",
+      "description": "Sets the motion policy explicitly, overriding [`Self::stream_fade`]'s theme timing.",
+      "editor": "readonly"
+    },
+    {
+      "key": "max_lines",
+      "label": "Clamps the rendered content to `value` lines",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max_lines",
+      "rust_type": "usize",
+      "description": "Clamps the rendered content to `value` lines.",
+      "editor": "readonly"
+    },
+    {
+      "key": "code_block_actions",
+      "label": "Renders an element in the corner of every fenced code block",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "code_block_actions",
+      "rust_type": "F",
+      "description": "Renders an element in the corner of every fenced code block.",
+      "editor": "readonly"
+    },
+    {
+      "key": "table_actions",
+      "label": "Renders an element in the corner of every table",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "table_actions",
+      "rust_type": "F",
+      "description": "Renders an element in the corner of every table.",
+      "editor": "readonly"
+    },
+    {
+      "key": "markdown_extensions",
+      "label": "Sets which Markdown extensions the parser accepts",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "markdown_extensions",
+      "rust_type": "MarkdownExtensions",
+      "description": "Sets which Markdown extensions the parser accepts.",
+      "editor": "readonly"
+    },
+    {
+      "key": "markdown_block_parser",
+      "label": "Parses custom block nodes out of the Markdown AST",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "markdown_block_parser",
+      "rust_type": "F",
+      "description": "Parses custom block nodes out of the Markdown AST.",
+      "editor": "readonly"
+    },
+    {
+      "key": "markdown_block_renderer",
+      "label": "Renders the custom block nodes named `name`",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "markdown_block_renderer",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Renders the custom block nodes named `name`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "plugin",
+      "label": "Applies a plugin, which may install any of the hooks above",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "plugin",
+      "rust_type": "P",
+      "description": "Applies a plugin, which may install any of the hooks above.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_link_click",
+      "description": "Handles link clicks instead of opening the URL."
+    },
+    {
+      "method": "on_reveal",
+      "description": "Scrolls a container that ignores scroll requests to the line of `TextViewState::reveal_range`, with the line's window bounds."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "text/compat.rs",
+    "crate_type": "TextView",
+    "public_type_path": "gpui_component::text::TextView",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

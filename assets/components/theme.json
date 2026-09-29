@@ -1,0 +1,391 @@
+{
+  "name": "Theme",
+  "category": "Layout",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/theme/struct.Theme.html",
+  "constructor": "gpui_component::theme::Theme",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "theme_name",
+      "label": "Returns the current theme name",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "theme_name",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "input_background",
+      "label": "Input background",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "input_background",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "semantic_tokens",
+      "label": "Returns a snapshot of the semantic design tokens represented by this theme",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "semantic_tokens",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "motion_tokens",
+      "label": "Returns the styled layer's semantic motion policy",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "motion_tokens",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "color_tokens",
+      "label": "Color tokens",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "color_tokens",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "radius_full",
+      "label": "The radius of a shape that reads as a circle or a pill — an avatar, a slider thumb, a badge dot, a pill tab",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "radius_full",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "radius_2xl",
+      "label": "Returns the next surface radius above the existing `xl` theme tier",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "radius_2xl",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "radius_3xl",
+      "label": "Returns the surface radius above [`Self::radius_2xl`]",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "radius_3xl",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "radius_4xl",
+      "label": "Returns the surface radius above [`Self::radius_3xl`]",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "radius_4xl",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "radius_tokens",
+      "label": "Radius tokens",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "radius_tokens",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "spacing_tokens",
+      "label": "Spacing tokens",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "spacing_tokens",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "typography_tokens",
+      "label": "Typography tokens",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "typography_tokens",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "shadow_tokens",
+      "label": "Shadow tokens",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "shadow_tokens",
+      "source": "gpui-component inherent builder"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "apply_semantic_tokens",
+      "label": "Applies the subset of semantic tokens representable by the legacy theme",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "apply_semantic_tokens",
+      "rust_type": "&SemanticThemeTokens",
+      "description": "Applies the subset of semantic tokens representable by the legacy theme. Scale-only spacing and elevation details have no legacy storage; legacy components therefore keep their existing behavior.",
+      "editor": "readonly"
+    },
+    {
+      "key": "resolve_semantic_config",
+      "label": "Resolves a standalone semantic configuration over the current legacy theme without mutating either value",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "resolve_semantic_config",
+      "rust_type": "&SemanticThemeConfig",
+      "description": "Resolves a standalone semantic configuration over the current legacy theme without mutating either value.",
+      "editor": "readonly"
+    },
+    {
+      "key": "apply_semantic_config",
+      "label": "Applies the legacy-representable part of a standalone semantic config and returns the complete resolved snapshot for application-owned UI",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "apply_semantic_config",
+      "rust_type": "&SemanticThemeConfig",
+      "description": "Applies the legacy-representable part of a standalone semantic config and returns the complete resolved snapshot for application-owned UI.",
+      "editor": "readonly"
+    },
+    {
+      "key": "apply_semantic_config_str",
+      "label": "Parses and applies a standalone `{ \"tokens\":",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "apply_semantic_config_str",
+      "rust_type": "&str",
+      "description": "Parses and applies a standalone `{ \"tokens\": ... }` semantic theme file.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [],
+  "api_inventory": {
+    "extraction_source": "theme/mod.rs",
+    "crate_type": "Theme",
+    "public_type_path": "gpui_component::theme::Theme",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

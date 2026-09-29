@@ -1,0 +1,387 @@
+{
+  "name": "Notification",
+  "category": "Layout",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/notification/struct.Notification.html",
+  "constructor": "gpui_component::notification::Notification",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "id",
+      "label": "Set the type for unique identification of the notification",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "id",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "system",
+      "label": "Deliver this notification only to the OS notification center",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "system",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "in_app_and_system",
+      "label": "Deliver this notification as an in-app toast and to the OS notification center",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "in_app_and_system",
+      "source": "gpui-component inherent builder"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "message",
+      "label": "Set the message of the notification, default is None",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "message",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the message of the notification, default is None.",
+      "editor": "readonly"
+    },
+    {
+      "key": "id1",
+      "label": "Set the type and id of the notification, used to uniquely identify the notification",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id1",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Set the type and id of the notification, used to uniquely identify the notification.",
+      "editor": "readonly"
+    },
+    {
+      "key": "title",
+      "label": "Set the title of the notification, default is None",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "title",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the title of the notification, default is None.  If title is None, the notification will not have a title.",
+      "editor": "readonly"
+    },
+    {
+      "key": "icon",
+      "label": "Set the icon of the notification",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "icon",
+      "rust_type": "impl Into<Icon>",
+      "description": "Set the icon of the notification.  If icon is None, the notification will use the default icon of the type.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_type",
+      "label": "Set the type of the notification, default is NotificationType::Info",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "info",
+        "success",
+        "warning",
+        "error"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_type",
+      "rust_type": "NotificationType",
+      "description": "Set the type of the notification, default is NotificationType::Info.",
+      "editor": "readonly"
+    },
+    {
+      "key": "placement",
+      "label": "Set the placement of the notification, overriding the global [`NotificationSettings::placement`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "placement",
+      "rust_type": "Anchor",
+      "description": "Set the placement of the notification, overriding the global [`NotificationSettings::placement`].  Notifications are stacked separately for each placement.",
+      "editor": "readonly"
+    },
+    {
+      "key": "delivery",
+      "label": "Set where this notification is delivered, overriding the global [`NotificationSettings::delivery`]",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "in_app",
+        "system",
+        "in_app_and_system"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "delivery",
+      "rust_type": "NotificationDelivery",
+      "description": "Set where this notification is delivered, overriding the global [`NotificationSettings::delivery`].  System delivery uses the OS notification center: the title and message become the system notification's title and body (a notification with neither is not posted). Pushing again with the same [`Notification::id`] replaces the previous system notification. Clicking the system notification activates the window, closes the in-app toast (if any), and fires [`Notification::on_click`]; with [`NotificationDelivery::System`] the toast never exists, so [`Notification::on_close`] is never called.  Platform requirements: on macOS the application must run from a bundled `.app` in a location the system trusts, such as `/Applications` (posts are silently dropped under plain `cargo run`, and the first post triggers the authorization prompt); on Windows the application must call [`gpui::App::set_app_identity`] early in startup; on Linux a notification daemon must be present and retraction is unsupported (dismissed notifications age out).",
+      "editor": "readonly"
+    },
+    {
+      "key": "autohide",
+      "label": "Set the auto hide of the notification, default is true",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "autohide",
+      "rust_type": "bool",
+      "description": "Set the auto hide of the notification, default is true.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_click",
+      "description": "Set the click callback of the notification."
+    },
+    {
+      "method": "on_close",
+      "description": "Set the close callback of the notification.  Triggered when the notification is closed by any means (close button, middle-click, autohide, click handler, or programmatic close)."
+    },
+    {
+      "method": "content",
+      "description": "Set the content of the notification."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "notification.rs",
+    "crate_type": "Notification",
+    "public_type_path": "gpui_component::notification::Notification",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "name": "Radio",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/radio/struct.Radio.html",
+  "constructor": "gpui_component::radio::Radio",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "string",
+      "default": "Option A",
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".label(value)"
+    },
+    {
+      "key": "checked",
+      "label": "Selected",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".checked(value)"
+    },
+    {
+      "key": "disabled",
+      "label": "Disabled",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".disabled(value)"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "tooltip",
+      "label": "Set tooltip text for the radio",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set tooltip text for the radio.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_label",
+      "label": "Set the name a screen reader announces, when the visible label is not it",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_label",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the name a screen reader announces, when the visible label is not it.  A radio's name comes from its [`label`](Self::label) by default. Setting this replaces the announced name without changing what is displayed.",
+      "editor": "readonly"
+    },
+    {
+      "key": "tab_index",
+      "label": "Set the tab index for the Radio element, default is `0`",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tab_index",
+      "rust_type": "isize",
+      "description": "Set the tab index for the Radio element, default is `0`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "tab_stop",
+      "label": "Set the tab stop for the Radio element, default is `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tab_stop",
+      "rust_type": "bool",
+      "description": "Set the tab stop for the Radio element, default is `true`.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_click",
+      "description": "Alias for [`Self::on_change`]. The last callback registered with either name wins."
+    },
+    {
+      "method": "on_change",
+      "description": "Handle a requested checked value from pointer or keyboard activation.  This is a controlled value: the owner must write the requested value and call `cx.notify()` to render it. Disabled controls do not call the handler. This and [`Self::on_click`] share one callback; chaining them replaces the previous handler instead of calling both."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "radio.rs",
+    "crate_type": "Radio",
+    "public_type_path": "gpui_component::radio::Radio",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

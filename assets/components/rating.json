@@ -1,0 +1,304 @@
+{
+  "name": "Rating",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/rating/struct.Rating.html",
+  "constructor": "gpui_component::rating::Rating",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "with_size",
+      "label": "Set the star size",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_size",
+      "rust_type": "impl Into<Size>",
+      "description": "Set the star size.",
+      "editor": "readonly"
+    },
+    {
+      "key": "disabled",
+      "label": "Disable interaction",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "disabled",
+      "rust_type": "bool",
+      "description": "Disable interaction.",
+      "editor": "readonly"
+    },
+    {
+      "key": "color",
+      "label": "Set active color, default will use `yellow` from theme colors",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "color",
+      "rust_type": "impl Into<Hsla>",
+      "description": "Set active color, default will use `yellow` from theme colors.",
+      "editor": "readonly"
+    },
+    {
+      "key": "value",
+      "label": "Set initial value (0",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "value",
+      "rust_type": "usize",
+      "description": "Set initial value (0..=max).",
+      "editor": "readonly"
+    },
+    {
+      "key": "max",
+      "label": "Set maximum number of stars",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max",
+      "rust_type": "usize",
+      "description": "Set maximum number of stars.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_click",
+      "description": "Add on_click handler when the rating changes.  The `&usize` parameter is the new rating value."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "rating.rs",
+    "crate_type": "Rating",
+    "public_type_path": "gpui_component::rating::Rating",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

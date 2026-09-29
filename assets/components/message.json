@@ -1,0 +1,354 @@
+{
+  "name": "Message",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/message/struct.Message.html",
+  "constructor": "gpui_component::message::Message",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "alignment",
+      "label": "Set whether the message is aligned to the leading or trailing edge",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "end"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "alignment",
+      "rust_type": "MessageAlignment",
+      "description": "Set whether the message is aligned to the leading or trailing edge.",
+      "editor": "readonly"
+    },
+    {
+      "key": "id",
+      "label": "Set a stable identity so the message can appear in the accessibility tree and keep element state across frames",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Set a stable identity so the message can appear in the accessibility tree and keep element state across frames.",
+      "editor": "readonly"
+    },
+    {
+      "key": "role",
+      "label": "Set the accessibility role announced for this message",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "role",
+      "rust_type": "impl Into<RoleOverride>",
+      "description": "Set the accessibility role announced for this message.  A message is presentational by default. Give the rows of a transcript a role such as [`gpui::Role::ListItem`] so assistive technology can move between them. Accessibility nodes need a stable identity, so the role takes effect only together with [`Self::id`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_stack_style",
+      "label": "Refine the inner vertical stack that contains the named slots",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_stack_style",
+      "rust_type": "StyleRefinement",
+      "description": "Refine the inner vertical stack that contains the named slots.",
+      "editor": "readonly"
+    },
+    {
+      "key": "avatar",
+      "label": "Set an optional avatar or other sender identity element",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "avatar",
+      "rust_type": "impl IntoElement",
+      "description": "Set an optional avatar or other sender identity element.",
+      "editor": "readonly"
+    },
+    {
+      "key": "avatar_slot",
+      "label": "Set a fully configured avatar slot",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "avatar_slot",
+      "rust_type": "MessageAvatar",
+      "description": "Set a fully configured avatar slot.",
+      "editor": "readonly"
+    },
+    {
+      "key": "header",
+      "label": "Set the message header",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "header",
+      "rust_type": "MessageHeader",
+      "description": "Set the message header.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content",
+      "label": "Set the message body",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content",
+      "rust_type": "MessageContent",
+      "description": "Set the message body.",
+      "editor": "readonly"
+    },
+    {
+      "key": "footer",
+      "label": "Set the message footer",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "footer",
+      "rust_type": "MessageFooter",
+      "description": "Set the message footer.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [],
+  "api_inventory": {
+    "extraction_source": "message.rs",
+    "crate_type": "Message",
+    "public_type_path": "gpui_component::message::Message",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

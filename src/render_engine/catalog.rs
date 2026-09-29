@@ -1,17 +1,17 @@
 use super::schema::Node;
 use gpui::{
-    AnyElement, InteractiveElement, IntoElement, Keystroke, ParentElement, Styled, div, img, px,
-    rgb,
+    AnyElement, InteractiveElement, IntoElement, Keystroke, ParentElement, Styled, TextAlign, div,
+    img, px, rgb,
 };
 use gpui_component::{
-    Icon, IconName, StyledExt,
+    Disableable, Icon, IconName, StyledExt,
     accordion::Accordion,
     alert::Alert,
     attachment::{Attachment, AttachmentContent, AttachmentDescription, AttachmentTitle},
     avatar::Avatar,
     badge::Badge,
     bubble::Bubble,
-    button::{Button, ButtonVariants as _, DropdownButton, Toggle},
+    button::{Button, DropdownButton, Toggle},
     checkbox::Checkbox,
     collapsible::Collapsible,
     description_list::DescriptionList,
@@ -46,6 +46,27 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
         .or(node.props.label.as_deref())
         .unwrap_or("Component");
     let id = node.id.clone();
+    let string_property = |key: &str| {
+        node.props
+            .component_attributes
+            .get(key)
+            .and_then(serde_json::Value::as_str)
+    };
+    let bool_property = |key: &str, default: bool| {
+        node.props
+            .component_attributes
+            .get(key)
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(default)
+    };
+    let number_property = |key: &str, default: f32| {
+        node.props
+            .component_attributes
+            .get(key)
+            .and_then(serde_json::Value::as_f64)
+            .map(|value| value as f32)
+            .unwrap_or(default)
+    };
 
     match name {
         "Div" => div()
@@ -56,11 +77,27 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
         // Alert renders itself with `w_full()`. Give it a definite preview
         // width so a width-auto parent layout (for example a newly dropped
         // Div) never has to resolve a percentage against an indefinite size.
-        "Alert" => div()
-            .id(format!("{id}-preview-frame"))
-            .w(px(node.props.width.unwrap_or(320.)))
-            .child(Alert::info(id, "Your changes have been saved."))
-            .into_any_element(),
+        "Alert" => {
+            let message = string_property("message").unwrap_or("Your changes have been saved.");
+            let mut alert = match string_property("variant").unwrap_or("info") {
+                "success" => Alert::success(id.clone(), message),
+                "warning" => Alert::warning(id.clone(), message),
+                "error" => Alert::error(id.clone(), message),
+                _ => Alert::info(id.clone(), message),
+            };
+            if let Some(title) = string_property("title") {
+                alert = alert.title(title.to_owned());
+            }
+            alert = alert.visible(bool_property("visible", true));
+            if bool_property("banner", false) {
+                alert = alert.banner();
+            }
+            div()
+                .id(format!("{id}-preview-frame"))
+                .w(px(node.props.width.unwrap_or(320.)))
+                .child(alert)
+                .into_any_element()
+        }
         "Accordion" => Accordion::new(id)
             .item(|item| {
                 item.title("What is GPUI Kit?")
@@ -75,37 +112,116 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
                     .description(AttachmentDescription::new("4.2 MB · Sketch file")),
             )
             .into_any_element(),
-        "Avatar" => Avatar::new().name("Jane Doe").into_any_element(),
-        "Badge" => Badge::new().count(3).into_any_element(),
+        "Avatar" => {
+            use gpui_component::{Sizable, Size};
+            let mut avatar =
+                Avatar::new().name(string_property("name").unwrap_or("Jane Doe").to_owned());
+            if let Some(source) = string_property("src") {
+                avatar = avatar.src(source.to_owned());
+            }
+            avatar = avatar.with_size(match string_property("size").unwrap_or("medium") {
+                "xsmall" => Size::XSmall,
+                "small" => Size::Small,
+                "large" => Size::Large,
+                _ => Size::Medium,
+            });
+            avatar.into_any_element()
+        }
+        "Badge" => Badge::new()
+            .count(number_property("count", 3.) as usize)
+            .into_any_element(),
         "Bubble" => Bubble::new().child("A message bubble").into_any_element(),
-        "Button" => Button::new(id).primary().label(name).into_any_element(),
+        "Button" => render_button(node),
         "DropdownButton" => DropdownButton::new(id)
             .button(Button::new("dropdown-action").label("Options"))
             .into_any_element(),
         "Checkbox" => Checkbox::new(id)
-            .checked(true)
-            .label("Accept terms")
+            .checked(bool_property("checked", false))
+            .label(
+                string_property("label")
+                    .unwrap_or("Accept terms")
+                    .to_owned(),
+            )
+            .disabled(bool_property("disabled", false))
             .into_any_element(),
         "Icon" => Icon::new(IconName::CircleCheck).into_any_element(),
         "Image" => img("icons/inbox.svg").size(px(64.)).into_any_element(),
-        "Input Field" | "Input" => div()
-            .v_flex()
-            .gap_1()
-            .w(px(240.))
-            .child(Label::new("Email address"))
-            .child(
-                div()
-                    .w_full()
-                    .px_3()
-                    .py_2()
-                    .rounded(px(6.))
-                    .border_1()
-                    .border_color(rgb(0xcbd5e1))
-                    .bg(rgb(0xffffff))
-                    .text_color(rgb(0x64748b))
-                    .child("name@example.com"),
-            )
-            .into_any_element(),
+        "Input Field" | "Input" => {
+            let disabled = bool_property("disabled", false);
+            let value = string_property("value").filter(|value| !value.is_empty());
+            let prompt = value
+                .or_else(|| string_property("placeholder"))
+                .unwrap_or("Enter text…");
+            let mut input = div()
+                .w_full()
+                .px_3()
+                .py_2()
+                .rounded(px(6.))
+                .border_1()
+                .border_color(if disabled {
+                    rgb(0xe2e8f0)
+                } else {
+                    rgb(0xcbd5e1)
+                })
+                .bg(if disabled {
+                    rgb(0xf8fafc)
+                } else {
+                    rgb(0xffffff)
+                })
+                .text_color(if disabled {
+                    rgb(0x94a3b8)
+                } else {
+                    rgb(0x64748b)
+                })
+                .child(prompt.to_owned());
+            if disabled {
+                input = input.opacity(0.65);
+            }
+            div()
+                .v_flex()
+                .gap_1()
+                .w(px(240.))
+                .child(Label::new(
+                    string_property("label").unwrap_or("Email address"),
+                ))
+                .child(input)
+                .into_any_element()
+        }
+        "Textarea" => {
+            let disabled = bool_property("disabled", false);
+            let rows = number_property("rows", 3.).clamp(1., 20.);
+            let value = string_property("value").filter(|value| !value.is_empty());
+            let text = value
+                .or_else(|| string_property("placeholder"))
+                .unwrap_or("Enter text…");
+            let mut field = div()
+                .w(px(node.props.width.unwrap_or(240.)))
+                .h(px(rows * 24. + 16.))
+                .px_3()
+                .py_2()
+                .rounded(px(6.))
+                .border_1()
+                .border_color(if disabled {
+                    rgb(0xe2e8f0)
+                } else {
+                    rgb(0xcbd5e1)
+                })
+                .bg(if disabled {
+                    rgb(0xf8fafc)
+                } else {
+                    rgb(0xffffff)
+                })
+                .text_color(if disabled {
+                    rgb(0x94a3b8)
+                } else {
+                    rgb(0x64748b)
+                })
+                .child(text.to_owned());
+            if disabled {
+                field = field.opacity(0.65);
+            }
+            field.into_any_element()
+        }
         "Kbd" => Kbd::new(Keystroke::parse("cmd-s").expect("valid shortcut")).into_any_element(),
         "Label" => Label::new("Form label").into_any_element(),
         "Marker" => Marker::new()
@@ -118,17 +234,20 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
             .current_page(2)
             .total_pages(5)
             .into_any_element(),
-        "Progress" => Progress::new(id).value(68.).into_any_element(),
+        "Progress" => Progress::new(id)
+            .value(number_property("value", 68.))
+            .into_any_element(),
         "Radio" => Radio::new(id)
-            .checked(true)
-            .label("Option A")
+            .checked(bool_property("checked", false))
+            .disabled(bool_property("disabled", false))
+            .label(string_property("label").unwrap_or("Option A").to_owned())
             .into_any_element(),
         "Rating" => Rating::new(id).value(4).disabled(true).into_any_element(),
         "Skeleton" => Skeleton::new().w(px(180.)).into_any_element(),
         "Spinner" => Spinner::new().into_any_element(),
         "Switch" => Switch::new(id)
-            .checked(true)
-            .label("Enabled")
+            .checked(bool_property("checked", false))
+            .label(string_property("label").unwrap_or("Enabled").to_owned())
             .into_any_element(),
         "Tag" => Tag::new().child("Design").into_any_element(),
         "Toggle" => Toggle::new(id)
@@ -245,6 +364,302 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
             )
             .into_any_element(),
     }
+}
+
+pub(crate) fn render_button(node: &Node) -> AnyElement {
+    let property = |key: &str| node.props.component_attributes.get(key);
+    let string = |key: &str| property(key).and_then(serde_json::Value::as_str);
+    let boolean = |key: &str| {
+        property(key)
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false)
+    };
+    let number = |key: &str| {
+        property(key)
+            .and_then(serde_json::Value::as_f64)
+            .map(|value| value as f32)
+    };
+    let label = string("label")
+        .or(node.props.label.as_deref())
+        .unwrap_or("Button");
+    let (mut background, mut foreground, mut border) = match string("variant").unwrap_or("default")
+    {
+        "primary" => (0x2563eb, 0xffffff, 0x2563eb),
+        "secondary" => (0xffffff, 0x0f172a, 0xcbd5e1),
+        "danger" => (0xdc2626, 0xffffff, 0xdc2626),
+        "info" => (0x0284c7, 0xffffff, 0x0284c7),
+        "success" => (0x16a34a, 0xffffff, 0x16a34a),
+        "warning" => (0xd97706, 0xffffff, 0xd97706),
+        "ghost" => (0xf1f5f9, 0x1e293b, 0xf1f5f9),
+        "link" | "text" => (0xffffff, 0x2563eb, 0xffffff),
+        _ => (0xffffff, 0x0f172a, 0xcbd5e1),
+    };
+    if boolean("outline") {
+        background = 0xffffff;
+        foreground = match string("variant").unwrap_or("default") {
+            "danger" => 0xdc2626,
+            "success" => 0x16a34a,
+            "warning" => 0xd97706,
+            _ => 0x2563eb,
+        };
+        border = foreground;
+    }
+    if let Some(value) = node.props.bg_color {
+        background = value;
+    }
+    if let Some(value) = node.props.text_color {
+        foreground = value;
+    }
+    if let Some(value) = node.props.border_color {
+        border = value;
+    }
+
+    let (base_height, pad_x, pad_y, font_size) = match string("size").unwrap_or("medium") {
+        "xsmall" => (24., 8., 3., 11.),
+        "small" => (30., 10., 5., 12.),
+        "large" => (42., 16., 10., 15.),
+        _ => (36., 12., 8., 13.),
+    };
+    let radius =
+        number("border_radius").unwrap_or_else(|| match string("rounded").unwrap_or("medium") {
+            "none" => 0.,
+            "small" => 4.,
+            "large" => 12.,
+            _ => 7.,
+        });
+    let mut preview = div()
+        .id(node.id.clone())
+        .flex()
+        .items_center()
+        .justify_center()
+        .gap_2()
+        .min_h(px(base_height))
+        .px(px(if boolean("compact") {
+            pad_x / 2.
+        } else {
+            pad_x
+        }))
+        .py(px(pad_y))
+        .rounded(px(radius))
+        .bg(rgb(background))
+        .text_color(rgb(foreground))
+        .text_size(px(number("font_size").unwrap_or(font_size)))
+        .border_1()
+        .border_color(rgb(border));
+    if let Some(width) = node.props.width.or_else(|| number("width")) {
+        preview = preview.w(px(width));
+    }
+    if let Some(height) = node.props.height.or_else(|| number("height")) {
+        preview = preview.h(px(height));
+    }
+    if let Some(family) = string("font_family") {
+        preview = preview.font_family(family.to_owned());
+    }
+    if let Some(weight) = number("font_weight") {
+        preview = preview.font_weight(gpui::FontWeight(weight));
+    }
+    if let Some(height) = number("line_height") {
+        preview = preview.line_height(px(height));
+    }
+    match string("font_style") {
+        Some("italic") => preview = preview.italic(),
+        Some("normal") => preview = preview.not_italic(),
+        _ => {}
+    }
+    match string("text_decoration") {
+        Some("underline") => preview = preview.underline(),
+        Some("line_through") => preview = preview.line_through(),
+        Some("none") => preview = preview.text_decoration_none(),
+        _ => {}
+    }
+    if let Some(align) = string("text_align") {
+        preview = preview.text_align(match align {
+            "center" => TextAlign::Center,
+            "right" => TextAlign::Right,
+            _ => TextAlign::Left,
+        });
+    }
+    match string("content_align_x") {
+        Some("start") => preview = preview.justify_start(),
+        Some("end") => preview = preview.justify_end(),
+        Some("between") => preview = preview.justify_between(),
+        _ => {}
+    }
+    match string("content_align_y") {
+        Some("start") => preview = preview.items_start(),
+        Some("end") => preview = preview.items_end(),
+        Some("stretch") => preview = preview.items_stretch(),
+        _ => {}
+    }
+    if boolean("disabled") {
+        preview = preview.opacity(0.55);
+    }
+    if let Some(icon) = string("icon").and_then(button_icon) {
+        preview = preview.child(Icon::new(icon));
+    }
+    if boolean("loading") {
+        preview = preview.child("…");
+    }
+    preview.child(label.to_owned()).into_any_element()
+}
+
+#[allow(dead_code)]
+fn render_interactive_button(node: &Node) -> AnyElement {
+    use gpui_component::{
+        Selectable, Sizable, Size,
+        button::{ButtonRounded, ButtonVariant, ButtonVariants},
+    };
+
+    let property = |key: &str| node.props.component_attributes.get(key);
+    let string = |key: &str| property(key).and_then(serde_json::Value::as_str);
+    let boolean = |key: &str| {
+        property(key)
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false)
+    };
+    let number = |key: &str| {
+        property(key)
+            .and_then(serde_json::Value::as_f64)
+            .map(|value| value as f32)
+    };
+    let color = |value: Option<u32>| value.map(rgb);
+
+    let label = string("label")
+        .or(node.props.label.as_deref())
+        .unwrap_or("Button");
+    let mut button = Button::new(node.id.clone()).label(label);
+    if let Some(variant) = string("variant") {
+        let variant = match variant {
+            "primary" => ButtonVariant::Primary,
+            "secondary" => ButtonVariant::Secondary,
+            "danger" => ButtonVariant::Danger,
+            "info" => ButtonVariant::Info,
+            "success" => ButtonVariant::Success,
+            "warning" => ButtonVariant::Warning,
+            "ghost" => ButtonVariant::Ghost,
+            "link" => ButtonVariant::Link,
+            "text" => ButtonVariant::Text,
+            _ => ButtonVariant::Default,
+        };
+        button = button.with_variant(variant);
+    }
+    if let Some(size) = string("size") {
+        button = button.with_size(match size {
+            "xsmall" => Size::XSmall,
+            "small" => Size::Small,
+            "large" => Size::Large,
+            _ => Size::Medium,
+        });
+    }
+    if let Some(rounded) = string("rounded") {
+        button = button.rounded(match rounded {
+            "none" => ButtonRounded::None,
+            "small" => ButtonRounded::Small,
+            "large" => ButtonRounded::Large,
+            _ => ButtonRounded::Medium,
+        });
+    }
+    if boolean("outline") {
+        button = button.outline();
+    }
+    if boolean("compact") {
+        button = button.compact();
+    }
+    button = button
+        .disabled(boolean("disabled"))
+        .loading(boolean("loading"))
+        .selected(boolean("selected"));
+    if let Some(value) = string("tooltip") {
+        button = button.tooltip(value.to_owned());
+    }
+    if let Some(value) = string("accessibility_label") {
+        button = button.accessibility_label(value.to_owned());
+    }
+    if let Some(value) = string("accessibility_id") {
+        button = button.accessibility_id(value.to_owned());
+    }
+    if let Some(value) = property("tab_index").and_then(serde_json::Value::as_i64) {
+        button = button.tab_index(value as isize);
+    }
+    if let Some(value) = property("tab_stop").and_then(serde_json::Value::as_bool) {
+        button = button.tab_stop(value);
+    }
+    if let Some(value) = property("dropdown_caret").and_then(serde_json::Value::as_bool) {
+        button = button.dropdown_caret(value);
+    }
+    if let Some(value) = property("toggled").and_then(serde_json::Value::as_bool) {
+        button = button.toggled(value);
+    }
+    if let Some(icon) = string("icon").and_then(button_icon) {
+        button = button.icon(icon);
+    }
+
+    if let Some(width) = node.props.width.or_else(|| number("width")) {
+        button = button.w(px(width));
+    }
+    if let Some(height) = node.props.height.or_else(|| number("height")) {
+        button = button.h(px(height));
+    }
+    if let Some(width) = number("min_width") {
+        button = button.min_w(px(width));
+    }
+    if let Some(width) = number("max_width") {
+        button = button.max_w(px(width));
+    }
+    if let Some(height) = number("min_height") {
+        button = button.min_h(px(height));
+    }
+    if let Some(height) = number("max_height") {
+        button = button.max_h(px(height));
+    }
+    if let Some(padding) = node.props.padding.or_else(|| number("padding")) {
+        button = button.p(px(padding));
+    }
+    if let Some(margin) = node.props.margin.or_else(|| number("margin")) {
+        button = button.m(px(margin));
+    }
+    if let Some(size) = number("font_size") {
+        button = button.text_size(px(size));
+    }
+    if let Some(family) = string("font_family") {
+        button = button.font_family(family.to_owned());
+    }
+    if let Some(align) = string("text_align") {
+        button = button.text_align(match align {
+            "center" => TextAlign::Center,
+            "right" => TextAlign::Right,
+            _ => TextAlign::Left,
+        });
+    }
+    if let Some(color) = color(node.props.text_color) {
+        button = button.text_color(color);
+    }
+    if let Some(color) = color(node.props.bg_color) {
+        button = button.bg(color);
+    }
+    if node.props.border_width.is_some_and(|value| value > 0.) {
+        button = button.border_1();
+    }
+    if let Some(color) = color(node.props.border_color) {
+        button = button.border_color(color);
+    }
+    if let Some(radius) = number("border_radius") {
+        button = button.rounded(px(radius));
+    }
+    button.into_any_element()
+}
+
+fn button_icon(name: &str) -> Option<IconName> {
+    Some(match name {
+        "CircleCheck" => IconName::CircleCheck,
+        "Plus" => IconName::Plus,
+        "Search" => IconName::Search,
+        "Folder" => IconName::Folder,
+        "File" => IconName::File,
+        "Play" => IconName::Play,
+        "ChevronDown" => IconName::ChevronDown,
+        _ => return None,
+    })
 }
 
 fn preview_card<const N: usize>(title: &str, rows: [&str; N]) -> AnyElement {

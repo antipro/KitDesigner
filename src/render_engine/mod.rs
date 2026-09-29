@@ -1,4 +1,5 @@
 mod catalog;
+pub mod component_specs;
 mod layout;
 mod render;
 pub mod rust_source;

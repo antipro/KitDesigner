@@ -1,0 +1,384 @@
+{
+  "name": "Select",
+  "category": "Form",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/select/struct.Select.html",
+  "constructor": "gpui_component::select::Select",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "id",
+      "label": "Sets an explicit identity for the select root",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Sets an explicit identity for the select root.",
+      "editor": "readonly"
+    },
+    {
+      "key": "menu_width",
+      "label": "Set the width of the dropdown menu, default: `Length::Auto`",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "menu_width",
+      "rust_type": "impl Into<Length>",
+      "description": "Set the width of the dropdown menu, default: `Length::Auto`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "menu_max_h",
+      "label": "Set the max height of the dropdown menu, default: 20rem",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "menu_max_h",
+      "rust_type": "impl Into<Length>",
+      "description": "Set the max height of the dropdown menu, default: 20rem.",
+      "editor": "readonly"
+    },
+    {
+      "key": "placeholder",
+      "label": "Set the placeholder shown when no value is selected",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "placeholder",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the placeholder shown when no value is selected.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_label",
+      "label": "Set the name a screen reader announces for the select",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_label",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the name a screen reader announces for the select.  The placeholder and selected value are not used as the accessible name, because they describe the current value rather than the control itself.",
+      "editor": "readonly"
+    },
+    {
+      "key": "icon",
+      "label": "Override the trailing icon, replacing the default chevron",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "icon",
+      "rust_type": "impl Into<Icon>",
+      "description": "Override the trailing icon, replacing the default chevron.",
+      "editor": "readonly"
+    },
+    {
+      "key": "title_prefix",
+      "label": "Set a label prefix shown before the selected title in the trigger",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "title_prefix",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set a label prefix shown before the selected title in the trigger.  e.g. `title_prefix(\"Country: \")` → \"Country: United States\"",
+      "editor": "readonly"
+    },
+    {
+      "key": "cleanable",
+      "label": "Show a clear button when a value is selected",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "cleanable",
+      "rust_type": "bool",
+      "description": "Show a clear button when a value is selected.",
+      "editor": "readonly"
+    },
+    {
+      "key": "search_placeholder",
+      "label": "Set the placeholder text for the search input",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "search_placeholder",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the placeholder text for the search input.",
+      "editor": "readonly"
+    },
+    {
+      "key": "disabled",
+      "label": "Set the disabled state",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "disabled",
+      "rust_type": "bool",
+      "description": "Set the disabled state.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appearance",
+      "label": "Control whether the trigger shows a border and background (`true` by default)",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appearance",
+      "rust_type": "bool",
+      "description": "Control whether the trigger shows a border and background (`true` by default).",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "empty",
+      "description": "Set a custom closure that renders the empty-state element."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "select.rs",
+    "crate_type": "Select",
+    "public_type_path": "gpui_component::select::Select",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}

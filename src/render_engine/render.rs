@@ -1,5 +1,5 @@
 use super::{
-    catalog::render_catalog_component,
+    catalog::{render_button, render_catalog_component},
     layout::{is_layout_component, is_layout_node, render_layout_node},
     schema::*,
 };
@@ -107,18 +107,7 @@ fn render_single_node(
 ) -> AnyElement {
     let content = match &node.component_type {
         ComponentType::Container | ComponentType::Div => render_layout_node(node, None, children),
-        ComponentType::Button => div()
-            .flex()
-            .size_full()
-            .items_center()
-            .justify_center()
-            .child(
-                node.props
-                    .label
-                    .clone()
-                    .unwrap_or_else(|| "Button".to_owned()),
-            )
-            .into_any_element(),
+        ComponentType::Button => render_button(node),
         ComponentType::Text => {
             let label = node
                 .props
@@ -260,6 +249,75 @@ fn render_single_node(
     }
     if let Some(color) = node.props.border_color {
         wrapper = wrapper.border_color(rgb(color));
+    }
+    let numeric_property = |key: &str| {
+        node.props
+            .component_attributes
+            .get(key)
+            .and_then(serde_json::Value::as_f64)
+            .map(|value| value as f32)
+    };
+    if let Some(value) = numeric_property("min_width") {
+        wrapper = wrapper.min_w(px(value));
+    }
+    if let Some(value) = numeric_property("max_width") {
+        wrapper = wrapper.max_w(px(value));
+    }
+    if let Some(value) = numeric_property("min_height") {
+        wrapper = wrapper.min_h(px(value));
+    }
+    if let Some(value) = numeric_property("max_height") {
+        wrapper = wrapper.max_h(px(value));
+    }
+    if let Some(value) = numeric_property("font_size") {
+        wrapper = wrapper.text_size(px(value));
+    }
+    if let Some(value) = numeric_property("font_weight") {
+        wrapper = wrapper.font_weight(gpui::FontWeight(value));
+    }
+    if let Some(value) = numeric_property("line_height") {
+        wrapper = wrapper.line_height(px(value));
+    }
+    match node
+        .props
+        .component_attributes
+        .get("font_style")
+        .and_then(serde_json::Value::as_str)
+    {
+        Some("italic") => wrapper = wrapper.italic(),
+        Some("normal") => wrapper = wrapper.not_italic(),
+        _ => {}
+    }
+    match node
+        .props
+        .component_attributes
+        .get("text_decoration")
+        .and_then(serde_json::Value::as_str)
+    {
+        Some("underline") => wrapper = wrapper.underline(),
+        Some("line_through") => wrapper = wrapper.line_through(),
+        Some("none") => wrapper = wrapper.text_decoration_none(),
+        _ => {}
+    }
+    if let Some(value) = node
+        .props
+        .component_attributes
+        .get("font_family")
+        .and_then(serde_json::Value::as_str)
+    {
+        wrapper = wrapper.font_family(value.to_owned());
+    }
+    if let Some(value) = node
+        .props
+        .component_attributes
+        .get("text_align")
+        .and_then(serde_json::Value::as_str)
+    {
+        wrapper = wrapper.text_align(match value {
+            "center" => gpui::TextAlign::Center,
+            "right" => gpui::TextAlign::Right,
+            _ => gpui::TextAlign::Left,
+        });
     }
     if is_root {
         wrapper.into_any_element()

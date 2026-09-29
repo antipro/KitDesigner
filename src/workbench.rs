@@ -5,11 +5,13 @@ use gpui_component::{
     h_flex,
     input::{Input, InputState},
     label::Label,
+    scroll::ScrollableElement,
     separator::Separator,
     sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarItem},
     toolbar::{Toolbar, ToolbarGroup},
     v_flex,
 };
+use std::collections::HashMap;
 
 pub struct Workbench {
     design: crate::render_engine::Node,
@@ -19,6 +21,8 @@ pub struct Workbench {
     resize_session: Option<ResizeSession>,
     component_filter: Entity<InputState>,
     _filter_subscription: Subscription,
+    property_inputs: HashMap<String, Entity<InputState>>,
+    property_input_subscriptions: HashMap<String, Subscription>,
 }
 
 #[derive(Clone)]
@@ -51,6 +55,8 @@ impl Workbench {
             resize_session: None,
             component_filter,
             _filter_subscription: filter_subscription,
+            property_inputs: HashMap::new(),
+            property_input_subscriptions: HashMap::new(),
         }
     }
 
@@ -129,6 +135,117 @@ impl Workbench {
         }
     }
 
+    fn set_component_property(
+        &mut self,
+        node_id: &str,
+        key: &str,
+        storage: &str,
+        value: serde_json::Value,
+    ) {
+        let Some(node) = find_node_mut(&mut self.design, node_id) else {
+            return;
+        };
+        let number = || value.as_f64().map(|number| number as f32);
+        let color = || {
+            value
+                .as_u64()
+                .and_then(|value| u32::try_from(value).ok())
+                .or_else(|| {
+                    value.as_str().and_then(|value| {
+                        u32::from_str_radix(value.trim_start_matches('#'), 16).ok()
+                    })
+                })
+        };
+        match storage {
+            "node.width" => node.props.width = number(),
+            "node.height" => node.props.height = number(),
+            "node.padding" => node.props.padding = number(),
+            "node.margin" => node.props.margin = number(),
+            "node.bg_color" => node.props.bg_color = color(),
+            "node.text_color" => node.props.text_color = color(),
+            "node.border_width" => node.props.border_width = number(),
+            "node.border_color" => node.props.border_color = color(),
+            "node.label" => node.props.label = value.as_str().map(str::to_owned),
+            _ if key == "label"
+                && matches!(
+                    node.component_type,
+                    crate::render_engine::ComponentType::Button
+                ) =>
+            {
+                node.props.label = value.as_str().map(str::to_owned);
+            }
+            _ => {
+                node.props
+                    .component_attributes
+                    .insert(key.to_owned(), value);
+            }
+        }
+    }
+
+    fn prepare_property_inputs(
+        &mut self,
+        node: &crate::render_engine::Node,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(name) = component_spec_name(node) else {
+            return;
+        };
+        let Some(spec) = crate::render_engine::component_specs::component_spec(name) else {
+            return;
+        };
+        for definition in spec.attributes.iter().chain(spec.api_attributes.iter()) {
+            if !matches!(definition.value_type.as_str(), "string" | "color")
+                || definition.editor == "readonly"
+                || (definition.storage.starts_with("node.")
+                    && !matches!(
+                        definition.key.as_str(),
+                        "text_color" | "bg_color" | "border_color"
+                    ))
+            {
+                continue;
+            }
+            let property_input_key = format!("{}::{}", node.id, definition.key);
+            if self.property_inputs.contains_key(&property_input_key) {
+                continue;
+            }
+            let current = component_property_value(node, definition);
+            let value = match current {
+                serde_json::Value::String(value) => value,
+                serde_json::Value::Number(value) => format!("#{:06X}", value.as_u64().unwrap_or(0)),
+                _ => definition
+                    .default
+                    .as_ref()
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+            };
+            let input = cx.new(|cx| {
+                InputState::new(window, cx)
+                    .default_value(value)
+                    .placeholder(definition.label.clone())
+            });
+            let observed_input = input.clone();
+            let observed_node_id = node.id.clone();
+            let observed_key = definition.key.clone();
+            let storage = definition.storage.clone();
+            let subscription = cx.observe(&observed_input, move |this, state, cx| {
+                let value = state.read(cx).value().to_string();
+                this.set_component_property(
+                    &observed_node_id,
+                    &observed_key,
+                    &storage,
+                    serde_json::Value::String(value),
+                );
+                cx.notify();
+            });
+            self.property_inputs
+                .insert(property_input_key.clone(), input);
+            self.property_input_subscriptions
+                .insert(property_input_key, subscription);
+        }
+    }
+
     fn delete_node(&mut self, id: &str) {
         if id == self.design.id {
             return;
@@ -178,6 +295,8 @@ impl Workbench {
                 self.next_node_id = next_available_node_id(&design);
                 self.design = design;
                 self.resize_session = None;
+                self.property_inputs.clear();
+                self.property_input_subscriptions.clear();
                 self.document_name = file_title(&path);
             }
             Err(error) => eprintln!("Could not open {}: {error}", path.display()),
@@ -435,6 +554,261 @@ fn can_contain_children(node: &crate::render_engine::Node) -> bool {
     })
 }
 
+fn component_spec_name(node: &crate::render_engine::Node) -> Option<&str> {
+    if let Some(name) = node.props.component_name.as_deref() {
+        return Some(name);
+    }
+    use crate::render_engine::ComponentType;
+    match node.component_type {
+        ComponentType::Container => None,
+        ComponentType::Div => Some("Div"),
+        ComponentType::Button => Some("Button"),
+        ComponentType::Text => node
+            .props
+            .label
+            .as_deref()
+            .filter(|name| crate::render_engine::component_specs::component_spec(name).is_some())
+            .or(Some("TextView")),
+        ComponentType::CatalogComponent => None,
+    }
+}
+
+fn component_property_value(
+    node: &crate::render_engine::Node,
+    definition: &crate::render_engine::component_specs::PropertyDefinition,
+) -> serde_json::Value {
+    use serde_json::json;
+    match definition.storage.as_str() {
+        "node.width" => node
+            .props
+            .width
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.height" => node
+            .props
+            .height
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.padding" => node
+            .props
+            .padding
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.margin" => node
+            .props
+            .margin
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.bg_color" => node
+            .props
+            .bg_color
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.text_color" => node
+            .props
+            .text_color
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.border_width" => node
+            .props
+            .border_width
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.border_color" => node
+            .props
+            .border_color
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        "node.label" => node
+            .props
+            .label
+            .as_ref()
+            .map_or(serde_json::Value::Null, |value| json!(value)),
+        _ if definition.key == "label"
+            && matches!(
+                node.component_type,
+                crate::render_engine::ComponentType::Button
+            ) =>
+        {
+            node.props
+                .label
+                .as_ref()
+                .map_or(serde_json::Value::Null, |value| json!(value))
+        }
+        _ => node
+            .props
+            .component_attributes
+            .get(&definition.key)
+            .cloned()
+            .or_else(|| definition.default.clone())
+            .unwrap_or(serde_json::Value::Null),
+    }
+}
+
+fn property_value_label(
+    value: &serde_json::Value,
+    definition: &crate::render_engine::component_specs::PropertyDefinition,
+) -> String {
+    if definition.value_type == "color" {
+        if let Some(color) = value.as_u64() {
+            return format!("#{:06X}", color as u32);
+        }
+    }
+    if value.is_null() {
+        return "—".to_owned();
+    }
+    let text = value
+        .as_str()
+        .map(str::to_owned)
+        .unwrap_or_else(|| value.to_string());
+    if let Some(unit) = &definition.unit {
+        format!("{text}{unit}")
+    } else {
+        text
+    }
+}
+
+fn property_definition_row(
+    cx: &Context<Workbench>,
+    node: &crate::render_engine::Node,
+    definition: &crate::render_engine::component_specs::PropertyDefinition,
+    input: Option<Entity<InputState>>,
+) -> AnyElement {
+    use serde_json::{Value, json};
+
+    let current = component_property_value(node, definition);
+    let node_id = node.id.clone();
+    let key = definition.key.clone();
+    let storage = definition.storage.clone();
+    let base_id = format!("property-{}-{}", node.id, definition.key);
+    let current_label = property_value_label(&current, definition);
+    let readonly = definition.editor == "readonly"
+        || matches!(
+            definition.value_type.as_str(),
+            "content" | "callback" | "optional" | "enum_or_custom"
+        );
+
+    let control: AnyElement = if readonly {
+        let rust_detail = if !definition.rust.is_empty() {
+            definition.rust.clone()
+        } else if !definition.rust_method.is_empty() {
+            format!(".{}({})", definition.rust_method, definition.rust_type)
+        } else {
+            definition.rust_type.clone()
+        };
+        div()
+            .text_xs()
+            .text_color(rgb(0x64748b))
+            .child(
+                [definition.description.as_str(), rust_detail.as_str()]
+                    .into_iter()
+                    .filter(|part| !part.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" · "),
+            )
+            .into_any_element()
+    } else {
+        match definition.value_type.as_str() {
+            "number" | "integer" => {
+                let raw = current
+                    .as_f64()
+                    .or_else(|| definition.default.as_ref().and_then(Value::as_f64))
+                    .unwrap_or(if definition.value_type == "integer" {
+                        0.
+                    } else {
+                        14.
+                    });
+                let step = definition
+                    .step
+                    .unwrap_or(if definition.value_type == "integer" {
+                        1.
+                    } else {
+                        1.
+                    });
+                let minimum = definition.min.unwrap_or(
+                    if matches!(
+                        definition.key.as_str(),
+                        "width" | "height" | "min_width" | "min_height"
+                    ) {
+                        1.
+                    } else {
+                        0.
+                    },
+                );
+                let maximum = definition.max.unwrap_or(f64::MAX);
+                let make_value_button = |delta: f64, sign: &'static str| {
+                    let node_id = node_id.clone();
+                    let key = key.clone();
+                    let storage = storage.clone();
+                    let value = (raw + delta).clamp(minimum, maximum);
+                    Button::new(format!("{base_id}-{sign}"))
+                        .xsmall()
+                        .label(sign)
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.set_component_property(&node_id, &key, &storage, json!(value));
+                            cx.notify();
+                        }))
+                        .into_any_element()
+                };
+                h_flex()
+                    .items_center()
+                    .gap_1()
+                    .child(Label::new(current_label))
+                    .child(make_value_button(-step, "minus"))
+                    .child(make_value_button(step, "plus"))
+                    .into_any_element()
+            }
+            "boolean" => {
+                let default = definition
+                    .default
+                    .as_ref()
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
+                let checked = current.as_bool().unwrap_or(default);
+                Button::new(base_id)
+                    .xsmall()
+                    .label(if checked { "On" } else { "Off" })
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.set_component_property(&node_id, &key, &storage, json!(!checked));
+                        cx.notify();
+                    }))
+                    .into_any_element()
+            }
+            "enum" if !definition.options.is_empty() => {
+                let selected = current
+                    .as_str()
+                    .or_else(|| definition.default.as_ref().and_then(Value::as_str))
+                    .unwrap_or(
+                        definition
+                            .options
+                            .first()
+                            .map(String::as_str)
+                            .unwrap_or("—"),
+                    );
+                let next_index = definition
+                    .options
+                    .iter()
+                    .position(|option| option == selected)
+                    .map_or(0, |index| (index + 1) % definition.options.len());
+                let next = definition.options[next_index].clone();
+                Button::new(base_id)
+                    .xsmall()
+                    .label(current_label)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.set_component_property(&node_id, &key, &storage, json!(next));
+                        cx.notify();
+                    }))
+                    .into_any_element()
+            }
+            "string" | "color" => input
+                .map(|state| Input::new(&state).w(px(124.)).into_any_element())
+                .unwrap_or_else(|| Label::new(current_label).into_any_element()),
+            _ => Label::new(current_label).into_any_element(),
+        }
+    };
+
+    h_flex()
+        .w_full()
+        .items_center()
+        .justify_between()
+        .gap_2()
+        .child(Label::new(definition.label.clone()))
+        .child(control)
+        .into_any_element()
+}
+
 fn attribute_rows(node: &crate::render_engine::Node) -> Vec<(String, String)> {
     use crate::render_engine::{
         ComponentType, CrossAxisAlignment, FlexDirection, MainAxisAlignment,
@@ -619,9 +993,160 @@ impl SidebarItem for ComponentCatalogItem {
 }
 
 impl Render for Workbench {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let query = self.component_filter.read(cx).value().to_lowercase();
         let selected = find_node(&self.design, &self.selected_node_id).cloned();
+        if let Some(node) = selected.as_ref() {
+            self.prepare_property_inputs(node, window, cx);
+        }
+        let mut component_property_controls: Vec<AnyElement> = Vec::new();
+        if let Some(node) = selected.as_ref()
+            && let Some(name) = component_spec_name(node)
+            && let Some(spec) = crate::render_engine::component_specs::component_spec(name)
+        {
+            let mut last_group = String::new();
+            for definition in spec.attributes.iter().chain(spec.api_attributes.iter()) {
+                if matches!(
+                    definition.storage.as_str(),
+                    "node.width" | "node.height" | "node.padding" | "node.margin"
+                ) {
+                    continue;
+                }
+                if definition.group != last_group {
+                    last_group = definition.group.clone();
+                    component_property_controls
+                        .push(Label::new(last_group.clone()).into_any_element());
+                }
+                let input_key = format!("{}::{}", node.id, definition.key);
+                component_property_controls.push(property_definition_row(
+                    cx,
+                    node,
+                    definition,
+                    self.property_inputs.get(&input_key).cloned(),
+                ));
+            }
+            let known_keys: std::collections::HashSet<_> = spec
+                .attributes
+                .iter()
+                .chain(spec.api_attributes.iter())
+                .map(|definition| definition.key.as_str())
+                .collect();
+            let shortcut_definitions: Vec<_> = spec
+                .shortcuts
+                .iter()
+                .filter(|shortcut| !known_keys.contains(shortcut.key.as_str()))
+                .collect();
+            if !shortcut_definitions.is_empty() {
+                component_property_controls
+                    .push(Label::new("Quick options · API shortcuts").into_any_element());
+                for shortcut in shortcut_definitions {
+                    component_property_controls.push(
+                        h_flex()
+                            .w_full()
+                            .items_center()
+                            .justify_between()
+                            .gap_2()
+                            .child(Label::new(shortcut.label.clone()))
+                            .child(div().text_xs().text_color(rgb(0x64748b)).child(format!(
+                                        "{} · {}{}{}{}",
+                                        if shortcut.rust_method.is_empty() {
+                                            "preset".to_owned()
+                                        } else {
+                                            format!(".{}()", shortcut.rust_method)
+                                        },
+                                        shortcut.source,
+                                        if shortcut.value_type.is_empty() {
+                                            String::new()
+                                        } else {
+                                            format!(" · {}", shortcut.value_type)
+                                        },
+                                        if shortcut.options.is_empty() {
+                                            String::new()
+                                        } else {
+                                            format!(" · {}", shortcut.options.join(" / "))
+                                        },
+                                        shortcut
+                                            .value
+                                            .as_ref()
+                                            .map(|value| format!(" · default {value}"))
+                                            .unwrap_or_default(),
+                                    )))
+                            .into_any_element(),
+                    );
+                }
+            }
+            component_property_controls.push(Label::new("Component API").into_any_element());
+            component_property_controls.push(
+                h_flex()
+                    .w_full()
+                    .items_center()
+                    .justify_between()
+                    .gap_2()
+                    .child(Label::new("API documentation"))
+                    .child(div().text_xs().text_color(rgb(0x2563eb)).child(format!(
+                        "{} · {} · {}",
+                        spec.category,
+                        spec.state_model,
+                        if spec.available_in_0_7_0 {
+                            "native type"
+                        } else {
+                            "adapter / no direct type"
+                        },
+                    )))
+                    .into_any_element(),
+            );
+            component_property_controls.push(
+                div()
+                    .text_xs()
+                    .text_color(rgb(0x64748b))
+                    .child(format!(
+                        "{} · {} · {}",
+                        spec.crate_name.as_deref().unwrap_or("crate not classified"),
+                        spec.name,
+                        spec.constructor,
+                    ))
+                    .into_any_element(),
+            );
+            component_property_controls.push(
+                div()
+                    .text_xs()
+                    .text_color(rgb(0x2563eb))
+                    .child(spec.docs.clone())
+                    .into_any_element(),
+            );
+            for limitation in &spec.limitations {
+                component_property_controls.push(
+                    div()
+                        .text_xs()
+                        .text_color(rgb(0xb45309))
+                        .child(limitation.clone())
+                        .into_any_element(),
+                );
+            }
+            if !spec.callbacks.is_empty() {
+                component_property_controls.push(
+                    div()
+                        .text_xs()
+                        .text_color(rgb(0x64748b))
+                        .child(format!(
+                            "Runtime callbacks (application code): {}",
+                            spec.callbacks
+                                .iter()
+                                .map(|callback| {
+                                    if callback.description.is_empty() {
+                                        callback.method.clone()
+                                    } else {
+                                        format!("{} ({})", callback.method, callback.description)
+                                    }
+                                })
+                                .map(|callback| callback.as_str().to_owned())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        ))
+                        .into_any_element(),
+                );
+            }
+        }
         let resize_preview =
             self.resize_session
                 .as_ref()
@@ -940,6 +1465,7 @@ impl Render for Workbench {
                 v_flex()
                     .w(px(286.))
                     .h_full()
+                    .overflow_y_scrollbar()
                     .p_3()
                     .gap_3()
                     .border_l_1()
@@ -1055,6 +1581,12 @@ impl Render for Workbench {
                                 PropertyChange::Margin(0.),
                             ))
                             .child(Label::new("Drop components into the selected layout node."))
+                            .child(Label::new(format!(
+                                "Component properties · {} · schema v{}",
+                                crate::render_engine::component_specs::catalog().api,
+                                crate::render_engine::component_specs::catalog().version,
+                            )))
+                            .children(component_property_controls)
                             .child(Label::new("All schema attributes"))
                             .children(attribute_rows(&node).into_iter().map(|(key, value)| {
                                 h_flex()

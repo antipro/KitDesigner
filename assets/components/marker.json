@@ -1,0 +1,375 @@
+{
+  "name": "Marker",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/marker/struct.Marker.html",
+  "constructor": "gpui_component::marker::Marker",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "id",
+      "label": "Set a stable identity so the marker can appear in the accessibility tree",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Set a stable identity so the marker can appear in the accessibility tree.",
+      "editor": "readonly"
+    },
+    {
+      "key": "role",
+      "label": "Set the accessibility role announced for this marker",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "role",
+      "rust_type": "impl Into<RoleOverride>",
+      "description": "Set the accessibility role announced for this marker.  A marker is presentational by default. Set [`gpui::Role::Status`] on a row that reports streaming or loading progress so assistive technology announces its updates. Accessibility nodes need a stable identity, so the role takes effect only together with [`Self::id`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_variant",
+      "label": "Set the visual treatment of the marker",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "plain",
+        "separator",
+        "border"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_variant",
+      "rust_type": "MarkerVariant",
+      "description": "Set the visual treatment of the marker.",
+      "editor": "readonly"
+    },
+    {
+      "key": "alignment",
+      "label": "Set where the row places its children",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "alignment",
+      "rust_type": "MarkerAlignment",
+      "description": "Set where the row places its children.  Unset, a [`MarkerVariant::Separator`] centers its label between the two lines and every other variant starts at the leading edge. An explicit alignment applies to any variant and also aligns wrapped text lines. A separator keeps only the line on the far side of its label, so `Start` draws the trailing line and `End` the leading one.",
+      "editor": "readonly"
+    },
+    {
+      "key": "loading",
+      "label": "Set whether the marker should display its configured loading effect",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "loading",
+      "rust_type": "bool",
+      "description": "Set whether the marker should display its configured loading effect.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_loading_style",
+      "label": "Set the visual treatment used when [`Self::loading`] is enabled",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "spinner",
+        "shimmer"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_loading_style",
+      "rust_type": "MarkerLoadingStyle",
+      "description": "Set the visual treatment used when [`Self::loading`] is enabled.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_shimmer_style",
+      "label": "Configure the text highlight used by [`MarkerLoadingStyle::Shimmer`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_shimmer_style",
+      "rust_type": "ShimmerStyle",
+      "description": "Configure the text highlight used by [`MarkerLoadingStyle::Shimmer`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "separator_style",
+      "label": "Refine the decorative lines used by [`MarkerVariant::Separator`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "separator_style",
+      "rust_type": "StyleRefinement",
+      "description": "Refine the decorative lines used by [`MarkerVariant::Separator`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "icon",
+      "label": "Add a configured icon slot",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "icon",
+      "rust_type": "MarkerIcon",
+      "description": "Add a configured icon slot.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content",
+      "label": "Add a configured content slot",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content",
+      "rust_type": "MarkerContent",
+      "description": "Add a configured content slot.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [],
+  "api_inventory": {
+    "extraction_source": "marker.rs",
+    "crate_type": "Marker",
+    "public_type_path": "gpui_component::marker::Marker",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

@@ -1,0 +1,348 @@
+{
+  "name": "Attachment",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/attachment/struct.Attachment.html",
+  "constructor": "gpui_component::attachment::Attachment",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "id",
+      "label": "Set a stable identity for the built-in controls: the whole-card click layer, the remove control, and the retry control",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Set a stable identity for the built-in controls: the whole-card click layer, the remove control, and the retry control.",
+      "editor": "readonly"
+    },
+    {
+      "key": "progress",
+      "label": "Report upload progress as a percentage from 0 to 100",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "progress",
+      "rust_type": "f32",
+      "description": "Report upload progress as a percentage from 0 to 100.  While [`AttachmentStatus::Uploading`], the media shows a progress ring instead of the spinner, a horizontal card draws a thin bar along its bottom edge, and a typed description gains the percentage.",
+      "editor": "readonly"
+    },
+    {
+      "key": "tooltip",
+      "label": "Show a tooltip while the card is hovered, e",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Show a tooltip while the card is hovered, e.g. the reason an upload failed. It takes effect only together with [`Self::id`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "status",
+      "label": "Set the attachment lifecycle status",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "pending",
+        "uploading",
+        "processing",
+        "failed",
+        "complete"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "status",
+      "rust_type": "AttachmentStatus",
+      "description": "Set the attachment lifecycle status.",
+      "editor": "readonly"
+    },
+    {
+      "key": "axis",
+      "label": "Set the attachment layout axis",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "axis",
+      "rust_type": "Axis",
+      "description": "Set the attachment layout axis.",
+      "editor": "readonly"
+    },
+    {
+      "key": "media",
+      "label": "Set the media slot",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "media",
+      "rust_type": "AttachmentMedia",
+      "description": "Set the media slot.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content",
+      "label": "Set the metadata content slot",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content",
+      "rust_type": "AttachmentContent",
+      "description": "Set the metadata content slot.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_click",
+      "description": "Make the whole card clickable, e.g. to open a preview.  The click layer is painted below the actions slot, so action buttons stay independently clickable. Click state needs a stable identity, so the handler takes effect only together with [`Self::id`]."
+    },
+    {
+      "method": "on_remove",
+      "description": "Show a remove control riding the card's upper trailing corner.  The control appears on hover on desktop and stays visible on touch platforms. It needs a stable identity, so it takes effect only together with [`Self::id`]."
+    },
+    {
+      "method": "on_retry",
+      "description": "Offer a retry control while the attachment is [`AttachmentStatus::Failed`]: a round button over an image preview, or a link after the typed description. It takes effect only together with [`Self::id`]."
+    },
+    {
+      "method": "actions",
+      "description": "Set the actions slot."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "attachment.rs",
+    "crate_type": "Attachment",
+    "public_type_path": "gpui_component::attachment::Attachment",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

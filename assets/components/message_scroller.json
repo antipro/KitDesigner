@@ -1,0 +1,358 @@
+{
+  "name": "MessageScroller",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/message_scroller/struct.MessageScroller.html",
+  "constructor": "gpui_component::message_scroller::MessageScroller",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "scrollbar",
+      "label": "Enable or disable the virtual-list scrollbar",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "scrollbar",
+      "rust_type": "bool",
+      "description": "Enable or disable the virtual-list scrollbar.",
+      "editor": "readonly"
+    },
+    {
+      "key": "jump_button",
+      "label": "Enable or disable the built-in jump-to-latest button",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "jump_button",
+      "rust_type": "bool",
+      "description": "Enable or disable the built-in jump-to-latest button.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_jump_button_label",
+      "label": "Set the label used by the built-in jump-to-latest button",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_jump_button_label",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the label used by the built-in jump-to-latest button.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_content_style",
+      "label": "Refine the viewport that contains the list and scrollbar",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_content_style",
+      "rust_type": "StyleRefinement",
+      "description": "Refine the viewport that contains the list and scrollbar.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_list_style",
+      "label": "Refine the GPUI list element used to render rows",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_list_style",
+      "rust_type": "StyleRefinement",
+      "description": "Refine the GPUI list element used to render rows.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_row_style",
+      "label": "Refine the full-width wrapper around every rendered row",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_row_style",
+      "rust_type": "StyleRefinement",
+      "description": "Refine the full-width wrapper around every rendered row.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_jump_button_style",
+      "label": "Refine the built-in jump-to-latest button after its defaults",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_jump_button_style",
+      "rust_type": "StyleRefinement",
+      "description": "Refine the built-in jump-to-latest button after its defaults.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_jump_button_transition",
+      "label": "Set how long the built-in jump button takes to enter or leave",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_jump_button_transition",
+      "rust_type": "Duration",
+      "description": "Set how long the built-in jump button takes to enter or leave.  A zero duration disables its transition. Reduced-motion preferences always adopt the final state immediately.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_bottom_fade",
+      "label": "Fade the transcript's bottom edge into `color`",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_bottom_fade",
+      "rust_type": "impl Into<Hsla>",
+      "description": "Fade the transcript's bottom edge into `color`.  A partially visible row melts into the surface behind the scroller instead of clipping mid-line. The fade shows only while the reader is away from the live edge — at the bottom nothing is clipped. Pass the color of that surface; the fade is off by default and sits under the jump button.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "with_jump_button_renderer",
+      "description": "Customize the built-in jump button without replacing its scroll action.  The callback receives the fully configured Button, so its variant, semantic size, icon, tooltip, or instance styling may be adjusted."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "message_scroller.rs",
+    "crate_type": "MessageScroller",
+    "public_type_path": "gpui_component::message_scroller::MessageScroller",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}

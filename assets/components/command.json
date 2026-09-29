@@ -1,0 +1,405 @@
+{
+  "name": "Command",
+  "category": "Advanced",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/command/struct.Command.html",
+  "constructor": "gpui_component::command::Command",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "separator",
+      "label": "Add a separator between the preceding and following entries",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "separator",
+      "source": "gpui-component inherent builder"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "item",
+      "label": "Add an ungrouped command item",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "item",
+      "rust_type": "CommandItem",
+      "description": "Add an ungrouped command item.",
+      "editor": "readonly"
+    },
+    {
+      "key": "items",
+      "label": "Add multiple ungrouped command items",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "items",
+      "rust_type": "impl IntoIterator<Item = CommandItem>",
+      "description": "Add multiple ungrouped command items.",
+      "editor": "readonly"
+    },
+    {
+      "key": "group",
+      "label": "Add a group of command items",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "group",
+      "rust_type": "CommandGroup",
+      "description": "Add a group of command items.",
+      "editor": "readonly"
+    },
+    {
+      "key": "searchable",
+      "label": "Show or hide the query field and local filtering",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "searchable",
+      "rust_type": "bool",
+      "description": "Show or hide the query field and local filtering.",
+      "editor": "readonly"
+    },
+    {
+      "key": "filterable",
+      "label": "Keep the query field but toggle the local filtering, default: `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "filterable",
+      "rust_type": "bool",
+      "description": "Keep the query field but toggle the local filtering, default: `true`.  Turn it off when an external source already answers the query, such as an async search: every supplied item stays visible, the query still reports through [`Self::on_query`], and a query change hands the highlight back to the first item instead of a local textual match.",
+      "editor": "readonly"
+    },
+    {
+      "key": "placeholder",
+      "label": "Set the placeholder of the search field",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "placeholder",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the placeholder of the search field.",
+      "editor": "readonly"
+    },
+    {
+      "key": "empty",
+      "label": "Render custom content when no command matches the query",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "empty",
+      "rust_type": "F",
+      "description": "Render custom content when no command matches the query.",
+      "editor": "readonly"
+    },
+    {
+      "key": "max_h",
+      "label": "Set the max height of the list, default: 18",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max_h",
+      "rust_type": "impl Into<DefiniteLength>",
+      "description": "Set the max height of the list, default: 18.75rem (300px).",
+      "editor": "readonly"
+    },
+    {
+      "key": "bordered",
+      "label": "Set whether to draw the surrounding border and rounding, default: `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "bordered",
+      "rust_type": "bool",
+      "description": "Set whether to draw the surrounding border and rounding, default: `true`.  Turn it off when the palette already sits inside a frame of its own, such as a [`crate::Dialog`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "header",
+      "label": "Render a custom element above the search field and command list",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "header",
+      "rust_type": "F",
+      "description": "Render a custom element above the search field and command list.",
+      "editor": "readonly"
+    },
+    {
+      "key": "footer",
+      "label": "Render a custom element below the command list",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "footer",
+      "rust_type": "F",
+      "description": "Render a custom element below the command list.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_query",
+      "description": "Run a callback after a searchable query actually changes and the current [`CommandState`] update releases its lease."
+    },
+    {
+      "method": "on_select",
+      "description": "Run a callback after the highlighted item's original index path changes and the current [`CommandState`] update releases its lease.  For [`Self::items`], `section` is 0 and `row` is the item's position in the supplied iterator. Explicit groups use their group and item positions and follow the implicit ungrouped section when both forms are mixed. Local filtering never changes these coordinates."
+    },
+    {
+      "method": "on_confirm",
+      "description": "Run a callback with the confirmed item's original index path after its Action is dispatched, provided the source window remains live. The callback runs after the current [`CommandState`] update releases its lease. The path follows the same input-model coordinates as [`Self::on_select`]."
+    },
+    {
+      "method": "on_cancel",
+      "description": "Run a callback synchronously before an empty-query Cancel action propagates. A hosting Dialog should perform the dismissal after this callback instead of being closed by the callback itself."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "command/command.rs",
+    "crate_type": "Command",
+    "public_type_path": "gpui_component::command::Command",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}

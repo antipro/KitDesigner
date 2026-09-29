@@ -1,0 +1,549 @@
+{
+  "name": "Button",
+  "category": "Basic",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/button/struct.Button.html",
+  "constructor": "gpui_component::button::Button",
+  "available_in_0_7_0": true,
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "string",
+      "default": "Button",
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".label(value)"
+    },
+    {
+      "key": "variant",
+      "label": "Style",
+      "type": "enum",
+      "default": "default",
+      "options": [
+        "default",
+        "primary",
+        "secondary",
+        "danger",
+        "info",
+        "success",
+        "warning",
+        "ghost",
+        "link",
+        "text"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_variant(ButtonVariant::value)"
+    },
+    {
+      "key": "size",
+      "label": "Size preset",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_size(Size::value)"
+    },
+    {
+      "key": "content_align_x",
+      "label": "Content horizontal alignment",
+      "type": "enum",
+      "default": "center",
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between"
+      ],
+      "group": "Content layout",
+      "storage": "attribute",
+      "rust": ".justify_start() / .justify_center() / .justify_end() / .justify_between()"
+    },
+    {
+      "key": "content_align_y",
+      "label": "Content vertical alignment",
+      "type": "enum",
+      "default": "center",
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Content layout",
+      "storage": "attribute",
+      "rust": ".items_start() / .items_center() / .items_end() / .items_stretch()"
+    },
+    {
+      "key": "outline",
+      "label": "Outline",
+      "type": "boolean",
+      "default": false,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".outline()"
+    },
+    {
+      "key": "rounded",
+      "label": "Corner style",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "none",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".rounded(ButtonRounded::value)"
+    },
+    {
+      "key": "compact",
+      "label": "Compact",
+      "type": "boolean",
+      "default": false,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".compact()"
+    },
+    {
+      "key": "disabled",
+      "label": "Disabled",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".disabled(value)"
+    },
+    {
+      "key": "loading",
+      "label": "Loading",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".loading(value)"
+    },
+    {
+      "key": "selected",
+      "label": "Selected",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".selected(value)"
+    },
+    {
+      "key": "tooltip",
+      "label": "Tooltip",
+      "type": "string",
+      "default": null,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".tooltip(value)"
+    },
+    {
+      "key": "icon",
+      "label": "Icon name",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "CircleCheck",
+        "Plus",
+        "Search",
+        "Folder",
+        "File",
+        "Play",
+        "ChevronDown"
+      ],
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".icon(IconName::value)"
+    },
+    {
+      "key": "accessibility_label",
+      "label": "Accessibility label",
+      "type": "string",
+      "default": null,
+      "group": "Accessibility",
+      "storage": "attribute",
+      "rust": ".accessibility_label(value)"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Accessibility ID",
+      "type": "string",
+      "default": null,
+      "group": "Accessibility",
+      "storage": "attribute",
+      "rust": ".accessibility_id(value)"
+    },
+    {
+      "key": "tab_index",
+      "label": "Tab index",
+      "type": "integer",
+      "default": 0,
+      "group": "Accessibility",
+      "storage": "attribute",
+      "rust": ".tab_index(value)"
+    },
+    {
+      "key": "tab_stop",
+      "label": "Keyboard focus stop",
+      "type": "boolean",
+      "default": true,
+      "group": "Accessibility",
+      "storage": "attribute",
+      "rust": ".tab_stop(value)"
+    },
+    {
+      "key": "dropdown_caret",
+      "label": "Dropdown caret",
+      "type": "boolean",
+      "default": false,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".dropdown_caret(value)"
+    },
+    {
+      "key": "toggled",
+      "label": "Toggle semantics",
+      "type": "boolean",
+      "default": null,
+      "group": "Accessibility",
+      "storage": "attribute",
+      "rust": ".toggled(value)"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "variant",
+      "label": "Style presets",
+      "type": "enum",
+      "options": [
+        "default",
+        "primary",
+        "secondary",
+        "danger",
+        "info",
+        "success",
+        "warning",
+        "ghost",
+        "link",
+        "text"
+      ],
+      "source": "ButtonVariants"
+    },
+    {
+      "key": "size",
+      "label": "Size presets",
+      "type": "enum",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "source": "Sizable"
+    },
+    {
+      "key": "outline",
+      "label": "Set the outline style of the Button",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "outline",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "compact",
+      "label": "Set the button to compact mode, then padding will be reduced",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "compact",
+      "source": "gpui-component inherent builder"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "role",
+      "label": "Role",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "role",
+      "rust_type": "impl Into<RoleOverride>",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "tooltip_placement",
+      "label": "Prefer a side for the tooltip, falling back when it does not fit",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip_placement",
+      "rust_type": "Placement",
+      "description": "Prefer a side for the tooltip, falling back when it does not fit.  Applies to [`Self::tooltip`] and [`Self::tooltip_with_action`]. Omitting placement keeps automatic positioning.",
+      "editor": "readonly"
+    },
+    {
+      "key": "loading_icon",
+      "label": "Set the loading icon of the button, it will be used when loading is true",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "loading_icon",
+      "rust_type": "impl Into<Icon>",
+      "description": "Set the loading icon of the button, it will be used when loading is true.  Default is a spinner icon.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "tooltip_with_action",
+      "description": "Set the tooltip of the button with action to show keybinding."
+    },
+    {
+      "method": "on_click",
+      "description": "Add click handler."
+    },
+    {
+      "method": "on_hover",
+      "description": "Add hover handler, the bool parameter indicates whether the mouse is hovering."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "button/button.rs",
+    "crate_type": "Button",
+    "public_type_path": "gpui_component::button::Button",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": []
+}

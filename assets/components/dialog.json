@@ -1,0 +1,418 @@
+{
+  "name": "Dialog",
+  "category": "Layout",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/dialog/struct.Dialog.html",
+  "constructor": "gpui_component::dialog::Dialog",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "trigger",
+      "label": "Sets the trigger element for the dialog",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "trigger",
+      "rust_type": "impl IntoElement",
+      "description": "Sets the trigger element for the dialog.  When a trigger is set, the dialog will render as a trigger button that opens the dialog when clicked.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content",
+      "label": "Sets the content of the dialog",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content",
+      "rust_type": "F",
+      "description": "Sets the content of the dialog.",
+      "editor": "readonly"
+    },
+    {
+      "key": "title",
+      "label": "Sets the title of the dialog",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "title",
+      "rust_type": "impl IntoElement",
+      "description": "Sets the title of the dialog.",
+      "editor": "readonly"
+    },
+    {
+      "key": "footer",
+      "label": "Sets the footer of the dialog, the footer will render at the bottom of the dialog, usually for action buttons",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "footer",
+      "rust_type": "impl IntoElement",
+      "description": "Sets the footer of the dialog, the footer will render at the bottom of the dialog, usually for action buttons.  When you set the footer, the `button_props` will be ignored, you need to render the action buttons by yourself.",
+      "editor": "readonly"
+    },
+    {
+      "key": "button_props",
+      "label": "Set the button props of the dialog",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "button_props",
+      "rust_type": "DialogButtonProps",
+      "description": "Set the button props of the dialog.  This overrides only the fields `button_props` sets; the rest of the dialog's button configuration is kept, so the call order does not matter.",
+      "editor": "readonly"
+    },
+    {
+      "key": "close_button",
+      "label": "Sets the false to hide close icon, default: true",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "close_button",
+      "rust_type": "bool",
+      "description": "Sets the false to hide close icon, default: true",
+      "editor": "readonly"
+    },
+    {
+      "key": "margin_top",
+      "label": "Set the top offset of the dialog, defaults to None, will use the 1/10 of the viewport height",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "margin_top",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Set the top offset of the dialog, defaults to None, will use the 1/10 of the viewport height.",
+      "editor": "readonly"
+    },
+    {
+      "key": "w",
+      "label": "Sets the width of the dialog, defaults to 448px",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "w",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Sets the width of the dialog, defaults to 448px.  The dialog is never wider than the viewport minus a margin on each side.  See also [`Self::width`]",
+      "editor": "readonly"
+    },
+    {
+      "key": "width",
+      "label": "Sets the width of the dialog, defaults to 448px",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "width",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Sets the width of the dialog, defaults to 448px.  The dialog is never wider than the viewport minus a margin on each side.",
+      "editor": "readonly"
+    },
+    {
+      "key": "max_w",
+      "label": "Set the maximum width of the dialog, defaults to `None`",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max_w",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Set the maximum width of the dialog, defaults to `None`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "overlay",
+      "label": "Set the overlay of the dialog, defaults to `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "overlay",
+      "rust_type": "bool",
+      "description": "Set the overlay of the dialog, defaults to `true`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "overlay_closable",
+      "label": "Set the overlay closable of the dialog, defaults to `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "overlay_closable",
+      "rust_type": "bool",
+      "description": "Set the overlay closable of the dialog, defaults to `true`.  When the overlay is clicked, the dialog will be closed.",
+      "editor": "readonly"
+    },
+    {
+      "key": "keyboard",
+      "label": "Set whether to support keyboard esc to close the dialog, defaults to `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "keyboard",
+      "rust_type": "bool",
+      "description": "Set whether to support keyboard esc to close the dialog, defaults to `true`.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_close",
+      "description": "Sets the callback for when the dialog is closed.  Called after [`Self::on_ok`] or [`Self::on_cancel`] callback."
+    },
+    {
+      "method": "on_ok",
+      "description": "Sets the callback for when the dialog is has been confirmed.  The callback should return `true` to close the dialog, if return `false` the dialog will not be closed."
+    },
+    {
+      "method": "on_cancel",
+      "description": "Sets the callback for when the dialog is has been canceled.  The callback should return `true` to close the dialog, if return `false` the dialog will not be closed."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "dialog/dialog.rs",
+    "crate_type": "Dialog",
+    "public_type_path": "gpui_component::dialog::Dialog",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}

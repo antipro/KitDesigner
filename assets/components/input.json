@@ -1,0 +1,517 @@
+{
+  "name": "Input",
+  "category": "Form",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/input/struct.Input.html",
+  "constructor": "gpui_component::input::Input",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    },
+    {
+      "key": "placeholder",
+      "label": "Placeholder",
+      "type": "string",
+      "default": "Enter text…",
+      "group": "Content",
+      "storage": "attribute",
+      "rust": "InputState::placeholder(value)"
+    },
+    {
+      "key": "disabled",
+      "label": "Disabled",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".disabled(value)"
+    },
+    {
+      "key": "readonly",
+      "label": "Read only",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".readonly(value)"
+    },
+    {
+      "key": "cleanable",
+      "label": "Clear button",
+      "type": "boolean",
+      "default": false,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".cleanable(value)"
+    },
+    {
+      "key": "value",
+      "label": "Value",
+      "type": "string",
+      "default": "",
+      "group": "Content",
+      "storage": "attribute",
+      "rust": "InputState::value(value)"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "h_full",
+      "label": "Set full height of the input (Multi-line only)",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "h_full",
+      "source": "gpui-component inherent builder"
+    },
+    {
+      "key": "mask_toggle",
+      "label": "Set to enable toggle button for password mask state",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "mask_toggle",
+      "source": "gpui-component inherent builder"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "id",
+      "label": "Sets the GPUI identity of the input frame",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Sets the GPUI identity of the input frame. By default it uses the state entity ID.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Accessibility id",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_id",
+      "rust_type": "impl Into<SharedString>",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "aria_label",
+      "label": "Aria label",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "aria_label",
+      "rust_type": "impl Into<SharedString>",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "prefix",
+      "label": "Prefix",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "prefix",
+      "rust_type": "impl IntoElement",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "suffix",
+      "label": "Suffix",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "suffix",
+      "rust_type": "impl IntoElement",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "h",
+      "label": "Set height of the input (Multi-line only)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "h",
+      "rust_type": "impl Into<DefiniteLength>",
+      "description": "Set height of the input (Multi-line only).",
+      "editor": "readonly"
+    },
+    {
+      "key": "appearance",
+      "label": "Set the appearance of the input field, if false the input field will no border, background",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appearance",
+      "rust_type": "bool",
+      "description": "Set the appearance of the input field, if false the input field will no border, background.",
+      "editor": "readonly"
+    },
+    {
+      "key": "bordered",
+      "label": "Set the bordered for the input, default: true",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "bordered",
+      "rust_type": "bool",
+      "description": "Set the bordered for the input, default: true",
+      "editor": "readonly"
+    },
+    {
+      "key": "focus_bordered",
+      "label": "Set focus border for the input, default is true",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "focus_bordered",
+      "rust_type": "bool",
+      "description": "Set focus border for the input, default is true.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content_type",
+      "label": "Set the semantic content type for password managers and autofill",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "name",
+        "name_prefix",
+        "given_name",
+        "middle_name",
+        "family_name",
+        "name_suffix",
+        "nickname",
+        "job_title",
+        "organization_name",
+        "location",
+        "full_street_address",
+        "street_address_line1",
+        "street_address_line2",
+        "address_city",
+        "address_state",
+        "address_city_and_state",
+        "sublocality",
+        "country_name",
+        "postal_code",
+        "telephone_number",
+        "email_address",
+        "url",
+        "credit_card_number",
+        "credit_card_name",
+        "credit_card_given_name",
+        "credit_card_middle_name",
+        "credit_card_family_name",
+        "credit_card_security_code",
+        "credit_card_expiration",
+        "credit_card_expiration_month",
+        "credit_card_expiration_year",
+        "credit_card_type",
+        "username",
+        "password",
+        "new_password",
+        "one_time_code",
+        "shipment_tracking_number",
+        "flight_number",
+        "date_time",
+        "birthdate",
+        "birthdate_day",
+        "birthdate_month",
+        "birthdate_year",
+        "cellular_eid",
+        "cellular_imei"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content_type",
+      "rust_type": "InputContentType",
+      "description": "Set the semantic content type for password managers and autofill.  This is a component-level semantic hint. It does not change the text value or masked rendering state.",
+      "editor": "readonly"
+    },
+    {
+      "key": "role",
+      "label": "Override the accessible role for the input",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "role",
+      "rust_type": "impl Into<RoleOverride>",
+      "description": "Override the accessible role for the input.  If unset, the role is inferred from multi-line mode and content type.",
+      "editor": "readonly"
+    },
+    {
+      "key": "tab_index",
+      "label": "Set the tab index for the input, default is 0",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tab_index",
+      "rust_type": "isize",
+      "description": "Set the tab index for the input, default is 0.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "token",
+      "description": "The element each atomic inline token renders as, in place of the default [`InputToken`](super::InputToken); editing and history stay with the input."
+    },
+    {
+      "method": "on_token_click",
+      "description": "Open a reference after a completed, unconsumed token click."
+    },
+    {
+      "method": "context_menu",
+      "description": "Sets a custom context menu builder for the input, shown as a native OS menu.  If set, this overrides the built-in right-click context menu. It shows only while the state's context menu is enabled, which is the default."
+    },
+    {
+      "method": "on_paste",
+      "description": "Intercept paste payloads (images, files) before the default text insertion.  The handler receives the clipboard item and returns whether it took the paste: `true` stops the `input::Paste` action so the input inserts nothing, `false` lets it reach the engine, which inserts `clipboard.text()` as today. Text stays in the `Rope`; images and copied files (`ClipboardEntry::Image`, `ClipboardEntry::ExternalPaths`) belong in app-owned state beside the input (e.g. `Attachment`s), never inside it.  Known limit: on web `read_from_clipboard()` is `None`, so the handler is skipped there and the input inserts the plain text itself (a keyboard paste arrives through the platform input handler, a menu paste through the asynchronous clipboard read); image paste there needs `read_from_clipboard_async` and permission, out of scope here."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "input/input.rs",
+    "crate_type": "Input",
+    "public_type_path": "gpui_component::input::Input",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "name": "Popover",
+  "category": "Layout",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/popover/struct.Popover.html",
+  "constructor": "gpui_component::popover::Popover",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "anchor",
+      "label": "Set the anchor corner of the popover, default is [`Anchor::TopLeft`]",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "anchor",
+      "rust_type": "impl Into<Anchor>",
+      "description": "Set the anchor corner of the popover, default is [`Anchor::TopLeft`].  This names the popover's own anchor, not a corner of the trigger. `TopLeft` opens below the trigger, left-aligned; `BottomRight` opens above it, right-aligned. Legacy anchoring clamps without flipping.",
+      "editor": "readonly"
+    },
+    {
+      "key": "offset",
+      "label": "Gap from the trigger to the surface (or arrow tip), default 0",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "offset",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Gap from the trigger to the surface (or arrow tip), default 0.25rem. Preserves the anchor and does not enable automatic flipping.",
+      "editor": "readonly"
+    },
+    {
+      "key": "arrow",
+      "label": "Show an arrow pointing toward the trigger",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "arrow",
+      "rust_type": "bool",
+      "description": "Show an arrow pointing toward the trigger. Default is `false`. Follows the anchor, with its base inset to avoid rounded corners. Uses the surface background, falling back to the theme's popover color.",
+      "editor": "readonly"
+    },
+    {
+      "key": "mouse_button",
+      "label": "Set the mouse button to trigger the popover, default is `MouseButton::Left`",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "mouse_button",
+      "rust_type": "MouseButton",
+      "description": "Set the mouse button to trigger the popover, default is `MouseButton::Left`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "trigger",
+      "label": "Set the trigger element of the popover",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "trigger",
+      "rust_type": "T",
+      "description": "Set the trigger element of the popover.",
+      "editor": "readonly"
+    },
+    {
+      "key": "default_open",
+      "label": "Set the default open state of the popover, default is `false`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "default_open",
+      "rust_type": "bool",
+      "description": "Set the default open state of the popover, default is `false`.  This is only used to initialize the open state of the popover.  And please note that if you use the `open` method, this value will be ignored.",
+      "editor": "readonly"
+    },
+    {
+      "key": "open",
+      "label": "Force set the open state of the popover",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "open",
+      "rust_type": "bool",
+      "description": "Force set the open state of the popover.  If this is set, the popover will be controlled by this value.  NOTE: You must be used in conjunction with `on_open_change` to handle state changes.",
+      "editor": "readonly"
+    },
+    {
+      "key": "trigger_style",
+      "label": "Set the style for the trigger container",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "trigger_style",
+      "rust_type": "StyleRefinement",
+      "description": "Set the style for the trigger container.  The container is the element laid out in the parent and measured to anchor the popup, so this is where `w_full` or `flex_1` must go for the trigger to fill its slot.",
+      "editor": "readonly"
+    },
+    {
+      "key": "overlay_closable",
+      "label": "Set whether clicking outside the popover will dismiss it, default is `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "overlay_closable",
+      "rust_type": "bool",
+      "description": "Set whether clicking outside the popover will dismiss it, default is `true`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content",
+      "label": "Set the content builder for content of the Popover",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content",
+      "rust_type": "F",
+      "description": "Set the content builder for content of the Popover.  This callback will called every time on render the popover. So, you should avoid creating new elements or entities in the content closure.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appearance",
+      "label": "Set whether the popover no style, default is `false`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appearance",
+      "rust_type": "bool",
+      "description": "Set whether the popover no style, default is `false`.  If no style:  - The popover will not have a bg, border, shadow, or padding. - The click out of the popover will not dismiss it.",
+      "editor": "readonly"
+    },
+    {
+      "key": "track_focus",
+      "label": "Bind the focus handle to receive focus when the popover is opened",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "track_focus",
+      "rust_type": "&FocusHandle",
+      "description": "Bind the focus handle to receive focus when the popover is opened. If you not set this, a new focus handle will be created for the popover to  If popover is opened, the focus will be moved to the focus handle.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_open_change",
+      "description": "Add a callback to be called when the open state changes.  The first `&bool` parameter is the **new open state**.  This is useful when using the `open` method to control the popover state."
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "popover.rs",
+    "crate_type": "Popover",
+    "public_type_path": "gpui_component::popover::Popover",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}

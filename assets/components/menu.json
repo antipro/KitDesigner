@@ -1,0 +1,458 @@
+{
+  "name": "Menu",
+  "category": "Advanced",
+  "crate": "gpui-component@0.7.0",
+  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/menu/struct.PopupMenu.html",
+  "constructor": "gpui_component::menu::PopupMenu",
+  "available_in_0_7_0": true,
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.width",
+      "rust": ".w(gpui::px(value))"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.height",
+      "rust": ".h(gpui::px(value))"
+    },
+    {
+      "key": "min_width",
+      "label": "Minimum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(gpui::px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Maximum width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(gpui::px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Minimum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(gpui::px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Maximum height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(gpui::px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.padding",
+      "rust": ".p(gpui::px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "node.margin",
+      "rust": ".m(gpui::px(value))"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(gpui::px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(gpui::FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "line_height",
+      "label": "Line height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".line_height(gpui::px(value))"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": "Styled text decoration methods"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(gpui::TextAlign::value)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.text_color",
+      "rust": ".text_color(gpui::rgb(value))"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.bg_color",
+      "rust": ".bg(gpui::rgb(value))"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "node.border_width",
+      "rust": ".border(value)"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "node.border_color",
+      "rust": ".border_color(gpui::rgb(value))"
+    },
+    {
+      "key": "border_radius",
+      "label": "Corner radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(gpui::px(value))"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "separator",
+      "label": "Add a separator Menu Item",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "separator",
+      "source": "gpui-component inherent builder"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "action_context",
+      "label": "Set the focus handle of Entity to handle actions",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "action_context",
+      "rust_type": "FocusHandle",
+      "description": "Set the focus handle of Entity to handle actions.  When the menu is dismissed or before an action is triggered, the focus will be returned to this handle.  Then the action will be dispatched to this handle.",
+      "editor": "readonly"
+    },
+    {
+      "key": "min_w",
+      "label": "Set min width of the popup menu, default is 120px",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "min_w",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Set min width of the popup menu, default is 120px",
+      "editor": "readonly"
+    },
+    {
+      "key": "max_w",
+      "label": "Set max width of the popup menu, default is 500px",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max_w",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Set max width of the popup menu, default is 500px",
+      "editor": "readonly"
+    },
+    {
+      "key": "max_h",
+      "label": "Set max height of the popup menu, default is half of the window height",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max_h",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Set max height of the popup menu, default is half of the window height",
+      "editor": "readonly"
+    },
+    {
+      "key": "scrollable",
+      "label": "Set the menu to be scrollable to show vertical scrollbar",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "scrollable",
+      "rust_type": "bool",
+      "description": "Set the menu to be scrollable to show vertical scrollbar.",
+      "editor": "readonly"
+    },
+    {
+      "key": "check_side",
+      "label": "Set the side to show check icon, default is `Side::Left`",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "check_side",
+      "rust_type": "Side",
+      "description": "Set the side to show check icon, default is `Side::Left`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "external_link_icon",
+      "label": "Set the menu to show external link icon, default is true",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "external_link_icon",
+      "rust_type": "bool",
+      "description": "Set the menu to show external link icon, default is true.",
+      "editor": "readonly"
+    },
+    {
+      "key": "label",
+      "label": "Add label",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Add label",
+      "editor": "readonly"
+    },
+    {
+      "key": "link",
+      "label": "Add Menu to open link",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "link",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Add Menu to open link",
+      "editor": "readonly"
+    },
+    {
+      "key": "link_with_disabled",
+      "label": "Add Menu to open link with disabled state",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "link_with_disabled",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Add Menu to open link with disabled state",
+      "editor": "readonly"
+    },
+    {
+      "key": "link_with_icon",
+      "label": "Add Menu to open link",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "link_with_icon",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Add Menu to open link",
+      "editor": "readonly"
+    },
+    {
+      "key": "item",
+      "label": "Add menu item",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "item",
+      "rust_type": "impl Into<PopupMenuItem>",
+      "description": "Add menu item.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "menu",
+      "description": "Add Menu Item"
+    },
+    {
+      "method": "menu_with_enable",
+      "description": "Add Menu Item with enable state"
+    },
+    {
+      "method": "menu_with_disabled",
+      "description": "Add Menu Item with disabled state"
+    },
+    {
+      "method": "menu_with_icon",
+      "description": "Add Menu Item with Icon."
+    },
+    {
+      "method": "menu_with_icon_and_disabled",
+      "description": "Add Menu Item with Icon and disabled state"
+    },
+    {
+      "method": "menu_with_check",
+      "description": "Add Menu Item with check icon"
+    },
+    {
+      "method": "menu_with_check_and_disabled",
+      "description": "Add Menu Item with check icon and disabled state"
+    },
+    {
+      "method": "menu_element",
+      "description": "Add Menu Item with custom element render."
+    },
+    {
+      "method": "menu_element_with_disabled",
+      "description": "Add Menu Item with custom element render with disabled state."
+    },
+    {
+      "method": "menu_element_with_icon",
+      "description": "Add Menu Item with custom element render with icon."
+    },
+    {
+      "method": "menu_element_with_check",
+      "description": "Add Menu Item with custom element render with check state"
+    },
+    {
+      "method": "submenu",
+      "description": "Add a Submenu"
+    },
+    {
+      "method": "submenu_with_icon",
+      "description": "Add a Submenu item with icon"
+    },
+    {
+      "method": "rebuild",
+      "description": "Replace all menu items by re-running a builder on this menu, keeping its identity (focus, parent menu, layer priority).  For menus whose content arrives asynchronously after the menu is shown, e.g. swapping a \"loading…\" placeholder for the loaded items:  ```ignore cx.spawn_in(window, async move |menu, cx| { let items = fetch_items().await; _ = menu.update_in(cx, |menu, window, cx| { menu.rebuild(window, cx, |menu, _, _| { items.into_iter().fold(menu, |menu, item| { menu.menu(item.label, Box::new(item.action)) }) }); }); }) .detach(); ```"
+    }
+  ],
+  "api_inventory": {
+    "extraction_source": "menu/popup_menu.rs",
+    "crate_type": "PopupMenu",
+    "public_type_path": "gpui_component::menu::PopupMenu",
+    "trait_apis": [
+      "gpui::Styled"
+    ],
+    "scope": "public builder configuration; inherited gpui::Styled methods are listed in attributes"
+  },
+  "limitations": [
+    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
+  ]
+}
