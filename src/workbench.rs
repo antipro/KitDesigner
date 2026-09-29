@@ -2,7 +2,7 @@ use gpui::*;
 use gpui_component::{
     Icon, IconName, Side, h_flex,
     separator::Separator,
-    sidebar::{Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuItem},
+    sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarMenuItem},
     v_flex,
 };
 
@@ -25,63 +25,102 @@ pub fn workspace_sidebar() -> impl IntoElement {
                     ),
                 )
                 .child(
-                    SidebarGroup::new("Basic").child(
-                        SidebarMenu::new()
-                            .child(
-                                SidebarMenuItem::new("Basic")
-                                    .icon(IconName::Frame)
-                                    .active(true),
-                            )
-                            .child(SidebarMenuItem::new("Form").icon(IconName::GalleryVerticalEnd))
-                            .child(
-                                SidebarMenuItem::new("Layout").icon(IconName::GalleryVerticalEnd),
-                            )
-                            .child(SidebarMenuItem::new("Advanced").icon(IconName::Settings2)),
+                    SidebarGroup::new("Basic Components").children(
+                        [
+                            "Accordion",
+                            "Alert",
+                            "Attachment",
+                            "Avatar",
+                            "Badge",
+                            "Bubble",
+                            "Button",
+                            "Checkbox",
+                            "Collapsible",
+                            "DropdownButton",
+                            "Icon",
+                            "Image",
+                            "Kbd",
+                            "Label",
+                            "Marker",
+                            "Message",
+                            "MessageScroller",
+                            "Pagination",
+                            "Progress",
+                            "Questionnaire",
+                            "Radio",
+                            "Rating",
+                            "Skeleton",
+                            "Slider",
+                            "Spinner",
+                            "Stepper",
+                            "Switch",
+                            "Tag",
+                            "TextView",
+                            "Toggle",
+                            "Tooltip",
+                        ]
+                        .into_iter()
+                        .map(SidebarMenuItem::new),
                     ),
                 )
                 .child(
-                    SidebarGroup::new("Form").child(
-                        SidebarMenu::new()
-                            .child(
-                                SidebarMenuItem::new("Basic")
-                                    .icon(IconName::Frame)
-                                    .active(true),
-                            )
-                            .child(SidebarMenuItem::new("Form").icon(IconName::GalleryVerticalEnd))
-                            .child(
-                                SidebarMenuItem::new("Layout").icon(IconName::GalleryVerticalEnd),
-                            )
-                            .child(SidebarMenuItem::new("Advanced").icon(IconName::Settings2)),
+                    SidebarGroup::new("Form Components").children(
+                        [
+                            "Input",
+                            "Textarea",
+                            "Editor",
+                            "Select",
+                            "Combobox",
+                            "NumberInput",
+                            "DatePicker",
+                            "TimeField",
+                            "OtpInput",
+                            "ColorPicker",
+                            "Form",
+                        ]
+                        .into_iter()
+                        .map(SidebarMenuItem::new),
                     ),
                 )
                 .child(
-                    SidebarGroup::new("Layout").child(
-                        SidebarMenu::new()
-                            .child(
-                                SidebarMenuItem::new("Basic")
-                                    .icon(IconName::Frame)
-                                    .active(true),
-                            )
-                            .child(SidebarMenuItem::new("Form").icon(IconName::GalleryVerticalEnd))
-                            .child(
-                                SidebarMenuItem::new("Layout").icon(IconName::GalleryVerticalEnd),
-                            )
-                            .child(SidebarMenuItem::new("Advanced").icon(IconName::Settings2)),
+                    SidebarGroup::new("Layout Components").children(
+                        [
+                            "DescriptionList",
+                            "GroupBox",
+                            "Root",
+                            "Theme",
+                            "Dialog",
+                            "Notification",
+                            "Popover",
+                            "Resizable",
+                            "Scrollable",
+                            "Sheet",
+                            "Sidebar",
+                            "StatusBar",
+                            "Toolbar",
+                        ]
+                        .into_iter()
+                        .map(SidebarMenuItem::new),
                     ),
                 )
                 .child(
-                    SidebarGroup::new("Advanced").child(
-                        SidebarMenu::new()
-                            .child(
-                                SidebarMenuItem::new("Basic")
-                                    .icon(IconName::Frame)
-                                    .active(true),
-                            )
-                            .child(SidebarMenuItem::new("Form").icon(IconName::GalleryVerticalEnd))
-                            .child(
-                                SidebarMenuItem::new("Layout").icon(IconName::GalleryVerticalEnd),
-                            )
-                            .child(SidebarMenuItem::new("Advanced").icon(IconName::Settings2)),
+                    SidebarGroup::new("Advanced Components").children(
+                        [
+                            "Calendar",
+                            "Carousel",
+                            "Command",
+                            "Chart",
+                            "List",
+                            "Menu",
+                            "Settings",
+                            "DataTable",
+                            "Dock",
+                            "Tabs",
+                            "Tree",
+                            "VirtualList",
+                        ]
+                        .into_iter()
+                        .map(SidebarMenuItem::new),
                     ),
                 ),
         )
