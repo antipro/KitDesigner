@@ -72,6 +72,16 @@ impl Workbench {
             change.apply(&mut node.props);
         }
     }
+
+    fn delete_node(&mut self, id: &str) {
+        if id == self.design.id {
+            return;
+        }
+        let parent_id = find_parent_id(&self.design, id).unwrap_or_else(|| self.design.id.clone());
+        if remove_child(&mut self.design, id) {
+            self.selected_node_id = parent_id;
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -153,6 +163,25 @@ fn find_node_mut<'a>(
         .find_map(|child| find_node_mut(child, id))
 }
 
+fn find_parent_id(node: &crate::render_engine::Node, child_id: &str) -> Option<String> {
+    if node.children.iter().any(|child| child.id == child_id) {
+        return Some(node.id.clone());
+    }
+    node.children
+        .iter()
+        .find_map(|child| find_parent_id(child, child_id))
+}
+
+fn remove_child(node: &mut crate::render_engine::Node, id: &str) -> bool {
+    if let Some(index) = node.children.iter().position(|child| child.id == id) {
+        node.children.remove(index);
+        return true;
+    }
+    node.children
+        .iter_mut()
+        .any(|child| remove_child(child, id))
+}
+
 fn can_contain_children(node: &crate::render_engine::Node) -> bool {
     matches!(
         &node.component_type,
@@ -199,6 +228,110 @@ fn collect_nodes<'a>(
     for child in &node.children {
         collect_nodes(child, depth + 1, out);
     }
+}
+
+fn attribute_rows(node: &crate::render_engine::Node) -> Vec<(String, String)> {
+    use crate::render_engine::{
+        ComponentType, CrossAxisAlignment, FlexDirection, MainAxisAlignment,
+    };
+    let component_type = match node.component_type {
+        ComponentType::Container => "Container",
+        ComponentType::Div => "Div",
+        ComponentType::Button => "Button",
+        ComponentType::Text => "Text",
+        ComponentType::CatalogComponent => "Catalog component",
+    };
+    let option_value = |value: Option<String>| value.unwrap_or_else(|| "—".to_owned());
+    let color_value = |value: Option<u32>| {
+        value
+            .map(|color| format!("#{color:06X}"))
+            .unwrap_or_else(|| "—".to_owned())
+    };
+    let mut rows = vec![
+        ("id".to_owned(), node.id.clone()),
+        ("component_type".to_owned(), component_type.to_owned()),
+        (
+            "component_name".to_owned(),
+            option_value(node.props.component_name.clone()),
+        ),
+        ("label".to_owned(), option_value(node.props.label.clone())),
+        (
+            "width".to_owned(),
+            option_value(node.props.width.map(|value| format!("{value}px"))),
+        ),
+        (
+            "height".to_owned(),
+            option_value(node.props.height.map(|value| format!("{value}px"))),
+        ),
+        (
+            "padding".to_owned(),
+            option_value(node.props.padding.map(|value| format!("{value}px"))),
+        ),
+        (
+            "margin".to_owned(),
+            option_value(node.props.margin.map(|value| format!("{value}px"))),
+        ),
+        (
+            "flex_direction".to_owned(),
+            option_value(
+                node.props
+                    .flex_direction
+                    .as_ref()
+                    .map(|direction| match direction {
+                        FlexDirection::Row => "row".to_owned(),
+                        FlexDirection::Column => "column".to_owned(),
+                    }),
+            ),
+        ),
+        (
+            "gap".to_owned(),
+            option_value(node.props.gap.map(|value| format!("{value}px"))),
+        ),
+        (
+            "justify_content".to_owned(),
+            option_value(
+                node.props
+                    .justify_content
+                    .as_ref()
+                    .map(|value| match value {
+                        MainAxisAlignment::Start => "start".to_owned(),
+                        MainAxisAlignment::Center => "center".to_owned(),
+                        MainAxisAlignment::End => "end".to_owned(),
+                        MainAxisAlignment::Between => "space-between".to_owned(),
+                    }),
+            ),
+        ),
+        (
+            "align_items".to_owned(),
+            option_value(node.props.align_items.as_ref().map(|value| match value {
+                CrossAxisAlignment::Start => "start".to_owned(),
+                CrossAxisAlignment::Center => "center".to_owned(),
+                CrossAxisAlignment::End => "end".to_owned(),
+                CrossAxisAlignment::Stretch => "stretch".to_owned(),
+            })),
+        ),
+        ("background".to_owned(), color_value(node.props.bg_color)),
+        ("text_color".to_owned(), color_value(node.props.text_color)),
+        (
+            "border_width".to_owned(),
+            option_value(node.props.border_width.map(|value| format!("{value}px"))),
+        ),
+        (
+            "border_color".to_owned(),
+            color_value(node.props.border_color),
+        ),
+        ("children".to_owned(), node.children.len().to_string()),
+    ];
+    rows.extend(node.props.component_attributes.iter().map(|(key, value)| {
+        (
+            key.clone(),
+            value
+                .as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| value.to_string()),
+        )
+    }));
+    rows
 }
 
 fn property_button(
@@ -291,8 +424,21 @@ impl Render for Workbench {
         let selected_id = self.selected_node_id.clone();
         let mut nodes = Vec::new();
         collect_nodes(&self.design, 0, &mut nodes);
+        let make_click_handler = |id: String| {
+            let handler = cx.listener(move |this, _: &MouseDownEvent, _, cx| {
+                this.selected_node_id = id.clone();
+                cx.notify();
+            });
+            std::rc::Rc::new(handler) as crate::render_engine::NodeClickHandler
+        };
         h_flex()
             .size_full()
+            .on_action(cx.listener(
+                |this, action: &crate::render_engine::DeleteComponent, _, cx| {
+                    this.delete_node(&action.node_id);
+                    cx.notify();
+                },
+            ))
             .child(
                 Sidebar::new("main-sidebar")
                     .side(Side::Left)
@@ -475,7 +621,12 @@ impl Render for Workbench {
                                 .border_1()
                                 .border_color(rgb(0xd1d5db))
                                 .bg(rgb(0xffffff))
-                                .child(crate::render_engine::render_node(&self.design))
+                                .child(crate::render_engine::render_node(
+                                    &self.design,
+                                    &self.selected_node_id,
+                                    true,
+                                    &make_click_handler,
+                                ))
                                 .on_drop(cx.listener(|this, dragged: &DraggedComponent, _, cx| {
                                     let DraggedComponent::Catalog(name) = dragged;
                                     this.add_catalog_component(name.clone());
@@ -619,6 +770,14 @@ impl Render for Workbench {
                                 PropertyChange::Margin(0.),
                             ))
                             .child(Label::new("Drop components into the selected layout node."))
+                            .child(Label::new("All schema attributes"))
+                            .children(attribute_rows(&node).into_iter().map(|(key, value)| {
+                                h_flex()
+                                    .justify_between()
+                                    .gap_2()
+                                    .child(div().text_xs().child(key))
+                                    .child(div().text_xs().text_color(rgb(0x64748b)).child(value))
+                            }))
                     }),
             )
     }
@@ -672,4 +831,25 @@ fn property_stepper(
                     up,
                 )),
         )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::render_engine::Node;
+
+    #[std::prelude::v1::test]
+    fn deleting_a_layout_node_also_removes_its_descendants() {
+        let mut root = Node::container(
+            "root",
+            vec![Node::container(
+                "layout",
+                vec![Node::button("nested-button", "OK")],
+            )],
+        );
+
+        assert!(remove_child(&mut root, "layout"));
+        assert!(find_node(&root, "layout").is_none());
+        assert!(find_node(&root, "nested-button").is_none());
+    }
 }
