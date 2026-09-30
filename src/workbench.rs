@@ -808,28 +808,7 @@ fn contains_id(node: &crate::render_engine::Node, id: &str) -> bool {
 }
 
 fn can_contain_children(node: &crate::render_engine::Node) -> bool {
-    matches!(
-        &node.component_type,
-        crate::render_engine::ComponentType::Container | crate::render_engine::ComponentType::Div
-    ) || node.props.component_name.as_deref().is_some_and(|name| {
-        matches!(
-            name,
-            "Div"
-                | "DescriptionList"
-                | "GroupBox"
-                | "Root"
-                | "Theme"
-                | "Dialog"
-                | "Notification"
-                | "Popover"
-                | "Resizable"
-                | "Scrollable"
-                | "Sheet"
-                | "Sidebar"
-                | "Toolbar"
-                | "StatusBar"
-        )
-    })
+    crate::render_engine::is_layout_node(node)
 }
 
 fn component_spec_name(node: &crate::render_engine::Node) -> Option<&str> {

@@ -1,23 +1,7 @@
-use super::schema::*;
-use gpui::{AnyElement, InteractiveElement, IntoElement, ParentElement, Styled, div, px};
+use super::{components, schema::*};
+
 pub(crate) fn is_layout_component(name: &str) -> bool {
-    matches!(
-        name,
-        "Div"
-            | "DescriptionList"
-            | "GroupBox"
-            | "Root"
-            | "Theme"
-            | "Dialog"
-            | "Notification"
-            | "Popover"
-            | "Resizable"
-            | "Scrollable"
-            | "Sheet"
-            | "Sidebar"
-            | "Toolbar"
-            | "StatusBar"
-    )
+    components::get(name).is_some_and(|renderer| renderer.accepts_children)
 }
 
 pub(crate) fn is_layout_node(node: &Node) -> bool {
@@ -29,52 +13,4 @@ pub(crate) fn is_layout_node(node: &Node) -> bool {
         .component_name
         .as_deref()
         .is_some_and(is_layout_component)
-}
-
-pub(crate) fn render_layout_node(
-    node: &Node,
-    own_component: Option<AnyElement>,
-    children: Vec<AnyElement>,
-) -> AnyElement {
-    let mut layout = div().id(node.id.clone()).flex();
-    if matches!(node.component_type, ComponentType::Div) {
-        layout = layout.min_w(px(120.)).min_h(px(80.));
-    }
-    match node
-        .props
-        .flex_direction
-        .as_ref()
-        .unwrap_or(&FlexDirection::Column)
-    {
-        FlexDirection::Row => layout = layout.flex_row(),
-        FlexDirection::Column => layout = layout.flex_col(),
-    }
-    layout = layout.gap(px(node.props.gap.unwrap_or(12.)));
-    match node
-        .props
-        .justify_content
-        .as_ref()
-        .unwrap_or(&MainAxisAlignment::Start)
-    {
-        MainAxisAlignment::Start => layout = layout.justify_start(),
-        MainAxisAlignment::Center => layout = layout.justify_center(),
-        MainAxisAlignment::End => layout = layout.justify_end(),
-        MainAxisAlignment::Between => layout = layout.justify_between(),
-    }
-    match node
-        .props
-        .align_items
-        .as_ref()
-        .unwrap_or(&CrossAxisAlignment::Start)
-    {
-        CrossAxisAlignment::Start => layout = layout.items_start(),
-        CrossAxisAlignment::Center => layout = layout.items_center(),
-        CrossAxisAlignment::End => layout = layout.items_end(),
-        CrossAxisAlignment::Stretch => layout = layout.items_stretch(),
-    }
-    if let Some(component) = own_component {
-        layout = layout.child(component);
-    }
-    layout = layout.children(children);
-    layout.into_any_element()
 }
