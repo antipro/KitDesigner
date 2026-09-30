@@ -130,9 +130,26 @@ fn render_single_node(
     // Keep the selection overlay in the component's content box. The node
     // wrapper may have designer padding; putting the overlay on that wrapper
     // makes the highlight visibly drift away from the native control.
-    let mut content_frame = div().relative().flex_none().child(content);
+    let mut content_frame = div()
+        .debug_selector({
+            let id = node.id.clone();
+            move || format!("node-content-{id}")
+        })
+        .relative()
+        .flex_none()
+        .child(content);
+    if let Some(width) = node.props.width {
+        content_frame = content_frame.min_w(px(width));
+    }
+    if let Some(height) = node.props.height {
+        content_frame = content_frame.min_h(px(height));
+    }
     let mut wrapper = div()
         .id(format!("node-frame-{}", node.id))
+        .debug_selector({
+            let id = node.id.clone();
+            move || format!("node-frame-{id}")
+        })
         .min_w_0()
         .max_w_full()
         .capture_any_mouse_down(move |event, window, cx| click_handler(event, window, cx));
@@ -142,8 +159,6 @@ fn render_single_node(
         let frame = div()
             .absolute()
             .inset_0()
-            .when_some(node.props.width, |this, width| this.w(px(width)))
-            .when_some(node.props.height, |this, height| this.h(px(height)))
             .border_1()
             .when(resizing, |this| this.border_dashed())
             .border_color(if selected {
@@ -237,12 +252,6 @@ fn render_single_node(
             let label = label.clone();
             cx.new(|_| NodeDragPreview { label })
         });
-    }
-    if let Some(width) = node.props.width {
-        wrapper = wrapper.w(px(width));
-    }
-    if let Some(height) = node.props.height {
-        wrapper = wrapper.h(px(height));
     }
     if let Some(padding) = node.props.padding {
         wrapper = wrapper.p(px(padding));
@@ -345,5 +354,140 @@ fn render_single_node(
                 )
             })
             .into_any_element()
+    }
+}
+
+#[cfg(test)]
+mod visual_regression_tests {
+    use super::*;
+    use crate::render_engine::{Node, component_specs};
+    use gpui::{
+        Context, Render, TestAppContext, TestDispatcher, VisualTestContext, Window, div, px, size,
+    };
+    use std::{fs, rc::Rc};
+
+    struct CatalogGallery {
+        design: Node,
+    }
+
+    impl Render for CatalogGallery {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let click = |_: String| -> NodeClickHandler { Rc::new(|_, _, _| {}) };
+            let resize = |_: String, _: ResizeAxis| -> NodeResizeHandler { Rc::new(|_, _, _| {}) };
+            let drop = |_: String| -> NodeDropHandler { Rc::new(|_, _, _| {}) };
+            div().size_full().child(render_node(
+                &self.design,
+                "",
+                true,
+                &click,
+                &resize,
+                &drop,
+                None,
+            ))
+        }
+    }
+
+    fn draw(cx: &mut VisualTestContext) {
+        cx.run_until_parked();
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+    }
+
+    fn escape(value: &str) -> String {
+        value
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+    }
+
+    /// Run with `cargo test render_catalog_gallery_report -- --ignored --nocapture`.
+    ///
+    /// Windows' GPUI test backend has no pixel renderer, so this writes a
+    /// deterministic SVG geometry image plus JSON diagnostics. On a platform
+    /// with a headless GPU renderer the same harness can additionally capture
+    /// a PNG without changing the gallery or assertions.
+    #[test]
+    #[ignore]
+    fn render_catalog_gallery_report() {
+        let names: Vec<String> = component_specs::catalog()
+            .components
+            .keys()
+            .cloned()
+            .collect();
+        let children = names
+            .iter()
+            .enumerate()
+            .map(|(index, name)| {
+                let mut node = Node::catalog_component(format!("visual-{index}"), name.clone());
+                node.props.width = Some(240.);
+                node.props.height = Some(96.);
+                node.props.padding = Some(8.);
+                node
+            })
+            .collect();
+        let mut design = Node::container("visual-root", children);
+        design.props.width = Some(720.);
+        design.props.height = Some(names.len() as f32 * 112. + 32.);
+        design.props.padding = Some(16.);
+        design.props.gap = Some(16.);
+        design.props.flex_direction = Some(FlexDirection::Column);
+
+        let mut test = TestAppContext::build(TestDispatcher::new(0), None);
+        test.update(|cx| gpui_component::init(cx));
+        let (_, cx) = test.add_window_view(|_, _| CatalogGallery { design });
+        cx.simulate_resize(size(px(800.), px(8000.)));
+        draw(cx);
+
+        let mut svg = String::from(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"8000\" viewBox=\"0 0 800 8000\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/>\n",
+        );
+        let mut diagnostics = Vec::new();
+        let mut previous: Option<(f32, f32, String)> = None;
+        for (index, name) in names.iter().enumerate() {
+            let id = format!("visual-{index}");
+            let frame = cx.debug_bounds(Box::leak(format!("node-frame-{id}").into_boxed_str()));
+            let content = cx.debug_bounds(Box::leak(format!("node-content-{id}").into_boxed_str()));
+            let (Some(frame), Some(content)) = (frame, content) else {
+                diagnostics.push(serde_json::json!({"name": name, "status": "missing-bounds"}));
+                continue;
+            };
+            let frame_x = frame.origin.x.as_f32();
+            let frame_y = frame.origin.y.as_f32();
+            let frame_w = frame.size.width.as_f32();
+            let frame_h = frame.size.height.as_f32();
+            let content_x = content.origin.x.as_f32();
+            let content_y = content.origin.y.as_f32();
+            let content_w = content.size.width.as_f32();
+            let content_h = content.size.height.as_f32();
+            let overlap =
+                previous.is_some_and(|(_, previous_bottom, _)| frame_y < previous_bottom - 0.5);
+            let status = if overlap { "overlap" } else { "ok" };
+            svg.push_str(&format!(
+                "<rect x=\"{frame_x}\" y=\"{frame_y}\" width=\"{frame_w}\" height=\"{frame_h}\" fill=\"none\" stroke=\"#2563eb\"/><rect x=\"{content_x}\" y=\"{content_y}\" width=\"{content_w}\" height=\"{content_h}\" fill=\"none\" stroke=\"#dc2626\" stroke-dasharray=\"4 3\"/><text x=\"{}\" y=\"{}\" font-size=\"11\">{}</text>\n",
+                frame_x + 4.,
+                frame_y + 14.,
+                escape(&format!("{name} [{status}]")),
+            ));
+            diagnostics.push(serde_json::json!({
+                "name": name,
+                "frame": {"x": frame_x, "y": frame_y, "width": frame_w, "height": frame_h},
+                "content": {"x": content_x, "y": content_y, "width": content_w, "height": content_h},
+                "overlap": overlap,
+            }));
+            previous = Some((frame_y, frame_y + frame_h, name.clone()));
+        }
+        svg.push_str("</svg>\n");
+        let output = std::path::Path::new("target/catalog-visual");
+        fs::create_dir_all(output).unwrap();
+        fs::write(output.join("catalog-gallery.svg"), svg).unwrap();
+        fs::write(
+            output.join("catalog-gallery.json"),
+            serde_json::to_string_pretty(&diagnostics).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            !diagnostics.iter().any(|item| item["overlap"] == true),
+            "catalog gallery contains overlapping component frames; see target/catalog-visual/catalog-gallery.json"
+        );
     }
 }
