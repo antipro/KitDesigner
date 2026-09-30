@@ -1,7 +1,7 @@
 use super::schema::Node;
 use gpui::{
     AnyElement, InteractiveElement, IntoElement, Keystroke, ParentElement, Styled, TextAlign, div,
-    img, px, rgb,
+    img, prelude::FluentBuilder, px, rgb,
 };
 use gpui_component::{
     Disableable, Icon, IconName, StyledExt,
@@ -106,6 +106,9 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
             div()
                 .id(format!("{id}-preview-frame"))
                 .w(px(node.props.width.unwrap_or(320.)))
+                .when_some(node.props.height, |this, height| {
+                    this.h(px(height)).overflow_hidden()
+                })
                 .child(alert)
                 .into_any_element()
         }
