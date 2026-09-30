@@ -2812,7 +2812,21 @@ mod tests {
 
     #[test]
     fn pasted_design_source_with_textarea_state_is_importable() {
-        let source = include_str!("../../design.rs");
+        let source = r##"use gpui::{ParentElement, Styled};
+use gpui_component::{Disableable, Selectable, Sizable};
+use gpui_component::button::ButtonVariants as _;
+use gpui::AppContext as _;
+pub struct Design { textarea_1: gpui::Entity<gpui_component::input::TextareaState> }
+impl Design { pub fn new(window: &mut gpui::Window, cx: &mut gpui::Context<Self>) -> Self {
+    Self { textarea_1: cx.new(|cx| gpui_component::input::TextareaState::new(window, cx).placeholder("Enter text…").default_value("").rows(3)) }
+} }
+impl gpui::Render for Design { fn render(&mut self, _window: &mut gpui::Window, _cx: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+    gpui::div().w(gpui::px(480)).h(gpui::px(160)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).flex().flex_col()
+        .child(gpui::div().w(gpui::px(371)).h(gpui::px(436)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).font_weight(gpui::FontWeight(400)).flex().flex_col()
+            .child(gpui_component::input::Textarea::new(&self.textarea_1).w(gpui::px(240)).h(gpui::px(64)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).font_weight(gpui::FontWeight(400)))
+            .child(gpui_component::button::Button::new("node-3").w(gpui::px(120)).h(gpui::px(36)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).font_weight(gpui::FontWeight(400)).label("Button").tab_index(0)))
+} }
+"##;
         parse_rust_source(source).unwrap_or_else(|error| panic!("{error}"));
     }
 
