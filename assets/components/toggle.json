@@ -215,63 +215,80 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".rounded(gpui::px(value))"
-    }
-  ],
-  "shortcuts": [],
-  "api_attributes": [
-    {
-      "key": "tooltip",
-      "label": "Set tooltip text for the toggle",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "tooltip",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Set tooltip text for the toggle.",
-      "editor": "readonly"
     },
     {
       "key": "label",
-      "label": "Add a label to the toggle",
+      "label": "Label",
       "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
+      "default": "Bold",
+      "group": "Content",
       "storage": "attribute",
-      "rust_method": "label",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Add a label to the toggle.",
-      "editor": "readonly"
-    },
-    {
-      "key": "icon",
-      "label": "Add icon to the toggle",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "icon",
-      "rust_type": "impl Into<Icon>",
-      "description": "Add icon to the toggle.",
-      "editor": "readonly"
+      "rust": ".label(value)"
     },
     {
       "key": "checked",
-      "label": "Set the checked state of the toggle, default: false",
+      "label": "Pressed",
       "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
+      "default": false,
+      "group": "Behavior",
       "storage": "attribute",
-      "rust_method": "checked",
-      "rust_type": "bool",
-      "description": "Set the checked state of the toggle, default: false",
-      "editor": "readonly"
+      "rust": ".checked(value)"
+    },
+    {
+      "key": "disabled",
+      "label": "Disabled",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".disabled(value)"
+    },
+    {
+      "key": "size",
+      "label": "Size preset",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_size(gpui_component::Size::value)"
+    },
+    {
+      "key": "icon",
+      "label": "Icon name",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "CircleCheck",
+        "Plus",
+        "Search",
+        "Folder",
+        "File",
+        "Play",
+        "ChevronDown",
+        "Loader"
+      ],
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".icon(gpui_component::IconName::value)"
+    },
+    {
+      "key": "tooltip",
+      "label": "Tooltip",
+      "type": "string",
+      "default": null,
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".tooltip(value)"
     }
   ],
+  "shortcuts": [],
+  "api_attributes": [],
   "callbacks": [
     {
       "method": "on_click",

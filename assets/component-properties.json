@@ -1478,6 +1478,59 @@
           "group": "Content",
           "storage": "attribute",
           "rust": ".count(value)"
+        },
+        {
+          "key": "max",
+          "label": "Maximum count",
+          "type": "integer",
+          "default": 99,
+          "min": 0,
+          "group": "Content",
+          "storage": "attribute",
+          "rust": ".max(value)"
+        },
+        {
+          "key": "size",
+          "label": "Size preset",
+          "type": "enum",
+          "default": "medium",
+          "options": [
+            "xsmall",
+            "small",
+            "medium",
+            "large"
+          ],
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".with_size(gpui_component::Size::value)"
+        },
+        {
+          "key": "color",
+          "label": "Background color",
+          "type": "color",
+          "default": null,
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".color(gpui::rgb(value))"
+        },
+        {
+          "key": "icon",
+          "label": "Icon name",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "CircleCheck",
+            "Plus",
+            "Search",
+            "Folder",
+            "File",
+            "Play",
+            "ChevronDown",
+            "Loader"
+          ],
+          "group": "Content",
+          "storage": "attribute",
+          "rust": ".icon(IconName::value)"
         }
       ],
       "shortcuts": [
@@ -1490,47 +1543,7 @@
           "source": "gpui-component inherent builder"
         }
       ],
-      "api_attributes": [
-        {
-          "key": "icon",
-          "label": "Set to use [`BadgeVariant::Icon`] to show an icon",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "icon",
-          "rust_type": "impl Into<Icon>",
-          "description": "Set to use [`BadgeVariant::Icon`] to show an icon.",
-          "editor": "readonly"
-        },
-        {
-          "key": "max",
-          "label": "Set the maximum count to show (Only if [`BadgeVariant::Number`] is used)",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "max",
-          "rust_type": "usize",
-          "description": "Set the maximum count to show (Only if [`BadgeVariant::Number`] is used).",
-          "editor": "readonly"
-        },
-        {
-          "key": "color",
-          "label": "Set the color (background) of the badge",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "color",
-          "rust_type": "impl Into<Hsla>",
-          "description": "Set the color (background) of the badge.",
-          "editor": "readonly"
-        }
-      ],
+      "api_attributes": [],
       "callbacks": [],
       "api_inventory": {
         "extraction_source": "badge.rs",
@@ -3267,7 +3280,7 @@
       "category": "Basic",
       "crate": "gpui-component@0.7.0",
       "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/icon/struct.Icon.html",
-      "constructor": "gpui_component::icon::Icon",
+      "constructor": "gpui_component::Icon",
       "available_in_0_7_0": true,
       "state_model": "configured_element",
       "attributes": [
@@ -3479,23 +3492,38 @@
           "group": "Style",
           "storage": "attribute",
           "rust": ".rounded(gpui::px(value))"
+        },
+        {
+          "key": "icon",
+          "label": "Icon name",
+          "type": "enum",
+          "default": "CircleCheck",
+          "options": [
+            "CircleCheck",
+            "Plus",
+            "Search",
+            "Folder",
+            "File",
+            "Play",
+            "ChevronDown",
+            "Loader"
+          ],
+          "group": "Content",
+          "storage": "attribute",
+          "rust": "IconName::value"
+        },
+        {
+          "key": "path",
+          "label": "Icon asset path",
+          "type": "string",
+          "default": null,
+          "group": "Content",
+          "storage": "attribute",
+          "rust": ".path(value)"
         }
       ],
       "shortcuts": [],
       "api_attributes": [
-        {
-          "key": "path",
-          "label": "Set the icon path of the Assets bundle  For example: `icons/foo",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "path",
-          "rust_type": "impl Into<SharedString>",
-          "description": "Set the icon path of the Assets bundle  For example: `icons/foo.svg` Replaces any previously set path or SVG data.",
-          "editor": "readonly"
-        },
         {
           "key": "data",
           "label": "Set raw SVG bytes without registering an asset path",
@@ -3540,7 +3568,7 @@
       "api_inventory": {
         "extraction_source": "icon.rs",
         "crate_type": "Icon",
-        "public_type_path": "gpui_component::icon::Icon",
+        "public_type_path": "gpui_component::Icon",
         "trait_apis": [
           "gpui::Styled"
         ],
@@ -3998,6 +4026,24 @@
           "group": "Style",
           "storage": "attribute",
           "rust": ".rounded(gpui::px(value))"
+        },
+        {
+          "key": "keystroke",
+          "label": "Keystroke",
+          "type": "string",
+          "default": "cmd-s",
+          "group": "Content",
+          "storage": "attribute",
+          "rust": "Kbd::new(gpui::Keystroke::parse(value))"
+        },
+        {
+          "key": "appearance",
+          "label": "Appearance",
+          "type": "boolean",
+          "default": true,
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".appearance(value)"
         }
       ],
       "shortcuts": [
@@ -4010,21 +4056,7 @@
           "source": "gpui-component inherent builder"
         }
       ],
-      "api_attributes": [
-        {
-          "key": "appearance",
-          "label": "Set the appearance of the keybinding, default is `true`",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "appearance",
-          "rust_type": "bool",
-          "description": "Set the appearance of the keybinding, default is `true`.",
-          "editor": "readonly"
-        }
-      ],
+      "api_attributes": [],
       "callbacks": [],
       "api_inventory": {
         "extraction_source": "kbd.rs",
@@ -4254,50 +4286,46 @@
           "group": "Style",
           "storage": "attribute",
           "rust": ".rounded(gpui::px(value))"
-        }
-      ],
-      "shortcuts": [],
-      "api_attributes": [
+        },
+        {
+          "key": "label",
+          "label": "Text",
+          "type": "string",
+          "default": "Form label",
+          "group": "Content",
+          "storage": "attribute",
+          "rust": "Label::new(value)"
+        },
         {
           "key": "secondary",
-          "label": "Set the secondary text for the label, the secondary text will be displayed after the label text with `muted` color",
+          "label": "Secondary text",
           "type": "string",
           "default": null,
-          "options": [],
-          "group": "Component",
+          "group": "Content",
           "storage": "attribute",
-          "rust_method": "secondary",
-          "rust_type": "impl Into<SharedString>",
-          "description": "Set the secondary text for the label, the secondary text will be displayed after the label text with `muted` color.",
-          "editor": "readonly"
+          "rust": ".secondary(value)"
         },
         {
           "key": "masked",
-          "label": "Set whether to mask the label text",
+          "label": "Mask text",
           "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
+          "default": false,
+          "group": "Appearance",
           "storage": "attribute",
-          "rust_method": "masked",
-          "rust_type": "bool",
-          "description": "Set whether to mask the label text.",
-          "editor": "readonly"
+          "rust": ".masked(value)"
         },
         {
           "key": "highlights",
-          "label": "Set for matching text to highlight in the label",
+          "label": "Highlight text",
           "type": "string",
           "default": null,
-          "options": [],
-          "group": "Component",
+          "group": "Appearance",
           "storage": "attribute",
-          "rust_method": "highlights",
-          "rust_type": "impl Into<HighlightsMatch>",
-          "description": "Set for matching text to highlight in the label.",
-          "editor": "readonly"
+          "rust": ".highlights(value)"
         }
       ],
+      "shortcuts": [],
+      "api_attributes": [],
       "callbacks": [],
       "api_inventory": {
         "extraction_source": "label.rs",
@@ -6744,76 +6772,63 @@
           "group": "Style",
           "storage": "attribute",
           "rust": ".rounded(gpui::px(value))"
-        }
-      ],
-      "shortcuts": [],
-      "api_attributes": [
-        {
-          "key": "with_size",
-          "label": "Set the star size",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "with_size",
-          "rust_type": "impl Into<Size>",
-          "description": "Set the star size.",
-          "editor": "readonly"
-        },
-        {
-          "key": "disabled",
-          "label": "Disable interaction",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "disabled",
-          "rust_type": "bool",
-          "description": "Disable interaction.",
-          "editor": "readonly"
-        },
-        {
-          "key": "color",
-          "label": "Set active color, default will use `yellow` from theme colors",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "color",
-          "rust_type": "impl Into<Hsla>",
-          "description": "Set active color, default will use `yellow` from theme colors.",
-          "editor": "readonly"
         },
         {
           "key": "value",
-          "label": "Set initial value (0",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
+          "label": "Rating",
+          "type": "integer",
+          "default": 4,
+          "min": 0,
+          "group": "Content",
           "storage": "attribute",
-          "rust_method": "value",
-          "rust_type": "usize",
-          "description": "Set initial value (0..=max).",
-          "editor": "readonly"
+          "rust": ".value(value)"
         },
         {
           "key": "max",
-          "label": "Set maximum number of stars",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
+          "label": "Maximum stars",
+          "type": "integer",
+          "default": 5,
+          "min": 1,
+          "group": "Content",
           "storage": "attribute",
-          "rust_method": "max",
-          "rust_type": "usize",
-          "description": "Set maximum number of stars.",
-          "editor": "readonly"
+          "rust": ".max(value)"
+        },
+        {
+          "key": "size",
+          "label": "Star size",
+          "type": "enum",
+          "default": "medium",
+          "options": [
+            "xsmall",
+            "small",
+            "medium",
+            "large"
+          ],
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".with_size(gpui_component::Size::value)"
+        },
+        {
+          "key": "disabled",
+          "label": "Disabled",
+          "type": "boolean",
+          "default": false,
+          "group": "Behavior",
+          "storage": "attribute",
+          "rust": ".disabled(value)"
+        },
+        {
+          "key": "color",
+          "label": "Active color",
+          "type": "color",
+          "default": null,
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".color(gpui::rgb(value))"
         }
       ],
+      "shortcuts": [],
+      "api_attributes": [],
       "callbacks": [
         {
           "method": "on_click",
@@ -7562,36 +7577,43 @@
           "group": "Style",
           "storage": "attribute",
           "rust": ".rounded(gpui::px(value))"
+        },
+        {
+          "key": "size",
+          "label": "Size preset",
+          "type": "enum",
+          "default": "medium",
+          "options": [
+            "xsmall",
+            "small",
+            "medium",
+            "large"
+          ],
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".with_size(gpui_component::Size::value)"
+        },
+        {
+          "key": "color",
+          "label": "Icon color",
+          "type": "color",
+          "default": null,
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".color(gpui::rgb(value))"
+        },
+        {
+          "key": "icon",
+          "label": "Icon asset path",
+          "type": "string",
+          "default": null,
+          "group": "Content",
+          "storage": "attribute",
+          "rust": ".icon(gpui_component::Icon::default().path(value))"
         }
       ],
       "shortcuts": [],
       "api_attributes": [
-        {
-          "key": "icon",
-          "label": "Set specified icon for the spinner",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "icon",
-          "rust_type": "impl Into<Icon>",
-          "description": "Set specified icon for the spinner.  Default is [`IconName::Loader`].  Please ensure the icon used is suitable for a loading spinner.",
-          "editor": "readonly"
-        },
-        {
-          "key": "color",
-          "label": "Set the icon color",
-          "type": "color",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "color",
-          "rust_type": "Hsla",
-          "description": "Set the icon color.",
-          "editor": "readonly"
-        },
         {
           "key": "ease",
           "label": "Set the easing function",
@@ -8496,6 +8518,23 @@
           "group": "Style",
           "storage": "attribute",
           "rust": ".rounded(gpui::px(value))"
+        },
+        {
+          "key": "variant",
+          "label": "Variant",
+          "type": "enum",
+          "default": "primary",
+          "options": [
+            "primary",
+            "secondary",
+            "danger",
+            "success",
+            "warning",
+            "info"
+          ],
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".with_variant(gpui_component::tag::TagVariant::value)"
         }
       ],
       "shortcuts": [
@@ -8516,34 +8555,7 @@
           "source": "gpui-component inherent builder"
         }
       ],
-      "api_attributes": [
-        {
-          "key": "with_variant",
-          "label": "Set the variant of the Tag",
-          "type": "enum_or_custom",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "with_variant",
-          "rust_type": "TagVariant",
-          "description": "Set the variant of the Tag.",
-          "editor": "readonly"
-        },
-        {
-          "key": "rounded",
-          "label": "Set rounded corners",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "rounded",
-          "rust_type": "impl Into<AbsoluteLength>",
-          "description": "Set rounded corners.",
-          "editor": "readonly"
-        }
-      ],
+      "api_attributes": [],
       "callbacks": [],
       "api_inventory": {
         "extraction_source": "tag.rs",
@@ -9194,63 +9206,80 @@
           "group": "Style",
           "storage": "attribute",
           "rust": ".rounded(gpui::px(value))"
-        }
-      ],
-      "shortcuts": [],
-      "api_attributes": [
-        {
-          "key": "tooltip",
-          "label": "Set tooltip text for the toggle",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "tooltip",
-          "rust_type": "impl Into<SharedString>",
-          "description": "Set tooltip text for the toggle.",
-          "editor": "readonly"
         },
         {
           "key": "label",
-          "label": "Add a label to the toggle",
+          "label": "Label",
           "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
+          "default": "Bold",
+          "group": "Content",
           "storage": "attribute",
-          "rust_method": "label",
-          "rust_type": "impl Into<SharedString>",
-          "description": "Add a label to the toggle.",
-          "editor": "readonly"
-        },
-        {
-          "key": "icon",
-          "label": "Add icon to the toggle",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "icon",
-          "rust_type": "impl Into<Icon>",
-          "description": "Add icon to the toggle.",
-          "editor": "readonly"
+          "rust": ".label(value)"
         },
         {
           "key": "checked",
-          "label": "Set the checked state of the toggle, default: false",
+          "label": "Pressed",
           "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
+          "default": false,
+          "group": "Behavior",
           "storage": "attribute",
-          "rust_method": "checked",
-          "rust_type": "bool",
-          "description": "Set the checked state of the toggle, default: false",
-          "editor": "readonly"
+          "rust": ".checked(value)"
+        },
+        {
+          "key": "disabled",
+          "label": "Disabled",
+          "type": "boolean",
+          "default": false,
+          "group": "Behavior",
+          "storage": "attribute",
+          "rust": ".disabled(value)"
+        },
+        {
+          "key": "size",
+          "label": "Size preset",
+          "type": "enum",
+          "default": "medium",
+          "options": [
+            "xsmall",
+            "small",
+            "medium",
+            "large"
+          ],
+          "group": "Appearance",
+          "storage": "attribute",
+          "rust": ".with_size(gpui_component::Size::value)"
+        },
+        {
+          "key": "icon",
+          "label": "Icon name",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "CircleCheck",
+            "Plus",
+            "Search",
+            "Folder",
+            "File",
+            "Play",
+            "ChevronDown",
+            "Loader"
+          ],
+          "group": "Content",
+          "storage": "attribute",
+          "rust": ".icon(gpui_component::IconName::value)"
+        },
+        {
+          "key": "tooltip",
+          "label": "Tooltip",
+          "type": "string",
+          "default": null,
+          "group": "Content",
+          "storage": "attribute",
+          "rust": ".tooltip(value)"
         }
       ],
+      "shortcuts": [],
+      "api_attributes": [],
       "callbacks": [
         {
           "method": "on_click",

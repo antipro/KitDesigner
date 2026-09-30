@@ -224,6 +224,59 @@
       "group": "Content",
       "storage": "attribute",
       "rust": ".count(value)"
+    },
+    {
+      "key": "max",
+      "label": "Maximum count",
+      "type": "integer",
+      "default": 99,
+      "min": 0,
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".max(value)"
+    },
+    {
+      "key": "size",
+      "label": "Size preset",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_size(gpui_component::Size::value)"
+    },
+    {
+      "key": "color",
+      "label": "Background color",
+      "type": "color",
+      "default": null,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".color(gpui::rgb(value))"
+    },
+    {
+      "key": "icon",
+      "label": "Icon name",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "CircleCheck",
+        "Plus",
+        "Search",
+        "Folder",
+        "File",
+        "Play",
+        "ChevronDown",
+        "Loader"
+      ],
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".icon(IconName::value)"
     }
   ],
   "shortcuts": [
@@ -236,47 +289,7 @@
       "source": "gpui-component inherent builder"
     }
   ],
-  "api_attributes": [
-    {
-      "key": "icon",
-      "label": "Set to use [`BadgeVariant::Icon`] to show an icon",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "icon",
-      "rust_type": "impl Into<Icon>",
-      "description": "Set to use [`BadgeVariant::Icon`] to show an icon.",
-      "editor": "readonly"
-    },
-    {
-      "key": "max",
-      "label": "Set the maximum count to show (Only if [`BadgeVariant::Number`] is used)",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "max",
-      "rust_type": "usize",
-      "description": "Set the maximum count to show (Only if [`BadgeVariant::Number`] is used).",
-      "editor": "readonly"
-    },
-    {
-      "key": "color",
-      "label": "Set the color (background) of the badge",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "color",
-      "rust_type": "impl Into<Hsla>",
-      "description": "Set the color (background) of the badge.",
-      "editor": "readonly"
-    }
-  ],
+  "api_attributes": [],
   "callbacks": [],
   "api_inventory": {
     "extraction_source": "badge.rs",

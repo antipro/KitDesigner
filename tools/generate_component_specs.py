@@ -151,6 +151,17 @@ SPECIAL_ATTRIBUTES = {
     ],
     "Badge": [
         {"key": "count", "label": "Count", "type": "integer", "default": 3, "group": "Content", "storage": "attribute", "rust": ".count(value)"},
+        {"key": "max", "label": "Maximum count", "type": "integer", "default": 99, "min": 0, "group": "Content", "storage": "attribute", "rust": ".max(value)"},
+        {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
+        {"key": "color", "label": "Background color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(gpui::rgb(value))"},
+        {"key": "icon", "label": "Icon name", "type": "enum", "default": None, "options": ["CircleCheck", "Plus", "Search", "Folder", "File", "Play", "ChevronDown", "Loader"], "group": "Content", "storage": "attribute", "rust": ".icon(IconName::value)"},
+    ],
+    "Rating": [
+        {"key": "value", "label": "Rating", "type": "integer", "default": 4, "min": 0, "group": "Content", "storage": "attribute", "rust": ".value(value)"},
+        {"key": "max", "label": "Maximum stars", "type": "integer", "default": 5, "min": 1, "group": "Content", "storage": "attribute", "rust": ".max(value)"},
+        {"key": "size", "label": "Star size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "color", "label": "Active color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(gpui::rgb(value))"},
     ],
     "Progress": [
         {"key": "value", "label": "Progress", "type": "number", "default": 68, "min": 0, "max": 100, "step": 1, "unit": "%", "group": "Content", "storage": "attribute", "rust": ".value(value)"},
@@ -159,6 +170,14 @@ SPECIAL_ATTRIBUTES = {
         {"key": "label", "label": "Label", "type": "string", "default": "Enabled", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
         {"key": "checked", "label": "On", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+    ],
+    "Toggle": [
+        {"key": "label", "label": "Label", "type": "string", "default": "Bold", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
+        {"key": "checked", "label": "Pressed", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
+        {"key": "icon", "label": "Icon name", "type": "enum", "default": None, "options": ["CircleCheck", "Plus", "Search", "Folder", "File", "Play", "ChevronDown", "Loader"], "group": "Content", "storage": "attribute", "rust": ".icon(gpui_component::IconName::value)"},
+        {"key": "tooltip", "label": "Tooltip", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".tooltip(value)"},
     ],
     "Radio": [
         {"key": "label", "label": "Label", "type": "string", "default": "Option A", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
@@ -178,6 +197,28 @@ SPECIAL_ATTRIBUTES = {
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
         {"key": "readonly", "label": "Read only", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".readonly(value)"},
         {"key": "value", "label": "Value", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": "TextareaState::value(value)"},
+    ],
+    "Spinner": [
+        {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
+        {"key": "color", "label": "Icon color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(gpui::rgb(value))"},
+        {"key": "icon", "label": "Icon asset path", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".icon(gpui_component::Icon::default().path(value))"},
+    ],
+    "Tag": [
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "primary", "options": ["primary", "secondary", "danger", "success", "warning", "info"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(gpui_component::tag::TagVariant::value)"},
+    ],
+    "Label": [
+        {"key": "label", "label": "Text", "type": "string", "default": "Form label", "group": "Content", "storage": "attribute", "rust": "Label::new(value)"},
+        {"key": "secondary", "label": "Secondary text", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".secondary(value)"},
+        {"key": "masked", "label": "Mask text", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".masked(value)"},
+        {"key": "highlights", "label": "Highlight text", "type": "string", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".highlights(value)"},
+    ],
+    "Icon": [
+        {"key": "icon", "label": "Icon name", "type": "enum", "default": "CircleCheck", "options": ["CircleCheck", "Plus", "Search", "Folder", "File", "Play", "ChevronDown", "Loader"], "group": "Content", "storage": "attribute", "rust": "IconName::value"},
+        {"key": "path", "label": "Icon asset path", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".path(value)"},
+    ],
+    "Kbd": [
+        {"key": "keystroke", "label": "Keystroke", "type": "string", "default": "cmd-s", "group": "Content", "storage": "attribute", "rust": "Kbd::new(gpui::Keystroke::parse(value))"},
+        {"key": "appearance", "label": "Appearance", "type": "boolean", "default": True, "group": "Appearance", "storage": "attribute", "rust": ".appearance(value)"},
     ],
 }
 
@@ -379,6 +420,12 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
     curated = list(SPECIAL_ATTRIBUTES.get(name, []))
     if name == "Button":
         curated = BUTTON_ATTRIBUTES
+    if name == "Tag":
+        # The Tag preset API is represented by the designer's editable `variant`
+        # selector; its numeric rounding maps to the shared border_radius style.
+        attributes = [item for item in attributes if item.get("key") not in {"with_variant", "rounded"}]
+    if name == "Rating":
+        attributes = [item for item in attributes if item.get("key") != "with_size"]
     keys = {item["key"] for item in curated}
     api_attributes = [item for item in attributes if item["key"] not in keys]
 
@@ -424,6 +471,8 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
         constructor = "gpui::div()"
     elif name == "Image":
         constructor = "gpui::img(source)"
+    elif name == "Icon":
+        constructor = "gpui_component::Icon"
     elif name == "Root":
         constructor = "gpui_component::Root::new"
     elif name == "Resizable":

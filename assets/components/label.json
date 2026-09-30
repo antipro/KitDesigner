@@ -215,50 +215,46 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".rounded(gpui::px(value))"
-    }
-  ],
-  "shortcuts": [],
-  "api_attributes": [
+    },
+    {
+      "key": "label",
+      "label": "Text",
+      "type": "string",
+      "default": "Form label",
+      "group": "Content",
+      "storage": "attribute",
+      "rust": "Label::new(value)"
+    },
     {
       "key": "secondary",
-      "label": "Set the secondary text for the label, the secondary text will be displayed after the label text with `muted` color",
+      "label": "Secondary text",
       "type": "string",
       "default": null,
-      "options": [],
-      "group": "Component",
+      "group": "Content",
       "storage": "attribute",
-      "rust_method": "secondary",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Set the secondary text for the label, the secondary text will be displayed after the label text with `muted` color.",
-      "editor": "readonly"
+      "rust": ".secondary(value)"
     },
     {
       "key": "masked",
-      "label": "Set whether to mask the label text",
+      "label": "Mask text",
       "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
+      "default": false,
+      "group": "Appearance",
       "storage": "attribute",
-      "rust_method": "masked",
-      "rust_type": "bool",
-      "description": "Set whether to mask the label text.",
-      "editor": "readonly"
+      "rust": ".masked(value)"
     },
     {
       "key": "highlights",
-      "label": "Set for matching text to highlight in the label",
+      "label": "Highlight text",
       "type": "string",
       "default": null,
-      "options": [],
-      "group": "Component",
+      "group": "Appearance",
       "storage": "attribute",
-      "rust_method": "highlights",
-      "rust_type": "impl Into<HighlightsMatch>",
-      "description": "Set for matching text to highlight in the label.",
-      "editor": "readonly"
+      "rust": ".highlights(value)"
     }
   ],
+  "shortcuts": [],
+  "api_attributes": [],
   "callbacks": [],
   "api_inventory": {
     "extraction_source": "label.rs",

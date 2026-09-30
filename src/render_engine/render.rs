@@ -134,20 +134,22 @@ fn render_single_node(
         .child(content)
         .capture_any_mouse_down(move |event, window, cx| click_handler(event, window, cx));
     if !is_root {
-        wrapper = wrapper
+        let selected = node.id == selected_node_id;
+        let resizing = resize_preview.is_some_and(|preview| preview.node_id == node.id);
+        let frame = div()
+            .absolute()
+            .inset_0()
             .border_1()
-            .when(
-                resize_preview.is_some_and(|preview| preview.node_id == node.id),
-                |this| this.border_dashed(),
-            )
-            .border_color(if node.id == selected_node_id {
+            .when(resizing, |this| this.border_dashed())
+            .border_color(if selected {
                 rgb(0x2563eb)
             } else {
                 rgb(0x000000).opacity(0.)
+            })
+            .when(node.children.is_empty() && !selected, |this| {
+                this.hover(|this| this.border_color(rgb(0x94a3b8)))
             });
-        if node.children.is_empty() {
-            wrapper = wrapper.hover(|this| this.border_color(rgb(0x94a3b8)));
-        }
+        wrapper = wrapper.relative().child(frame);
     }
     if let Some(preview) = resize_preview.filter(|preview| preview.node_id == node.id) {
         wrapper = wrapper.relative().child(
@@ -204,13 +206,17 @@ fn render_single_node(
         let drop_handler = make_drop_handler(node.id.clone());
         wrapper = wrapper
             .can_drop(|drag, _, _| drag.is::<DraggedComponent>())
-            .drag_over::<DraggedComponent>(|style, _, _, _| style.border_color(rgb(0x2563eb)))
+            .drag_over::<DraggedComponent>(|style, _, _, _| {
+                style.border_1().border_color(rgb(0x2563eb))
+            })
             .on_drop(move |drag: &DraggedComponent, window, cx| drop_handler(drag, window, cx));
     } else {
         let drop_handler = make_drop_handler(node.id.clone());
         wrapper = wrapper
             .can_drop(|drag, _, _| drag.is::<DraggedComponent>())
-            .drag_over::<DraggedComponent>(|style, _, _, _| style.border_color(rgb(0x2563eb)))
+            .drag_over::<DraggedComponent>(|style, _, _, _| {
+                style.border_1().border_color(rgb(0x2563eb))
+            })
             .on_drop(move |drag: &DraggedComponent, window, cx| drop_handler(drag, window, cx));
     }
     if !is_root {

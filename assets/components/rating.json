@@ -215,76 +215,63 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".rounded(gpui::px(value))"
-    }
-  ],
-  "shortcuts": [],
-  "api_attributes": [
-    {
-      "key": "with_size",
-      "label": "Set the star size",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "with_size",
-      "rust_type": "impl Into<Size>",
-      "description": "Set the star size.",
-      "editor": "readonly"
-    },
-    {
-      "key": "disabled",
-      "label": "Disable interaction",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "disabled",
-      "rust_type": "bool",
-      "description": "Disable interaction.",
-      "editor": "readonly"
-    },
-    {
-      "key": "color",
-      "label": "Set active color, default will use `yellow` from theme colors",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "color",
-      "rust_type": "impl Into<Hsla>",
-      "description": "Set active color, default will use `yellow` from theme colors.",
-      "editor": "readonly"
     },
     {
       "key": "value",
-      "label": "Set initial value (0",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
+      "label": "Rating",
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "group": "Content",
       "storage": "attribute",
-      "rust_method": "value",
-      "rust_type": "usize",
-      "description": "Set initial value (0..=max).",
-      "editor": "readonly"
+      "rust": ".value(value)"
     },
     {
       "key": "max",
-      "label": "Set maximum number of stars",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
+      "label": "Maximum stars",
+      "type": "integer",
+      "default": 5,
+      "min": 1,
+      "group": "Content",
       "storage": "attribute",
-      "rust_method": "max",
-      "rust_type": "usize",
-      "description": "Set maximum number of stars.",
-      "editor": "readonly"
+      "rust": ".max(value)"
+    },
+    {
+      "key": "size",
+      "label": "Star size",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_size(gpui_component::Size::value)"
+    },
+    {
+      "key": "disabled",
+      "label": "Disabled",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".disabled(value)"
+    },
+    {
+      "key": "color",
+      "label": "Active color",
+      "type": "color",
+      "default": null,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".color(gpui::rgb(value))"
     }
   ],
+  "shortcuts": [],
+  "api_attributes": [],
   "callbacks": [
     {
       "method": "on_click",

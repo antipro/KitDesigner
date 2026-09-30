@@ -86,8 +86,8 @@ impl Workbench {
         let id = self.next_id();
         let node = match name.as_str() {
             "Div" => crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Div),
-            "Button" | "DropdownButton" => crate::render_engine::Node::button(id, name.clone()),
-            "Text" | "Label" | "TextView" => crate::render_engine::Node::text(id, name.clone()),
+            "Button" => crate::render_engine::Node::button(id, name.clone()),
+            "Text" => crate::render_engine::Node::text(id, name.clone()),
             _ => crate::render_engine::Node::catalog_component(id, name),
         };
         let parent_id = find_node(&self.design, target_id)
@@ -664,6 +664,7 @@ fn default_component_size(node: &crate::render_engine::Node) -> (f32, f32) {
         }
         ComponentType::CatalogComponent => match node.props.component_name.as_deref() {
             Some("Input" | "Textarea" | "Select" | "Combobox") => (240., 64.),
+            Some("DropdownButton") => (120., 36.),
             Some("Avatar" | "Icon" | "Spinner") => (48., 48.),
             Some("Badge" | "Tag" | "Kbd") => (96., 36.),
             Some("GroupBox" | "Form" | "DescriptionList" | "Scrollable" | "Resizable") => {
@@ -802,6 +803,16 @@ fn component_spec_name(node: &crate::render_engine::Node) -> Option<&str> {
             .or(Some("TextView")),
         ComponentType::CatalogComponent => None,
     }
+}
+
+fn editable_component_shortcut(component: &str, key: &str) -> bool {
+    matches!(
+        (component, key),
+        ("Skeleton", "secondary")
+            | ("Tag", "outline" | "rounded_full")
+            | ("Kbd", "outline")
+            | ("Badge", "dot")
+    )
 }
 
 fn component_property_value(
@@ -1316,39 +1327,73 @@ impl Render for Workbench {
                 component_property_controls
                     .push(Label::new("Quick options · API shortcuts").into_any_element());
                 for shortcut in shortcut_definitions {
-                    component_property_controls.push(
-                        h_flex()
-                            .w_full()
-                            .items_center()
-                            .justify_between()
-                            .gap_2()
-                            .child(Label::new(shortcut.label.clone()))
-                            .child(div().text_xs().text_color(rgb(0x64748b)).child(format!(
-                                        "{} · {}{}{}{}",
-                                        if shortcut.rust_method.is_empty() {
-                                            "preset".to_owned()
-                                        } else {
-                                            format!(".{}()", shortcut.rust_method)
-                                        },
-                                        shortcut.source,
-                                        if shortcut.value_type.is_empty() {
-                                            String::new()
-                                        } else {
-                                            format!(" · {}", shortcut.value_type)
-                                        },
-                                        if shortcut.options.is_empty() {
-                                            String::new()
-                                        } else {
-                                            format!(" · {}", shortcut.options.join(" / "))
-                                        },
-                                        shortcut
-                                            .value
-                                            .as_ref()
-                                            .map(|value| format!(" · default {value}"))
-                                            .unwrap_or_default(),
-                                    )))
-                            .into_any_element(),
-                    );
+                    if editable_component_shortcut(name, &shortcut.key) {
+                        let enabled = node
+                            .props
+                            .component_attributes
+                            .get(&shortcut.key)
+                            .and_then(serde_json::Value::as_bool)
+                            .unwrap_or(false);
+                        let node_id = node.id.clone();
+                        let key = shortcut.key.clone();
+                        component_property_controls.push(
+                            h_flex()
+                                .w_full()
+                                .items_center()
+                                .justify_between()
+                                .gap_2()
+                                .child(Label::new(shortcut.label.clone()))
+                                .child(
+                                    Button::new(format!("shortcut-{node_id}-{key}"))
+                                        .xsmall()
+                                        .label(if enabled { "On" } else { "Off" })
+                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                            this.set_component_property(
+                                                &node_id,
+                                                &key,
+                                                "attribute",
+                                                serde_json::json!(!enabled),
+                                            );
+                                            cx.notify();
+                                        })),
+                                )
+                                .into_any_element(),
+                        );
+                    } else {
+                        component_property_controls.push(
+                            h_flex()
+                                .w_full()
+                                .items_center()
+                                .justify_between()
+                                .gap_2()
+                                .child(Label::new(shortcut.label.clone()))
+                                .child(div().text_xs().text_color(rgb(0x64748b)).child(format!(
+                                    "{} · {}{}{}{}",
+                                    if shortcut.rust_method.is_empty() {
+                                        "preset".to_owned()
+                                    } else {
+                                        format!(".{}()", shortcut.rust_method)
+                                    },
+                                    shortcut.source,
+                                    if shortcut.value_type.is_empty() {
+                                        String::new()
+                                    } else {
+                                        format!(" · {}", shortcut.value_type)
+                                    },
+                                    if shortcut.options.is_empty() {
+                                        String::new()
+                                    } else {
+                                        format!(" · {}", shortcut.options.join(" / "))
+                                    },
+                                    shortcut
+                                        .value
+                                        .as_ref()
+                                        .map(|value| format!(" · default {value}"))
+                                        .unwrap_or_default(),
+                                )))
+                                .into_any_element(),
+                        );
+                    }
                 }
             }
             component_property_controls.push(Label::new("Component API").into_any_element());
@@ -1776,12 +1821,14 @@ impl Render for Workbench {
                     .border_l_1()
                     .border_color(rgb(0xe2e8f0))
                     .bg(rgb(0xffffff))
-                    .overflow_scrollbar()
+                    .overflow_x_scrollbar()
                     .child(
                         v_flex()
                             .min_w(px(260.))
+                            .h_full()
                             .p_3()
                             .gap_3()
+                            .overflow_y_scrollbar()
                             .child(Label::new("Properties"))
                             .when_some(selected, |panel, node| {
                         let id = node.id.clone();

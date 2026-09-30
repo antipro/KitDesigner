@@ -3,7 +3,7 @@
   "category": "Basic",
   "crate": "gpui-component@0.7.0",
   "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/icon/struct.Icon.html",
-  "constructor": "gpui_component::icon::Icon",
+  "constructor": "gpui_component::Icon",
   "available_in_0_7_0": true,
   "state_model": "configured_element",
   "attributes": [
@@ -215,23 +215,38 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".rounded(gpui::px(value))"
+    },
+    {
+      "key": "icon",
+      "label": "Icon name",
+      "type": "enum",
+      "default": "CircleCheck",
+      "options": [
+        "CircleCheck",
+        "Plus",
+        "Search",
+        "Folder",
+        "File",
+        "Play",
+        "ChevronDown",
+        "Loader"
+      ],
+      "group": "Content",
+      "storage": "attribute",
+      "rust": "IconName::value"
+    },
+    {
+      "key": "path",
+      "label": "Icon asset path",
+      "type": "string",
+      "default": null,
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".path(value)"
     }
   ],
   "shortcuts": [],
   "api_attributes": [
-    {
-      "key": "path",
-      "label": "Set the icon path of the Assets bundle  For example: `icons/foo",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "path",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Set the icon path of the Assets bundle  For example: `icons/foo.svg` Replaces any previously set path or SVG data.",
-      "editor": "readonly"
-    },
     {
       "key": "data",
       "label": "Set raw SVG bytes without registering an asset path",
@@ -276,7 +291,7 @@
   "api_inventory": {
     "extraction_source": "icon.rs",
     "crate_type": "Icon",
-    "public_type_path": "gpui_component::icon::Icon",
+    "public_type_path": "gpui_component::Icon",
     "trait_apis": [
       "gpui::Styled"
     ],

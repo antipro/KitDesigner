@@ -452,6 +452,27 @@ fn write_node(
             .unwrap();
         }
         ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("Toggle") =>
+        {
+            write!(
+                out,
+                "{indent}gpui_component::button::Toggle::new({})",
+                rust_string(&node.id)
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("DropdownButton") =>
+        {
+            write!(
+                out,
+                "{indent}gpui_component::button::DropdownButton::new({})\n{indent}    .button(gpui_component::button::Button::new({}).label(\"Options\"))",
+                rust_string(&node.id),
+                rust_string(&format!("{}-action", node.id))
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent
             if node.props.component_name.as_deref() == Some("Progress") =>
         {
             write!(
@@ -462,9 +483,88 @@ fn write_node(
             .unwrap();
         }
         ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("Rating") =>
+        {
+            write!(
+                out,
+                "{indent}gpui_component::rating::Rating::new({})",
+                rust_string(&node.id)
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent
             if node.props.component_name.as_deref() == Some("Badge") =>
         {
             write!(out, "{indent}gpui_component::badge::Badge::new()").unwrap();
+        }
+        ComponentType::CatalogComponent if node.props.component_name.as_deref() == Some("Icon") => {
+            let icon = node
+                .props
+                .component_attributes
+                .get("icon")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("CircleCheck");
+            if !matches!(
+                icon,
+                "CircleCheck"
+                    | "Plus"
+                    | "Search"
+                    | "Folder"
+                    | "File"
+                    | "Play"
+                    | "ChevronDown"
+                    | "Loader"
+            ) {
+                return Err(format!("Unsupported Icon name `{icon}`."));
+            }
+            write!(
+                out,
+                "{indent}gpui_component::Icon::new(gpui_component::IconName::{icon})"
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent if node.props.component_name.as_deref() == Some("Kbd") => {
+            let keystroke = node
+                .props
+                .component_attributes
+                .get("keystroke")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("cmd-s");
+            write!(
+                out,
+                "{indent}gpui_component::kbd::Kbd::new(gpui::Keystroke::parse({}).expect(\"valid keystroke\"))",
+                rust_string(keystroke)
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("Label") =>
+        {
+            let label = node
+                .props
+                .component_attributes
+                .get("label")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("Form label");
+            write!(
+                out,
+                "{indent}gpui_component::label::Label::new({})",
+                rust_string(label)
+            )
+            .unwrap();
+        }
+        ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("Skeleton") =>
+        {
+            write!(out, "{indent}gpui_component::skeleton::Skeleton::new()").unwrap();
+        }
+        ComponentType::CatalogComponent
+            if node.props.component_name.as_deref() == Some("Spinner") =>
+        {
+            write!(out, "{indent}gpui_component::spinner::Spinner::new()").unwrap();
+        }
+        ComponentType::CatalogComponent if node.props.component_name.as_deref() == Some("Tag") => {
+            write!(out, "{indent}gpui_component::tag::Tag::new()").unwrap();
         }
         ComponentType::CatalogComponent => {
             return Err(format!(
@@ -550,6 +650,7 @@ fn write_node(
         write!(out, ".child({})", rust_string(display_label)).unwrap();
     } else if matches!(node.component_type, ComponentType::CatalogComponent) {
         write_catalog_attributes(node, out)?;
+        write_catalog_shortcuts(node, out)?;
     }
     for child in &node.children {
         out.push_str("\n.child(\n");
@@ -609,11 +710,19 @@ fn validate_component_attributes(node: &Node) -> Result<(), String> {
         ],
         "Alert" => &["title", "message", "variant", "visible", "banner"],
         "Avatar" => &["name", "src", "size"],
+        "Icon" => &["icon", "path"],
+        "Kbd" => &["keystroke", "appearance", "outline"],
+        "Label" => &["label", "secondary", "masked", "highlights"],
         "Input" => &["placeholder", "value", "disabled", "readonly", "cleanable"],
         "Textarea" => &["placeholder", "rows", "value", "disabled", "readonly"],
         "Checkbox" | "Radio" | "Switch" => &["label", "checked", "disabled"],
+        "Toggle" => &["label", "checked", "disabled", "size", "icon", "tooltip"],
         "Progress" => &["value"],
-        "Badge" => &["count"],
+        "Rating" => &["value", "max", "size", "disabled", "color"],
+        "Badge" => &["count", "max", "size", "color", "icon", "dot"],
+        "Skeleton" => &["secondary"],
+        "Spinner" => &["size", "color", "icon"],
+        "Tag" => &["variant", "outline", "rounded_full"],
         _ => &[],
     };
     if let Some(unknown) = node
@@ -686,16 +795,172 @@ fn write_catalog_attributes(node: &Node, out: &mut String) -> Result<(), String>
                 }
             }
         }
+        "Toggle" => {
+            write!(
+                out,
+                ".label({})",
+                rust_string(string("label").unwrap_or("Bold"))
+            )
+            .unwrap();
+            for key in ["checked", "disabled"] {
+                if let Some(value) = boolean(key) {
+                    write!(out, ".{key}({value})").unwrap();
+                }
+            }
+            if let Some(value) = string("size") {
+                let size = match value {
+                    "xsmall" => "XSmall",
+                    "small" => "Small",
+                    "large" => "Large",
+                    _ => "Medium",
+                };
+                write!(out, ".with_size(gpui_component::Size::{size})").unwrap();
+            }
+            if let Some(value) = string("icon") {
+                if !matches!(
+                    value,
+                    "CircleCheck"
+                        | "Plus"
+                        | "Search"
+                        | "Folder"
+                        | "File"
+                        | "Play"
+                        | "ChevronDown"
+                        | "Loader"
+                ) {
+                    return Err(format!("Unsupported Toggle icon `{value}`."));
+                }
+                write!(out, ".icon(gpui_component::IconName::{value})").unwrap();
+            }
+            if let Some(value) = string("tooltip") {
+                write!(out, ".tooltip({})", rust_string(value)).unwrap();
+            }
+        }
         "Progress" => {
             if let Some(value) = number("value") {
                 write!(out, ".value({value})").unwrap();
+            }
+        }
+        "Rating" => {
+            if let Some(value) = number("max") {
+                write!(out, ".max({})", value.max(1.) as usize).unwrap();
+            }
+            if let Some(value) = number("value") {
+                write!(out, ".value({})", value.max(0.) as usize).unwrap();
+            }
+            if let Some(value) = string("size") {
+                let size = match value {
+                    "xsmall" => "XSmall",
+                    "small" => "Small",
+                    "large" => "Large",
+                    _ => "Medium",
+                };
+                write!(out, ".with_size(gpui_component::Size::{size})").unwrap();
+            }
+            if let Some(value) = boolean("disabled") {
+                write!(out, ".disabled({value})").unwrap();
+            }
+            if let Some(value) = component_color(attrs.get("color")) {
+                write!(out, ".color(gpui::rgb(0x{value:06x}))").unwrap();
             }
         }
         "Badge" => {
             if let Some(value) = number("count") {
                 write!(out, ".count({})", value.max(0.) as usize).unwrap();
             }
+            if let Some(value) = number("max") {
+                write!(out, ".max({})", value.max(0.) as usize).unwrap();
+            }
+            if let Some(value) = string("size") {
+                let size = match value {
+                    "xsmall" => "XSmall",
+                    "small" => "Small",
+                    "large" => "Large",
+                    _ => "Medium",
+                };
+                write!(out, ".with_size(gpui_component::Size::{size})").unwrap();
+            }
+            if let Some(value) = component_color(attrs.get("color")) {
+                write!(out, ".color(gpui::rgb(0x{value:06x}))").unwrap();
+            }
+            if let Some(value) = string("icon") {
+                if !matches!(
+                    value,
+                    "CircleCheck"
+                        | "Plus"
+                        | "Search"
+                        | "Folder"
+                        | "File"
+                        | "Play"
+                        | "ChevronDown"
+                        | "Loader"
+                ) {
+                    return Err(format!("Unsupported Badge icon `{value}`."));
+                }
+                write!(out, ".icon(gpui_component::IconName::{value})").unwrap();
+            }
         }
+        "Icon" => {
+            if let Some(value) = string("path") {
+                write!(out, ".path({})", rust_string(value)).unwrap();
+            }
+        }
+        "Kbd" => {
+            if let Some(value) = boolean("appearance") {
+                write!(out, ".appearance({value})").unwrap();
+            }
+        }
+        "Label" => {
+            if let Some(value) = string("secondary") {
+                write!(out, ".secondary({})", rust_string(value)).unwrap();
+            }
+            if let Some(value) = boolean("masked") {
+                write!(out, ".masked({value})").unwrap();
+            }
+            if let Some(value) = string("highlights") {
+                write!(out, ".highlights({})", rust_string(value)).unwrap();
+            }
+        }
+        "Spinner" => {
+            if let Some(value) = string("size") {
+                let size = match value {
+                    "xsmall" => "XSmall",
+                    "small" => "Small",
+                    "large" => "Large",
+                    _ => "Medium",
+                };
+                write!(out, ".with_size(gpui_component::Size::{size})").unwrap();
+            }
+            if let Some(value) = component_color(attrs.get("color")) {
+                write!(out, ".color(gpui::rgb(0x{value:06x}).into())").unwrap();
+            }
+            if let Some(value) = string("icon") {
+                write!(
+                    out,
+                    ".icon(gpui_component::Icon::default().path({}))",
+                    rust_string(value)
+                )
+                .unwrap();
+            }
+        }
+        "Tag" => {
+            if let Some(value) = string("variant") {
+                let variant = match value {
+                    "secondary" => "Secondary",
+                    "danger" => "Danger",
+                    "success" => "Success",
+                    "warning" => "Warning",
+                    "info" => "Info",
+                    _ => "Primary",
+                };
+                write!(
+                    out,
+                    ".with_variant(gpui_component::tag::TagVariant::{variant})"
+                )
+                .unwrap();
+            }
+        }
+        "Skeleton" => {}
         "Textarea" => {
             for key in ["disabled", "readonly"] {
                 if let Some(value) = boolean(key) {
@@ -719,6 +984,58 @@ fn write_catalog_attributes(node: &Node, out: &mut String) -> Result<(), String>
         }
     }
     Ok(())
+}
+
+fn write_catalog_shortcuts(node: &Node, out: &mut String) -> Result<(), String> {
+    use std::fmt::Write as _;
+
+    let Some(name) = node.props.component_name.as_deref() else {
+        return Ok(());
+    };
+    let Some(spec) = super::component_specs::component_spec(name) else {
+        return Ok(());
+    };
+    for shortcut in &spec.shortcuts {
+        if !editable_component_shortcut(name, &shortcut.key)
+            || node
+                .props
+                .component_attributes
+                .get(&shortcut.key)
+                .and_then(serde_json::Value::as_bool)
+                != Some(true)
+        {
+            continue;
+        }
+        if shortcut.rust_method.is_empty() {
+            return Err(format!(
+                "Cannot export `{name}` shortcut `{}` without a Rust builder mapping.",
+                shortcut.key
+            ));
+        }
+        write!(out, ".{}()", shortcut.rust_method).unwrap();
+    }
+    Ok(())
+}
+
+fn editable_component_shortcut(name: &str, key: &str) -> bool {
+    matches!(
+        (name, key),
+        ("Skeleton", "secondary")
+            | ("Tag", "outline" | "rounded_full")
+            | ("Kbd", "outline")
+            | ("Badge", "dot")
+    )
+}
+
+fn component_color(value: Option<&serde_json::Value>) -> Option<u32> {
+    value
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|color| u32::try_from(color).ok())
+        .or_else(|| {
+            value
+                .and_then(serde_json::Value::as_str)
+                .and_then(|value| u32::from_str_radix(value.trim_start_matches('#'), 16).ok())
+        })
 }
 
 fn write_extended_style(node: &Node, out: &mut String) -> Result<(), String> {
@@ -932,7 +1249,8 @@ fn parse_node_expression(
         .or_else(|| match constructor {
             "Button" => Some(ComponentType::Button),
             "Alert" | "Avatar" | "Input" | "Textarea" | "Checkbox" | "Radio" | "Switch"
-            | "Progress" | "Badge" => Some(ComponentType::CatalogComponent),
+            | "Toggle" | "DropdownButton" | "Progress" | "Rating" | "Badge" | "Icon" | "Kbd"
+            | "Label" | "Skeleton" | "Spinner" | "Tag" => Some(ComponentType::CatalogComponent),
             _ => None,
         })
         .or_else(|| hint.map(|node| node.component_type.clone()))
@@ -962,8 +1280,17 @@ fn parse_node_expression(
                     | "Checkbox"
                     | "Radio"
                     | "Switch"
+                    | "Toggle"
+                    | "DropdownButton"
                     | "Progress"
+                    | "Rating"
                     | "Badge"
+                    | "Icon"
+                    | "Kbd"
+                    | "Label"
+                    | "Skeleton"
+                    | "Spinner"
+                    | "Tag"
             )
             .then(|| constructor.to_owned())
         });
@@ -1105,6 +1432,12 @@ fn parse_node_expression(
             {
                 set_string_attribute(&mut node, &method.to_string(), args.first());
             }
+            "tooltip"
+                if node.props.component_name.as_deref() == Some("Toggle")
+                    && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                set_string_attribute(&mut node, "tooltip", args.first());
+            }
             "tab_index" if matches!(node.component_type, ComponentType::Button) => {
                 if let Some(value) = args.first().and_then(number_literal) {
                     node.props
@@ -1115,7 +1448,7 @@ fn parse_node_expression(
             "icon" if matches!(node.component_type, ComponentType::Button) => {
                 set_path_attribute(&mut node, "icon", args.first());
             }
-            "checked" | "disabled" | "readonly" | "cleanable"
+            "checked" | "disabled" | "readonly" | "cleanable" | "masked" | "appearance"
                 if matches!(node.component_type, ComponentType::CatalogComponent) =>
             {
                 set_boolean_attribute(&mut node, &method.to_string(), args.first());
@@ -1123,15 +1456,31 @@ fn parse_node_expression(
             "label" if matches!(node.component_type, ComponentType::CatalogComponent) => {
                 set_string_attribute(&mut node, "label", args.first());
             }
-            "title" | "name" | "src"
+            "title" | "name" | "src" | "highlights"
                 if matches!(node.component_type, ComponentType::CatalogComponent) =>
             {
                 set_string_attribute(&mut node, &method.to_string(), args.first());
+            }
+            "secondary"
+                if node.props.component_name.as_deref() == Some("Label")
+                    && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                set_string_attribute(&mut node, "secondary", args.first());
             }
             "visible" | "banner"
                 if matches!(node.component_type, ComponentType::CatalogComponent) =>
             {
                 set_boolean_attribute(&mut node, &method.to_string(), args.first());
+            }
+            "value"
+                if node.props.component_name.as_deref() == Some("Rating")
+                    && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                if let Some(value) = args.first().and_then(number_in_call) {
+                    node.props
+                        .component_attributes
+                        .insert("value".to_owned(), serde_json::json!(value.max(0.) as u64));
+                }
             }
             "value" if matches!(node.component_type, ComponentType::CatalogComponent) => {
                 set_numeric_attribute(&mut node, &method.to_string(), args.first());
@@ -1142,6 +1491,68 @@ fn parse_node_expression(
                         .component_attributes
                         .insert("count".to_owned(), serde_json::json!(value.max(0.) as u64));
                 }
+            }
+            "max"
+                if matches!(
+                    node.props.component_name.as_deref(),
+                    Some("Badge" | "Rating")
+                ) && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                if let Some(value) = args.first().and_then(number_in_call) {
+                    let minimum = if node.props.component_name.as_deref() == Some("Rating") {
+                        1.
+                    } else {
+                        0.
+                    };
+                    node.props.component_attributes.insert(
+                        "max".to_owned(),
+                        serde_json::json!(value.max(minimum) as u64),
+                    );
+                }
+            }
+            "color"
+                if matches!(
+                    node.props.component_name.as_deref(),
+                    Some("Spinner" | "Badge" | "Rating")
+                ) && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                if let Some(value) = args.first().and_then(color_in_call) {
+                    node.props.component_attributes.insert(
+                        "color".to_owned(),
+                        serde_json::Value::String(format!("#{value:06X}")),
+                    );
+                }
+            }
+            "icon"
+                if node.props.component_name.as_deref() == Some("Spinner")
+                    && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                if let Some(value) = args
+                    .first()
+                    .and_then(|expression| method_string_argument(expression, "path"))
+                {
+                    node.props
+                        .component_attributes
+                        .insert("icon".to_owned(), serde_json::Value::String(value));
+                }
+            }
+            "icon"
+                if node.props.component_name.as_deref() == Some("Toggle")
+                    && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                set_path_attribute(&mut node, "icon", args.first());
+            }
+            "icon"
+                if node.props.component_name.as_deref() == Some("Badge")
+                    && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                set_path_attribute(&mut node, "icon", args.first());
+            }
+            "path"
+                if node.props.component_name.as_deref() == Some("Icon")
+                    && matches!(node.component_type, ComponentType::CatalogComponent) =>
+            {
+                set_string_attribute(&mut node, "path", args.first());
             }
             "child" => {
                 let Some(child) = args.first() else {
@@ -1161,10 +1572,32 @@ fn parse_node_expression(
                     })?);
                 }
             }
-            _ => {}
+            _ => parse_component_shortcut(&mut node, &method.to_string()),
         }
     }
     if matches!(node.component_type, ComponentType::CatalogComponent) {
+        if node.props.component_name.as_deref() == Some("Icon")
+            && let Some(icon) = constructor_argument(expression, 0).and_then(path_variant)
+        {
+            node.props
+                .component_attributes
+                .insert("icon".to_owned(), serde_json::Value::String(icon));
+        }
+        if node.props.component_name.as_deref() == Some("Label")
+            && let Some(label) = constructor_argument(expression, 0).and_then(string_literal)
+        {
+            node.props
+                .component_attributes
+                .insert("label".to_owned(), serde_json::Value::String(label));
+        }
+        if node.props.component_name.as_deref() == Some("Kbd")
+            && let Some(keystroke) = constructor_argument(expression, 0)
+                .and_then(|value| nested_function_string_argument(value, "parse"))
+        {
+            node.props
+                .component_attributes
+                .insert("keystroke".to_owned(), serde_json::Value::String(keystroke));
+        }
         if node.props.component_name.as_deref() == Some("Alert") {
             if let Some(variant) = constructor_function_name(expression) {
                 if matches!(variant.as_str(), "info" | "success" | "warning" | "error") {
@@ -1219,6 +1652,31 @@ fn set_boolean_attribute(node: &mut Node, key: &str, expression: Option<&syn::Ex
     }
 }
 
+fn parse_component_shortcut(node: &mut Node, method: &str) {
+    if !matches!(node.component_type, ComponentType::CatalogComponent) {
+        return;
+    }
+    let Some(name) = node.props.component_name.as_deref() else {
+        return;
+    };
+    let Some(spec) = super::component_specs::component_spec(name) else {
+        return;
+    };
+    let Some(shortcut) = spec.shortcuts.iter().find(|shortcut| {
+        editable_component_shortcut(name, &shortcut.key) && shortcut.rust_method == method
+    }) else {
+        return;
+    };
+    let value = shortcut
+        .value
+        .as_ref()
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(true);
+    node.props
+        .component_attributes
+        .insert(shortcut.key.clone(), serde_json::Value::Bool(value));
+}
+
 fn path_variant(expression: &syn::Expr) -> Option<String> {
     let syn::Expr::Path(path) = expression else {
         return None;
@@ -1271,6 +1729,41 @@ fn constructor_argument(expression: &syn::Expr, index: usize) -> Option<&syn::Ex
     call.args.iter().nth(index)
 }
 
+fn nested_function_string_argument(expression: &syn::Expr, function: &str) -> Option<String> {
+    match expression {
+        syn::Expr::Call(call) => {
+            if let syn::Expr::Path(path) = call.func.as_ref()
+                && path.path.segments.last()?.ident == function
+            {
+                return call.args.first().and_then(string_literal);
+            }
+            call.args
+                .iter()
+                .find_map(|argument| nested_function_string_argument(argument, function))
+        }
+        syn::Expr::MethodCall(call) => nested_function_string_argument(&call.receiver, function)
+            .or_else(|| {
+                call.args
+                    .iter()
+                    .find_map(|argument| nested_function_string_argument(argument, function))
+            }),
+        syn::Expr::Paren(paren) => nested_function_string_argument(&paren.expr, function),
+        syn::Expr::Group(group) => nested_function_string_argument(&group.expr, function),
+        _ => None,
+    }
+}
+
+fn method_string_argument(expression: &syn::Expr, wanted_method: &str) -> Option<String> {
+    method_calls(expression)
+        .ok()?
+        .iter()
+        .find_map(|(method, args)| {
+            (*method == wanted_method)
+                .then(|| args.first().and_then(string_literal))
+                .flatten()
+        })
+}
+
 fn node_constructor(expression: &syn::Expr) -> Result<(&str, Option<String>), String> {
     let mut base = expression;
     while let syn::Expr::MethodCall(call) = base {
@@ -1300,6 +1793,14 @@ fn node_constructor(expression: &syn::Expr) -> Result<(&str, Option<String>), St
         }
         [gpui_component, module, component, constructor]
             if gpui_component == "gpui_component"
+                && module == "button"
+                && component == "DropdownButton"
+                && constructor == "new" =>
+        {
+            Ok(("DropdownButton", call.args.first().and_then(string_literal)))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
                 && module == "alert"
                 && component == "Alert"
                 && matches!(
@@ -1316,6 +1817,29 @@ fn node_constructor(expression: &syn::Expr) -> Result<(&str, Option<String>), St
                 && constructor == "new" =>
         {
             Ok(("Avatar", None))
+        }
+        [gpui_component, component, constructor]
+            if gpui_component == "gpui_component"
+                && component == "Icon"
+                && constructor == "new" =>
+        {
+            Ok(("Icon", None))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
+                && module == "label"
+                && component == "Label"
+                && constructor == "new" =>
+        {
+            Ok(("Label", None))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
+                && module == "kbd"
+                && component == "Kbd"
+                && constructor == "new" =>
+        {
+            Ok(("Kbd", None))
         }
         [gpui_component, module, component, constructor]
             if gpui_component == "gpui_component"
@@ -1359,6 +1883,14 @@ fn node_constructor(expression: &syn::Expr) -> Result<(&str, Option<String>), St
         }
         [gpui_component, module, component, constructor]
             if gpui_component == "gpui_component"
+                && module == "button"
+                && component == "Toggle"
+                && constructor == "new" =>
+        {
+            Ok(("Toggle", call.args.first().and_then(string_literal)))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
                 && module == "progress"
                 && component == "Progress"
                 && constructor == "new" =>
@@ -1367,11 +1899,43 @@ fn node_constructor(expression: &syn::Expr) -> Result<(&str, Option<String>), St
         }
         [gpui_component, module, component, constructor]
             if gpui_component == "gpui_component"
+                && module == "rating"
+                && component == "Rating"
+                && constructor == "new" =>
+        {
+            Ok(("Rating", call.args.first().and_then(string_literal)))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
                 && module == "badge"
                 && component == "Badge"
                 && constructor == "new" =>
         {
             Ok(("Badge", None))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
+                && module == "skeleton"
+                && component == "Skeleton"
+                && constructor == "new" =>
+        {
+            Ok(("Skeleton", None))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
+                && module == "spinner"
+                && component == "Spinner"
+                && constructor == "new" =>
+        {
+            Ok(("Spinner", None))
+        }
+        [gpui_component, module, component, constructor]
+            if gpui_component == "gpui_component"
+                && module == "tag"
+                && component == "Tag"
+                && constructor == "new" =>
+        {
+            Ok(("Tag", None))
         }
         _ => Err(format!(
             "Unsupported GPUI constructor `{}`.",
@@ -1594,6 +2158,11 @@ fn number_literal(expression: &syn::Expr) -> Option<f32> {
 }
 
 fn color_in_call(expression: &syn::Expr) -> Option<u32> {
+    if let syn::Expr::MethodCall(call) = expression
+        && call.method == "into"
+    {
+        return color_in_call(&call.receiver);
+    }
     let syn::Expr::Call(call) = expression else {
         return None;
     };
@@ -1670,6 +2239,88 @@ mod tests {
             .dropdown_caret(true)
             .toggled(true)
             .icon(gpui_component::IconName::Plus)
+    }
+
+    #[allow(dead_code)]
+    fn configured_decorative_component_apis_compile() -> impl gpui::IntoElement {
+        use gpui::{ParentElement, Styled, rgb};
+        use gpui_component::{Disableable, Sizable, Size};
+        gpui::div()
+            .child(
+                gpui_component::skeleton::Skeleton::new()
+                    .secondary()
+                    .w(gpui::px(180.)),
+            )
+            .child(
+                gpui_component::spinner::Spinner::new()
+                    .with_size(Size::Large)
+                    .icon(gpui_component::Icon::default().path("icons/loader.svg"))
+                    .color(rgb(0x336699).into()),
+            )
+            .child(
+                gpui_component::tag::Tag::new()
+                    .with_variant(gpui_component::tag::TagVariant::Warning)
+                    .outline()
+                    .rounded_full()
+                    .child("Design"),
+            )
+            .child(
+                gpui_component::button::Toggle::new("toggle")
+                    .label("Bold")
+                    .checked(true)
+                    .disabled(false)
+                    .with_size(Size::Small)
+                    .icon(gpui_component::IconName::Plus)
+                    .tooltip("Toggle bold formatting"),
+            )
+    }
+
+    #[allow(dead_code)]
+    fn configured_icon_and_label_apis_compile() -> impl gpui::IntoElement {
+        use gpui::ParentElement;
+        gpui::div()
+            .child(
+                gpui_component::Icon::new(gpui_component::IconName::Search)
+                    .path("icons/search.svg"),
+            )
+            .child(
+                gpui_component::label::Label::new("Status")
+                    .secondary("Ready")
+                    .masked(false)
+                    .highlights("Sta"),
+            )
+    }
+
+    #[allow(dead_code)]
+    fn configured_kbd_api_compiles() -> impl gpui::IntoElement {
+        gpui_component::kbd::Kbd::new(gpui::Keystroke::parse("ctrl-k").expect("valid keystroke"))
+            .appearance(false)
+            .outline()
+    }
+
+    #[allow(dead_code)]
+    fn configured_badge_api_compiles() -> impl gpui::IntoElement {
+        use gpui::rgb;
+        use gpui_component::{Sizable, Size};
+        gpui_component::badge::Badge::new()
+            .count(12)
+            .max(99)
+            .with_size(Size::Large)
+            .color(rgb(0x336699))
+            .icon(gpui_component::IconName::Plus)
+            .dot()
+    }
+
+    #[allow(dead_code)]
+    fn configured_rating_api_compiles() -> impl gpui::IntoElement {
+        use gpui::rgb;
+        use gpui_component::Size;
+        gpui_component::rating::Rating::new("rating")
+            .max(10)
+            .value(8)
+            .with_size(Size::Large)
+            .disabled(true)
+            .color(rgb(0xFFAA00))
     }
 
     #[allow(dead_code)]
@@ -1879,6 +2530,293 @@ mod tests {
     }
 
     #[test]
+    fn skeleton_spinner_and_tag_properties_round_trip_through_native_builders() {
+        let mut skeleton = Node::catalog_component("skeleton", "Skeleton");
+        skeleton
+            .props
+            .component_attributes
+            .insert("secondary".to_owned(), serde_json::json!(true));
+
+        let mut spinner = Node::catalog_component("spinner", "Spinner");
+        spinner.props.component_attributes.extend([
+            ("size".to_owned(), serde_json::json!("large")),
+            ("color".to_owned(), serde_json::json!("#336699")),
+            ("icon".to_owned(), serde_json::json!("icons/loader.svg")),
+        ]);
+
+        let mut tag = Node::catalog_component("tag", "Tag");
+        tag.props.component_attributes.extend([
+            ("variant".to_owned(), serde_json::json!("warning")),
+            ("outline".to_owned(), serde_json::json!(true)),
+            ("rounded_full".to_owned(), serde_json::json!(true)),
+        ]);
+
+        let source =
+            generate_rust_source(&Node::container("root", vec![skeleton, spinner, tag])).unwrap();
+        for expected in [
+            "gpui_component::skeleton::Skeleton::new().secondary()",
+            "gpui_component::spinner::Spinner::new()",
+            ".with_size(gpui_component::Size::Large)",
+            ".icon(gpui_component::Icon::default().path(\"icons/loader.svg\"))",
+            ".color(gpui::rgb(0x336699).into())",
+            "gpui_component::tag::Tag::new()",
+            "TagVariant::Warning",
+            ".outline()",
+            ".rounded_full()",
+        ] {
+            assert!(
+                source.contains(expected),
+                "missing {expected} in:\n{source}"
+            );
+        }
+
+        let restored = parse_rust_source(&source).unwrap();
+        assert_eq!(
+            restored.children[0].props.component_name.as_deref(),
+            Some("Skeleton")
+        );
+        assert_eq!(
+            restored.children[0].props.component_attributes["secondary"],
+            true
+        );
+        assert_eq!(
+            restored.children[1].props.component_name.as_deref(),
+            Some("Spinner")
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["size"],
+            "large"
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["color"],
+            "#336699"
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["icon"],
+            "icons/loader.svg"
+        );
+        assert_eq!(
+            restored.children[2].props.component_name.as_deref(),
+            Some("Tag")
+        );
+        assert_eq!(
+            restored.children[2].props.component_attributes["variant"],
+            "warning"
+        );
+        assert_eq!(
+            restored.children[2].props.component_attributes["outline"],
+            true
+        );
+        assert_eq!(
+            restored.children[2].props.component_attributes["rounded_full"],
+            true
+        );
+    }
+
+    #[test]
+    fn icon_and_label_properties_round_trip_through_native_builders() {
+        let mut icon = Node::catalog_component("icon", "Icon");
+        icon.props.component_attributes.extend([
+            ("icon".to_owned(), serde_json::json!("Search")),
+            ("path".to_owned(), serde_json::json!("icons/search.svg")),
+        ]);
+
+        let mut label = Node::catalog_component("label", "Label");
+        label.props.component_attributes.extend([
+            ("label".to_owned(), serde_json::json!("Status")),
+            ("secondary".to_owned(), serde_json::json!("Ready")),
+            ("masked".to_owned(), serde_json::json!(true)),
+            ("highlights".to_owned(), serde_json::json!("Sta")),
+        ]);
+
+        let source = generate_rust_source(&Node::container("root", vec![icon, label])).unwrap();
+        for expected in [
+            "gpui_component::Icon::new(gpui_component::IconName::Search)",
+            ".path(\"icons/search.svg\")",
+            "label::Label::new(\"Status\")",
+            ".secondary(\"Ready\")",
+            ".masked(true)",
+            ".highlights(\"Sta\")",
+        ] {
+            assert!(
+                source.contains(expected),
+                "missing {expected} in:\n{source}"
+            );
+        }
+
+        let restored = parse_rust_source(&source).unwrap();
+        assert_eq!(
+            restored.children[0].props.component_name.as_deref(),
+            Some("Icon")
+        );
+        assert_eq!(
+            restored.children[0].props.component_attributes["icon"],
+            "Search"
+        );
+        assert_eq!(
+            restored.children[0].props.component_attributes["path"],
+            "icons/search.svg"
+        );
+        assert_eq!(
+            restored.children[1].props.component_name.as_deref(),
+            Some("Label")
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["label"],
+            "Status"
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["secondary"],
+            "Ready"
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["masked"],
+            true
+        );
+        assert_eq!(
+            restored.children[1].props.component_attributes["highlights"],
+            "Sta"
+        );
+    }
+
+    #[test]
+    fn kbd_properties_round_trip_through_native_builders() {
+        let mut kbd = Node::catalog_component("kbd", "Kbd");
+        kbd.props.component_attributes.extend([
+            ("keystroke".to_owned(), serde_json::json!("ctrl-k")),
+            ("appearance".to_owned(), serde_json::json!(false)),
+            ("outline".to_owned(), serde_json::json!(true)),
+        ]);
+
+        let source = generate_rust_source(&Node::container("root", vec![kbd])).unwrap();
+        for expected in [
+            "gpui_component::kbd::Kbd::new(",
+            "gpui::Keystroke::parse(\"ctrl-k\").expect(\"valid keystroke\")",
+            ".appearance(false)",
+            ".outline()",
+        ] {
+            assert!(
+                source.contains(expected),
+                "missing {expected} in:\n{source}"
+            );
+        }
+        let restored = parse_rust_source(&source).unwrap();
+        let restored = &restored.children[0];
+        assert_eq!(restored.props.component_name.as_deref(), Some("Kbd"));
+        assert_eq!(restored.props.component_attributes["keystroke"], "ctrl-k");
+        assert_eq!(restored.props.component_attributes["appearance"], false);
+        assert_eq!(restored.props.component_attributes["outline"], true);
+    }
+
+    #[test]
+    fn rating_properties_round_trip_through_native_builders() {
+        let mut rating = Node::catalog_component("rating", "Rating");
+        rating.props.component_attributes.extend([
+            ("value".to_owned(), serde_json::json!(8)),
+            ("max".to_owned(), serde_json::json!(10)),
+            ("size".to_owned(), serde_json::json!("large")),
+            ("disabled".to_owned(), serde_json::json!(true)),
+            ("color".to_owned(), serde_json::json!("#FFAA00")),
+        ]);
+        let source = generate_rust_source(&Node::container("root", vec![rating])).unwrap();
+        for expected in [
+            "gpui_component::rating::Rating::new(\"rating\")",
+            ".max(10)",
+            ".value(8)",
+            ".with_size(gpui_component::Size::Large)",
+            ".disabled(true)",
+            ".color(gpui::rgb(0xffaa00))",
+        ] {
+            assert!(
+                source.contains(expected),
+                "missing {expected} in:\n{source}"
+            );
+        }
+        let restored = parse_rust_source(&source).unwrap();
+        let restored = &restored.children[0];
+        assert_eq!(restored.id, "rating");
+        assert_eq!(restored.props.component_name.as_deref(), Some("Rating"));
+        assert_eq!(restored.props.component_attributes["value"], 8);
+        assert_eq!(restored.props.component_attributes["max"], 10);
+        assert_eq!(restored.props.component_attributes["size"], "large");
+        assert_eq!(restored.props.component_attributes["disabled"], true);
+        assert_eq!(restored.props.component_attributes["color"], "#FFAA00");
+    }
+
+    #[test]
+    fn toggle_properties_round_trip_through_native_builders() {
+        let mut toggle = Node::catalog_component("toggle", "Toggle");
+        toggle.props.component_attributes.extend([
+            ("label".to_owned(), serde_json::json!("Italic")),
+            ("checked".to_owned(), serde_json::json!(true)),
+            ("disabled".to_owned(), serde_json::json!(true)),
+            ("size".to_owned(), serde_json::json!("large")),
+            ("icon".to_owned(), serde_json::json!("Plus")),
+            (
+                "tooltip".to_owned(),
+                serde_json::json!("Toggle italic formatting"),
+            ),
+        ]);
+
+        let source = generate_rust_source(&Node::container("root", vec![toggle])).unwrap();
+        for expected in [
+            "gpui_component::button::Toggle::new(\"toggle\")",
+            ".label(\"Italic\")",
+            ".checked(true)",
+            ".disabled(true)",
+            ".with_size(gpui_component::Size::Large)",
+            ".icon(gpui_component::IconName::Plus)",
+            ".tooltip(\"Toggle italic formatting\")",
+        ] {
+            assert!(
+                source.contains(expected),
+                "missing {expected} in:\n{source}"
+            );
+        }
+
+        let restored = parse_rust_source(&source).unwrap();
+        let restored = &restored.children[0];
+        assert_eq!(restored.id, "toggle");
+        assert_eq!(restored.props.component_name.as_deref(), Some("Toggle"));
+        assert_eq!(restored.props.component_attributes["label"], "Italic");
+        assert_eq!(restored.props.component_attributes["checked"], true);
+        assert_eq!(restored.props.component_attributes["disabled"], true);
+        assert_eq!(restored.props.component_attributes["size"], "large");
+        assert_eq!(restored.props.component_attributes["icon"], "Plus");
+        assert_eq!(
+            restored.props.component_attributes["tooltip"],
+            "Toggle italic formatting"
+        );
+    }
+
+    #[test]
+    fn dropdown_button_uses_its_native_constructor_and_keeps_its_id() {
+        let mut dropdown = Node::catalog_component("dropdown", "DropdownButton");
+        dropdown.props.width = Some(192.);
+
+        let source = generate_rust_source(&Node::container("root", vec![dropdown])).unwrap();
+        assert!(source.contains("gpui_component::button::DropdownButton::new(\"dropdown\")"));
+        assert!(source.contains(
+            ".button(gpui_component::button::Button::new(\"dropdown-action\").label(\"Options\"))"
+        ));
+
+        let restored = parse_rust_source(&source).unwrap();
+        let restored = &restored.children[0];
+        assert_eq!(restored.id, "dropdown");
+        assert_eq!(
+            restored.props.component_name.as_deref(),
+            Some("DropdownButton")
+        );
+        assert_eq!(restored.props.width, Some(192.));
+    }
+
+    #[test]
+    fn pasted_design_source_with_textarea_state_is_importable() {
+        let source = include_str!("../../design.rs");
+        parse_rust_source(source).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    #[test]
     fn basic_stateful_catalog_controls_round_trip_component_properties() {
         let mut checkbox = Node::catalog_component("accept", "Checkbox");
         checkbox.props.component_attributes.extend([
@@ -1903,10 +2841,14 @@ mod tests {
             .component_attributes
             .insert("value".to_owned(), serde_json::json!(42.5));
         let mut badge = Node::catalog_component("unread", "Badge");
-        badge
-            .props
-            .component_attributes
-            .insert("count".to_owned(), serde_json::json!(12));
+        badge.props.component_attributes.extend([
+            ("count".to_owned(), serde_json::json!(12)),
+            ("max".to_owned(), serde_json::json!(40)),
+            ("size".to_owned(), serde_json::json!("large")),
+            ("color".to_owned(), serde_json::json!("#336699")),
+            ("icon".to_owned(), serde_json::json!("Plus")),
+            ("dot".to_owned(), serde_json::json!(true)),
+        ]);
 
         let source = generate_rust_source(&Node::container(
             "root",
@@ -1924,6 +2866,16 @@ mod tests {
                 source.contains(constructor),
                 "missing {constructor}:\n{source}"
             );
+        }
+        for builder in [
+            ".count(12)",
+            ".max(40)",
+            ".with_size(gpui_component::Size::Large)",
+            ".color(gpui::rgb(0x336699))",
+            ".icon(gpui_component::IconName::Plus)",
+            ".dot()",
+        ] {
+            assert!(source.contains(builder), "missing {builder}:\n{source}");
         }
         let restored = parse_rust_source(&source).unwrap();
         assert_eq!(
@@ -1947,6 +2899,20 @@ mod tests {
             42.5
         );
         assert_eq!(restored.children[4].props.component_attributes["count"], 12);
+        assert_eq!(restored.children[4].props.component_attributes["max"], 40);
+        assert_eq!(
+            restored.children[4].props.component_attributes["size"],
+            "large"
+        );
+        assert_eq!(
+            restored.children[4].props.component_attributes["color"],
+            "#336699"
+        );
+        assert_eq!(
+            restored.children[4].props.component_attributes["icon"],
+            "Plus"
+        );
+        assert_eq!(restored.children[4].props.component_attributes["dot"], true);
     }
 
     #[test]

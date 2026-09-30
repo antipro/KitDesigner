@@ -215,6 +215,24 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".rounded(gpui::px(value))"
+    },
+    {
+      "key": "keystroke",
+      "label": "Keystroke",
+      "type": "string",
+      "default": "cmd-s",
+      "group": "Content",
+      "storage": "attribute",
+      "rust": "Kbd::new(gpui::Keystroke::parse(value))"
+    },
+    {
+      "key": "appearance",
+      "label": "Appearance",
+      "type": "boolean",
+      "default": true,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".appearance(value)"
     }
   ],
   "shortcuts": [
@@ -227,21 +245,7 @@
       "source": "gpui-component inherent builder"
     }
   ],
-  "api_attributes": [
-    {
-      "key": "appearance",
-      "label": "Set the appearance of the keybinding, default is `true`",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "appearance",
-      "rust_type": "bool",
-      "description": "Set the appearance of the keybinding, default is `true`.",
-      "editor": "readonly"
-    }
-  ],
+  "api_attributes": [],
   "callbacks": [],
   "api_inventory": {
     "extraction_source": "kbd.rs",

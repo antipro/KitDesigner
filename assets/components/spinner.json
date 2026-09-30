@@ -215,36 +215,43 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".rounded(gpui::px(value))"
+    },
+    {
+      "key": "size",
+      "label": "Size preset",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_size(gpui_component::Size::value)"
+    },
+    {
+      "key": "color",
+      "label": "Icon color",
+      "type": "color",
+      "default": null,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".color(gpui::rgb(value))"
+    },
+    {
+      "key": "icon",
+      "label": "Icon asset path",
+      "type": "string",
+      "default": null,
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".icon(gpui_component::Icon::default().path(value))"
     }
   ],
   "shortcuts": [],
   "api_attributes": [
-    {
-      "key": "icon",
-      "label": "Set specified icon for the spinner",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "icon",
-      "rust_type": "impl Into<Icon>",
-      "description": "Set specified icon for the spinner.  Default is [`IconName::Loader`].  Please ensure the icon used is suitable for a loading spinner.",
-      "editor": "readonly"
-    },
-    {
-      "key": "color",
-      "label": "Set the icon color",
-      "type": "color",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "color",
-      "rust_type": "Hsla",
-      "description": "Set the icon color.",
-      "editor": "readonly"
-    },
     {
       "key": "ease",
       "label": "Set the easing function",

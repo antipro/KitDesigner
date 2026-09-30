@@ -215,6 +215,23 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".rounded(gpui::px(value))"
+    },
+    {
+      "key": "variant",
+      "label": "Variant",
+      "type": "enum",
+      "default": "primary",
+      "options": [
+        "primary",
+        "secondary",
+        "danger",
+        "success",
+        "warning",
+        "info"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_variant(gpui_component::tag::TagVariant::value)"
     }
   ],
   "shortcuts": [
@@ -235,34 +252,7 @@
       "source": "gpui-component inherent builder"
     }
   ],
-  "api_attributes": [
-    {
-      "key": "with_variant",
-      "label": "Set the variant of the Tag",
-      "type": "enum_or_custom",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "with_variant",
-      "rust_type": "TagVariant",
-      "description": "Set the variant of the Tag.",
-      "editor": "readonly"
-    },
-    {
-      "key": "rounded",
-      "label": "Set rounded corners",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "rounded",
-      "rust_type": "impl Into<AbsoluteLength>",
-      "description": "Set rounded corners.",
-      "editor": "readonly"
-    }
-  ],
+  "api_attributes": [],
   "callbacks": [],
   "api_inventory": {
     "extraction_source": "tag.rs",
