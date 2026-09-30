@@ -20,6 +20,7 @@ pub struct Workbench {
     next_node_id: u64,
     selected_node_id: String,
     document_name: String,
+    current_file_path: Option<std::path::PathBuf>,
     resize_session: Option<ResizeSession>,
     properties_resize_session: Option<PropertiesResizeSession>,
     properties_panel_width: f32,
@@ -65,6 +66,7 @@ impl Workbench {
             next_node_id,
             selected_node_id,
             document_name: "Untitled".to_owned(),
+            current_file_path: None,
             resize_session: None,
             properties_resize_session: None,
             properties_panel_width: 286.,
@@ -537,25 +539,33 @@ impl Workbench {
 
     fn save_rust_design(&mut self, cx: &mut Context<Self>) {
         let design = self.design.clone();
+        let current_file_path = self.current_file_path.clone();
         // Native modal dialogs must not pump Windows messages inside a GPUI update.
         cx.spawn(async move |this, cx| {
-            let Some(file) = rfd::AsyncFileDialog::new()
-                .add_filter("Rust source", &["rs"])
-                .set_file_name("design.rs")
-                .save_file()
-                .await
-            else {
-                return;
+            let path = if let Some(path) = current_file_path {
+                path
+            } else {
+                let Some(file) = rfd::AsyncFileDialog::new()
+                    .add_filter("Rust source", &["rs"])
+                    .set_file_name("design.rs")
+                    .save_file()
+                    .await
+                else {
+                    return;
+                };
+                file.path().to_path_buf()
             };
-            let path = file.path().to_path_buf();
             let write_path = path.clone();
-            let result = cx.background_executor().spawn(async move {
-                crate::render_engine::rust_source::generate_rust_source(&design)
-                    .map_err(|error| error.to_string())
-                    .and_then(|source| {
-                        std::fs::write(&write_path, source).map_err(|error| error.to_string())
-                    })
-            }).await;
+            let result = cx
+                .background_executor()
+                .spawn(async move {
+                    crate::render_engine::rust_source::generate_rust_source(&design)
+                        .map_err(|error| error.to_string())
+                        .and_then(|source| {
+                            std::fs::write(&write_path, source).map_err(|error| error.to_string())
+                        })
+                })
+                .await;
             if let Err(error) = result {
                 eprintln!("Could not save {}: {error}", path.display());
                 rfd::AsyncMessageDialog::new()
@@ -566,6 +576,7 @@ impl Workbench {
                     .await;
             } else {
                 let _ = this.update(cx, |this, cx| {
+                    this.current_file_path = Some(path.clone());
                     this.document_name = file_title(&path);
                     cx.notify();
                 });
@@ -584,37 +595,56 @@ impl Workbench {
                 return;
             };
             let path = file.path().to_path_buf();
-            let read_path = path.clone();
-            let result = cx.background_executor().spawn(async move {
+            Self::load_rust_design(this, cx, path).await;
+        })
+        .detach();
+    }
+
+    pub fn open_rust_design_path(&mut self, path: std::path::PathBuf, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            Self::load_rust_design(this, cx, path).await;
+        })
+        .detach();
+    }
+
+    async fn load_rust_design(
+        this: gpui::WeakEntity<Self>,
+        cx: &mut gpui::AsyncApp,
+        path: std::path::PathBuf,
+    ) {
+        let read_path = path.clone();
+        let result = cx
+            .background_executor()
+            .spawn(async move {
                 std::fs::read_to_string(&read_path)
                     .map_err(|error| error.to_string())
                     .and_then(|source| parse_rust_design_on_large_stack(source))
-            }).await;
-            match result {
-                Ok(design) => {
-                    eprintln!(
-                        "[kit-designer] imported tree: {} nodes, depth {}",
-                        design_node_count(&design),
-                        design_tree_depth(&design)
-                    );
-                    let _ = this.update(cx, |this, cx| {
-                        this.selected_node_id = design.id.clone();
-                        this.next_node_id = next_available_node_id(&design);
-                        this.design = *design;
-                        this.resize_session = None;
-                        this.properties_resize_session = None;
-                        this.property_inputs.clear();
-                        this.property_input_subscriptions.clear();
-                        this.property_combos.clear();
-                        this.property_combo_subscriptions.clear();
-                        this.document_name = file_title(&path);
-                        cx.notify();
-                    });
-                }
-                Err(error) => eprintln!("Could not open {}: {error}", path.display()),
+            })
+            .await;
+        match result {
+            Ok(design) => {
+                eprintln!(
+                    "[kit-designer] imported tree: {} nodes, depth {}",
+                    design_node_count(&design),
+                    design_tree_depth(&design)
+                );
+                let _ = this.update(cx, |this, cx| {
+                    this.selected_node_id = design.id.clone();
+                    this.next_node_id = next_available_node_id(&design);
+                    this.design = *design;
+                    this.current_file_path = Some(path.clone());
+                    this.resize_session = None;
+                    this.properties_resize_session = None;
+                    this.property_inputs.clear();
+                    this.property_input_subscriptions.clear();
+                    this.property_combos.clear();
+                    this.property_combo_subscriptions.clear();
+                    this.document_name = file_title(&path);
+                    cx.notify();
+                });
             }
-        })
-        .detach();
+            Err(error) => eprintln!("Could not open {}: {error}", path.display()),
+        }
     }
 
     fn update_resize(&mut self, position: Point<Pixels>) {

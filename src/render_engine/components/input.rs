@@ -43,13 +43,11 @@ pub(super) fn render(node: &Node, _children: Vec<AnyElement>) -> AnyElement {
         if disabled {
             input = input.opacity(0.65);
         }
-        div()
-            .v_flex()
-            .gap_1()
-            .w(px(240.))
-            .child(Label::new(
-                string_property("label").unwrap_or("Email address"),
-            ))
+        let mut container = div().v_flex().gap_1().w(px(240.));
+        if let Some(label) = string_property("label") {
+            container = container.child(Label::new(label));
+        }
+        container
             .child(input)
             .map(|element| style(element, node))
             .into_any_element()
