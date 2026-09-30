@@ -1,12 +1,13 @@
 use gpui::{InteractiveElement, prelude::FluentBuilder, *};
 use gpui_component::{
-    Collapsible, Icon, IconName, Side, Sizable,
+    Collapsible, Icon, IconName, InteractiveElementExt, Side, Sizable,
     button::Button,
     combobox::{Combobox, ComboboxEvent, ComboboxState},
     h_flex,
     input::{Input, InputState},
     label::Label,
     scroll::ScrollableElement,
+    scroll::{Scrollbar, ScrollbarAxis, ScrollbarMode},
     searchable_list::SearchableVec,
     separator::Separator,
     sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarItem},
@@ -23,6 +24,7 @@ pub struct Workbench {
     resize_session: Option<ResizeSession>,
     properties_resize_session: Option<PropertiesResizeSession>,
     properties_panel_width: f32,
+    properties_scroll_handle: ScrollHandle,
     component_filter: Entity<InputState>,
     _filter_subscription: Subscription,
     property_inputs: HashMap<String, Entity<InputState>>,
@@ -67,6 +69,7 @@ impl Workbench {
             resize_session: None,
             properties_resize_session: None,
             properties_panel_width: 286.,
+            properties_scroll_handle: ScrollHandle::default(),
             component_filter,
             _filter_subscription: filter_subscription,
             property_inputs: HashMap::new(),
@@ -84,7 +87,7 @@ impl Workbench {
 
     fn add_catalog_component_to(&mut self, name: String, target_id: &str) {
         let id = self.next_id();
-        let node = match name.as_str() {
+        let mut node = match name.as_str() {
             "Div" => crate::render_engine::Node::new(id, crate::render_engine::ComponentType::Div),
             "Button" => crate::render_engine::Node::button(id, name.clone()),
             "Text" => crate::render_engine::Node::text(id, name.clone()),
@@ -95,6 +98,15 @@ impl Workbench {
             .map(|target| target.id.clone())
             .or_else(|| find_parent_id(&self.design, target_id))
             .unwrap_or_else(|| self.design.id.clone());
+        // New nested containers start inset from their parent so both bounds
+        // remain visible and individually selectable on the canvas.
+        if crate::render_engine::is_layout_node(&node) {
+            if let Some(parent) = find_node(&self.design, &parent_id) {
+                let (width, height) = nested_container_size(parent, &node);
+                node.props.width = Some(width);
+                node.props.height = Some(height);
+            }
+        }
         if parent_id == target_id || target_id == self.design.id {
             if let Some(parent) = find_node_mut(&mut self.design, &parent_id) {
                 parent.children.push(node);
@@ -710,6 +722,68 @@ fn default_component_size(node: &crate::render_engine::Node) -> (f32, f32) {
             _ => (200., 80.),
         },
     }
+}
+
+fn outline_rows(
+    node: &crate::render_engine::Node,
+    depth: usize,
+    selected_id: &str,
+    cx: &Context<Workbench>,
+) -> Vec<gpui::AnyElement> {
+    let name = node
+        .props
+        .component_name
+        .as_deref()
+        .or(node.props.label.as_deref())
+        .unwrap_or(match node.component_type {
+            crate::render_engine::ComponentType::Container => "Container",
+            crate::render_engine::ComponentType::Div => "Div",
+            crate::render_engine::ComponentType::Button => "Button",
+            crate::render_engine::ComponentType::Text => "Text",
+            crate::render_engine::ComponentType::CatalogComponent => "Component",
+        });
+    let mut rows = vec![
+        div()
+            .id(format!("outline-{}", node.id))
+            .w_full()
+            .px_2()
+            .py_1()
+            .pl(px(8. + depth as f32 * 14.))
+            .rounded(px(4.))
+            .when(node.id == selected_id, |row| {
+                row.bg(rgb(0xdbeafe)).text_color(rgb(0x1d4ed8))
+            })
+            .hover(|row| row.bg(rgb(0xf1f5f9)))
+            .cursor_pointer()
+            .child(format!("{}  ·  {}", name, node.id))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener({
+                    let id = node.id.clone();
+                    move |this, _, _, cx| {
+                        this.selected_node_id = id.clone();
+                        cx.notify();
+                    }
+                }),
+            )
+            .into_any_element(),
+    ];
+    for child in &node.children {
+        rows.extend(outline_rows(child, depth + 1, selected_id, cx));
+    }
+    rows
+}
+
+fn nested_container_size(
+    parent: &crate::render_engine::Node,
+    child: &crate::render_engine::Node,
+) -> (f32, f32) {
+    let (parent_w, parent_h) = default_component_size(parent);
+    let (preferred_w, preferred_h) = default_component_size(child);
+    (
+        preferred_w.min((parent.props.width.unwrap_or(parent_w) - 32.).max(48.)),
+        preferred_h.min((parent.props.height.unwrap_or(parent_h) - 32.).max(48.)),
+    )
 }
 
 fn next_available_node_id(node: &crate::render_engine::Node) -> u64 {
@@ -1584,6 +1658,24 @@ impl Render for Workbench {
                                 .child(Input::new(&self.component_filter).w_full()),
                         ),
                     )
+                    .footer(
+                        v_flex()
+                            .id("component-outline")
+                            .h(px(240.))
+                            .w_full()
+                            .flex_none()
+                            .border_t_1()
+                            .p_2()
+                            .gap_1()
+                            .overflow_y_scrollbar()
+                            .child(Label::new("Outline"))
+                            .children(outline_rows(
+                                &self.design,
+                                0,
+                                &self.selected_node_id,
+                                cx,
+                            )),
+                    )
                     .child(
                         SidebarGroup::new("Basic Components").children(
                             [
@@ -1687,7 +1779,7 @@ impl Render for Workbench {
                             .filter(|name| name.to_lowercase().contains(&query))
                             .map(ComponentCatalogItem::new),
                         ),
-                    ),
+                    )
             )
             .child(
                 v_flex()
@@ -1837,14 +1929,19 @@ impl Render for Workbench {
                     .border_l_1()
                     .border_color(rgb(0xe2e8f0))
                     .bg(rgb(0xffffff))
-                    .overflow_x_scrollbar()
+                    .relative()
                     .child(
-                        v_flex()
-                            .min_w(px(260.))
-                            .h_full()
+                        div()
+                            .id("properties-scroll-area")
+                            .size_full()
+                            .track_scroll(&self.properties_scroll_handle)
+                            .overflow_scroll()
+                            .lock_scroll_axis()
+                            .child(v_flex()
+                            .flex_none()
+                            .min_w(px(340.))
                             .p_3()
                             .gap_3()
-                            .overflow_y_scrollbar()
                             .child(Label::new("Properties"))
                             .when_some(selected, |panel, node| {
                         let id = node.id.clone();
@@ -1964,7 +2061,16 @@ impl Render for Workbench {
                                     .child(div().text_xs().child(key))
                                     .child(div().text_xs().text_color(rgb(0x64748b)).child(value))
                             }))
-                            }),
+                            }))
+                            .child(
+                                div().absolute().inset_0().child(
+                                    Scrollbar::new(&self.properties_scroll_handle)
+                                        .id("properties-scrollbars")
+                                        .axis(ScrollbarAxis::Both)
+                                        .mode(ScrollbarMode::Always)
+                                        .viewport_from_layout(),
+                                ),
+                            ),
                     ),
             )
     }
@@ -2074,6 +2180,21 @@ mod tests {
             property_value_label(&serde_json::json!(12.5), &definition),
             "12.5px"
         );
+    }
+
+    #[std::prelude::v1::test]
+    fn nested_layout_defaults_are_inset_from_the_parent() {
+        let parent = Node::new("parent", crate::render_engine::ComponentType::Div);
+        let child = Node::new("child", crate::render_engine::ComponentType::Div);
+        assert_eq!(nested_container_size(&parent, &child), (88., 48.));
+
+        let mut large_parent = Node::container("large", vec![]);
+        large_parent.props.width = Some(500.);
+        large_parent.props.height = Some(300.);
+        let group = Node::catalog_component("group", "GroupBox");
+        let (width, height) = nested_container_size(&large_parent, &group);
+        assert!(width < 500. && height < 300.);
+        assert_eq!((width, height), (240., 120.));
     }
 
     #[std::prelude::v1::test]
