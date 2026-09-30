@@ -535,59 +535,86 @@ impl Workbench {
         }
     }
 
-    fn save_rust_design(&mut self) {
-        let Some(path) = rfd::FileDialog::new()
-            .add_filter("Rust source", &["rs"])
-            .set_file_name("design.rs")
-            .save_file()
-        else {
-            return;
-        };
-        let result = crate::render_engine::rust_source::generate_rust_source(&self.design)
-            .map_err(|error| error.to_string())
-            .and_then(|source| std::fs::write(&path, source).map_err(|error| error.to_string()));
-        if let Err(error) = result {
-            eprintln!("Could not save {}: {error}", path.display());
-            rfd::MessageDialog::new()
-                .set_level(rfd::MessageLevel::Error)
-                .set_title("Could not export Rust layout")
-                .set_description(error)
-                .show();
-        } else {
-            self.document_name = file_title(&path);
-        }
+    fn save_rust_design(&mut self, cx: &mut Context<Self>) {
+        let design = self.design.clone();
+        // Native modal dialogs must not pump Windows messages inside a GPUI update.
+        cx.spawn(async move |this, cx| {
+            let Some(file) = rfd::AsyncFileDialog::new()
+                .add_filter("Rust source", &["rs"])
+                .set_file_name("design.rs")
+                .save_file()
+                .await
+            else {
+                return;
+            };
+            let path = file.path().to_path_buf();
+            let write_path = path.clone();
+            let result = cx.background_executor().spawn(async move {
+                crate::render_engine::rust_source::generate_rust_source(&design)
+                    .map_err(|error| error.to_string())
+                    .and_then(|source| {
+                        std::fs::write(&write_path, source).map_err(|error| error.to_string())
+                    })
+            }).await;
+            if let Err(error) = result {
+                eprintln!("Could not save {}: {error}", path.display());
+                rfd::AsyncMessageDialog::new()
+                    .set_level(rfd::MessageLevel::Error)
+                    .set_title("Could not export Rust layout")
+                    .set_description(error)
+                    .show()
+                    .await;
+            } else {
+                let _ = this.update(cx, |this, cx| {
+                    this.document_name = file_title(&path);
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
     }
 
-    fn open_rust_design(&mut self) {
-        let Some(path) = rfd::FileDialog::new()
-            .add_filter("Rust source", &["rs"])
-            .pick_file()
-        else {
-            return;
-        };
-        let result = std::fs::read_to_string(&path)
-            .map_err(|error| error.to_string())
-            .and_then(|source| parse_rust_design_on_large_stack(source));
-        match result {
-            Ok(design) => {
-                eprintln!(
-                    "[kit-designer] imported tree: {} nodes, depth {}",
-                    design_node_count(&design),
-                    design_tree_depth(&design)
-                );
-                self.selected_node_id = design.id.clone();
-                self.next_node_id = next_available_node_id(&design);
-                self.design = *design;
-                self.resize_session = None;
-                self.properties_resize_session = None;
-                self.property_inputs.clear();
-                self.property_input_subscriptions.clear();
-                self.property_combos.clear();
-                self.property_combo_subscriptions.clear();
-                self.document_name = file_title(&path);
+    fn open_rust_design(&mut self, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let Some(file) = rfd::AsyncFileDialog::new()
+                .add_filter("Rust source", &["rs"])
+                .pick_file()
+                .await
+            else {
+                return;
+            };
+            let path = file.path().to_path_buf();
+            let read_path = path.clone();
+            let result = cx.background_executor().spawn(async move {
+                std::fs::read_to_string(&read_path)
+                    .map_err(|error| error.to_string())
+                    .and_then(|source| parse_rust_design_on_large_stack(source))
+            }).await;
+            match result {
+                Ok(design) => {
+                    eprintln!(
+                        "[kit-designer] imported tree: {} nodes, depth {}",
+                        design_node_count(&design),
+                        design_tree_depth(&design)
+                    );
+                    let _ = this.update(cx, |this, cx| {
+                        this.selected_node_id = design.id.clone();
+                        this.next_node_id = next_available_node_id(&design);
+                        this.design = *design;
+                        this.resize_session = None;
+                        this.properties_resize_session = None;
+                        this.property_inputs.clear();
+                        this.property_input_subscriptions.clear();
+                        this.property_combos.clear();
+                        this.property_combo_subscriptions.clear();
+                        this.document_name = file_title(&path);
+                        cx.notify();
+                    });
+                }
+                Err(error) => eprintln!("Could not open {}: {error}", path.display()),
             }
-            Err(error) => eprintln!("Could not open {}: {error}", path.display()),
-        }
+        })
+        .detach();
     }
 
     fn update_resize(&mut self, position: Point<Pixels>) {
@@ -1809,8 +1836,7 @@ impl Render for Workbench {
                                             .large()
                                             .label("Open")
                                             .on_click(cx.listener(|this, _, _, cx| {
-                                                this.open_rust_design();
-                                                cx.notify();
+                                                this.open_rust_design(cx);
                                             })),
                                     )
                                     .child(
@@ -1819,8 +1845,8 @@ impl Render for Workbench {
                                             .large()
                                             .label("Save")
                                             .on_click(
-                                                cx.listener(|this, _, _, _| {
-                                                    this.save_rust_design()
+                                                cx.listener(|this, _, _, cx| {
+                                                    this.save_rust_design(cx)
                                                 }),
                                             ),
                                     )
