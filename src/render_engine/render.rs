@@ -214,6 +214,28 @@ fn render_single_node(
                     .size(px(10.)),
             );
     }
+    if !is_root {
+        let target_id = node.id.clone();
+        // Paint the menu trigger before descendants so their right-click
+        // handlers run first during bubbling. The trigger is layout-neutral.
+        wrapper = wrapper.relative().child(
+            div()
+                .id(format!("node-menu-{}", node.id))
+                .absolute()
+                .inset_0()
+                .context_menu(move |menu, _, _| {
+                    #[cfg(test)]
+                    OPENED_NODE_MENUS.with(|menus| menus.borrow_mut().push(target_id.clone()));
+                    menu.menu(
+                        "Delete component",
+                        Box::new(DeleteComponent {
+                            node_id: target_id.clone(),
+                        }),
+                    )
+                }),
+        );
+        wrapper = wrapper.on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
+    }
     wrapper = wrapper.child(content_frame);
     if is_layout_node(node) {
         let drop_handler = make_drop_handler(node.id.clone());
@@ -248,21 +270,12 @@ fn render_single_node(
     if let Some(margin) = node.props.margin {
         wrapper = wrapper.m(px(margin));
     }
-    if is_root {
-        wrapper.into_any_element()
-    } else {
-        let target_id = node.id.clone();
-        wrapper
-            .context_menu(move |menu, _, _| {
-                menu.menu(
-                    "Delete component",
-                    Box::new(DeleteComponent {
-                        node_id: target_id.clone(),
-                    }),
-                )
-            })
-            .into_any_element()
-    }
+    wrapper.into_any_element()
+}
+
+#[cfg(test)]
+thread_local! {
+    static OPENED_NODE_MENUS: std::cell::RefCell<Vec<String>> = Default::default();
 }
 
 #[cfg(test)]
@@ -354,6 +367,44 @@ mod visual_regression_tests {
     fn draw(cx: &mut VisualTestContext) {
         cx.run_until_parked();
         cx.update(|window, cx| window.draw(cx).clear(cx));
+    }
+
+    #[test]
+    fn right_click_nested_node_does_not_open_ancestor_menus() {
+        for (selector, expected) in [
+            ("node-content-nested-button", "nested-button"),
+            ("node-content-parent", "parent"),
+        ] {
+            OPENED_NODE_MENUS.with(|menus| menus.borrow_mut().clear());
+            let mut test = TestAppContext::build(TestDispatcher::new(0), None);
+            test.update(gpui_component::init);
+            let mut button = Node::button("nested-button", "Right click");
+            button.props.width = Some(120.);
+            button.props.height = Some(36.);
+            let mut parent = Node::container("parent", vec![button]);
+            parent.props.padding = Some(24.);
+            let design = Node::container("root", vec![parent]);
+            let (_, cx) = test.add_window_view(|window, cx| {
+                let gallery = cx.new(|_| CatalogGallery { design });
+                gpui_component::Root::new(gallery, window, cx)
+            });
+            draw(cx);
+            let bounds = cx.debug_bounds(selector).unwrap();
+            let point = bounds.origin + gpui::point(px(10.), px(10.));
+            cx.simulate_mouse_move(point, None, Default::default());
+            cx.simulate_mouse_down(point, MouseButton::Right, Default::default());
+            cx.simulate_mouse_up(point, MouseButton::Right, Default::default());
+            draw(cx);
+            // Check menu creation directly: headless drawing alone does not
+            // reproduce the desktop accessibility panic reliably.
+            let focus = cx.update(|window, cx| window.focused(cx));
+            assert!(focus.is_some(), "the target menu must actually open");
+            OPENED_NODE_MENUS.with(|menus| {
+                assert_eq!(&*menus.borrow(), &[expected.to_owned()]);
+            });
+            draw(cx);
+            assert_eq!(cx.update(|window, cx| window.focused(cx)), focus);
+        }
     }
 
     #[test]

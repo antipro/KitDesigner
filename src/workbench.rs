@@ -354,38 +354,24 @@ impl Workbench {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let (default_width, default_height) = default_component_size(node);
         let values = [
-            ("gap", "node.gap", node.props.gap.unwrap_or(12.), 0.),
-            (
-                "width",
-                "node.width",
-                node.props.width.unwrap_or(default_width),
-                20.,
-            ),
-            (
-                "height",
-                "node.height",
-                node.props.height.unwrap_or(default_height),
-                20.,
-            ),
-            (
-                "padding",
-                "node.padding",
-                node.props.padding.unwrap_or(8.),
-                0.,
-            ),
-            ("margin", "node.margin", node.props.margin.unwrap_or(0.), 0.),
+            ("gap", "node.gap", node.props.gap, 0.),
+            ("width", "node.width", node.props.width, 20.),
+            ("height", "node.height", node.props.height, 20.),
+            ("padding", "node.padding", node.props.padding, 0.),
+            ("margin", "node.margin", node.props.margin, 0.),
         ];
         for (key, storage, current, minimum) in values {
             let input_key = format!("{}::layout::{key}", node.id);
             if self.property_inputs.contains_key(&input_key) {
                 continue;
             }
+            let initial = current.map(|value| value.to_string()).unwrap_or_default();
+            let mut previous = initial.clone();
             let input = cx.new(|cx| {
                 InputState::new(window, cx)
-                    .default_value(current.to_string())
-                    .placeholder(key)
+                    .default_value(initial)
+                    .placeholder("Auto")
             });
             let observed_input = input.clone();
             let node_id = node.id.clone();
@@ -393,6 +379,11 @@ impl Workbench {
             let storage = storage.to_owned();
             let subscription = cx.observe(&observed_input, move |this, state, cx| {
                 let raw = state.read(cx).value().to_string();
+                // Focus, caret and layout notifications are not value edits.
+                if raw == previous {
+                    return;
+                }
+                previous = raw.clone();
                 if let Some(value) =
                     parse_property_input_value(&raw, "number", Some(minimum as f64), None)
                 {
@@ -2138,6 +2129,42 @@ mod tests {
         );
         assert!(is_descendant(&tree, "parent", "child"));
         assert!(!is_descendant(&tree, "child", "parent"));
+    }
+
+    #[std::prelude::v1::test]
+    fn inspecting_checkbox_does_not_write_fallback_dimensions() {
+        let mut test = gpui::TestAppContext::build(gpui::TestDispatcher::new(0), None);
+        test.update(gpui_component::init);
+        let mut view = None;
+        let (_, cx) = test.add_window_view(|window, cx| {
+            let workbench = cx.new(|cx| {
+                let mut workbench = Workbench::new(window, cx);
+                workbench
+                    .design
+                    .children
+                    .push(Node::catalog_component("check", "Checkbox"));
+                workbench.selected_node_id = "check".to_owned();
+                workbench
+            });
+            view = Some(workbench.clone());
+            gpui_component::Root::new(workbench, window, cx)
+        });
+        let view = view.unwrap();
+        cx.update(|window, cx| {
+            window.draw(cx).clear(cx);
+        });
+        cx.run_until_parked();
+        cx.update(|_, cx| {
+            let input = view.read(cx).property_inputs["check::layout::width"].clone();
+            input.update(cx, |_, cx| cx.notify());
+        });
+        cx.run_until_parked();
+        cx.update(|_, cx| {
+            let props = &view.read(cx).design.children[0].props;
+            assert_eq!(props.width, None);
+            assert_eq!(props.height, None);
+            assert_eq!(props.padding, None);
+        });
     }
 
     #[std::prelude::v1::test]
