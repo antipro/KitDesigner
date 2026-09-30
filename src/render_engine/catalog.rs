@@ -235,9 +235,14 @@ pub(crate) fn render_catalog_component(node: &Node) -> AnyElement {
             let text = value
                 .or_else(|| string_property("placeholder"))
                 .unwrap_or("Enter text…");
+            let height = node
+                .props
+                .height
+                .unwrap_or(rows * 24. + 16.)
+                .max(24.);
             let mut field = div()
                 .w(px(node.props.width.unwrap_or(240.)))
-                .h(px(rows * 24. + 16.))
+                .h(px(height))
                 .px_3()
                 .py_2()
                 .rounded(px(6.))

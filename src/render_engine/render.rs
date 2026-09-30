@@ -127,11 +127,14 @@ fn render_single_node(
     };
 
     let click_handler = make_click_handler(node.id.clone());
+    // Keep the selection overlay in the component's content box. The node
+    // wrapper may have designer padding; putting the overlay on that wrapper
+    // makes the highlight visibly drift away from the native control.
+    let mut content_frame = div().relative().flex_none().child(content);
     let mut wrapper = div()
         .id(format!("node-frame-{}", node.id))
         .min_w_0()
         .max_w_full()
-        .child(content)
         .capture_any_mouse_down(move |event, window, cx| click_handler(event, window, cx));
     if !is_root {
         let selected = node.id == selected_node_id;
@@ -139,6 +142,8 @@ fn render_single_node(
         let frame = div()
             .absolute()
             .inset_0()
+            .when_some(node.props.width, |this, width| this.w(px(width)))
+            .when_some(node.props.height, |this, height| this.h(px(height)))
             .border_1()
             .when(resizing, |this| this.border_dashed())
             .border_color(if selected {
@@ -149,8 +154,9 @@ fn render_single_node(
             .when(node.children.is_empty() && !selected, |this| {
                 this.hover(|this| this.border_color(rgb(0x94a3b8)))
             });
-        wrapper = wrapper.relative().child(frame);
+        content_frame = content_frame.child(frame);
     }
+    wrapper = wrapper.child(content_frame);
     if let Some(preview) = resize_preview.filter(|preview| preview.node_id == node.id) {
         wrapper = wrapper.relative().child(
             div()
