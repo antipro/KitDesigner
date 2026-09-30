@@ -1,13 +1,12 @@
 use gpui::{InteractiveElement, prelude::FluentBuilder, *};
 use gpui_component::{
-    Collapsible, Icon, IconName, InteractiveElementExt, Side, Sizable,
+    Collapsible, Icon, IconName, Side, Sizable,
     button::Button,
     combobox::{Combobox, ComboboxEvent, ComboboxState},
     h_flex,
     input::{Input, InputState},
     label::Label,
-    scroll::ScrollableElement,
-    scroll::{Scrollbar, ScrollbarAxis, ScrollbarMode},
+    scroll::{ScrollableElement, Scrollbar, ScrollbarAxis, ScrollbarMode},
     searchable_list::SearchableVec,
     separator::Separator,
     sidebar::{Sidebar, SidebarGroup, SidebarHeader, SidebarItem},
@@ -1934,9 +1933,10 @@ impl Render for Workbench {
                         div()
                             .id("properties-scroll-area")
                             .size_full()
+                            .min_w_0()
+                            .min_h_0()
                             .track_scroll(&self.properties_scroll_handle)
                             .overflow_scroll()
-                            .lock_scroll_axis()
                             .child(v_flex()
                             .flex_none()
                             .min_w(px(340.))
@@ -2062,15 +2062,15 @@ impl Render for Workbench {
                                     .child(div().text_xs().text_color(rgb(0x64748b)).child(value))
                             }))
                             }))
-                            .child(
-                                div().absolute().inset_0().child(
-                                    Scrollbar::new(&self.properties_scroll_handle)
-                                        .id("properties-scrollbars")
-                                        .axis(ScrollbarAxis::Both)
-                                        .mode(ScrollbarMode::Always)
-                                        .viewport_from_layout(),
-                                ),
-                            ),
+                    )
+                    .child(
+                        div().absolute().inset_0().child(
+                            Scrollbar::new(&self.properties_scroll_handle)
+                                .id("properties-scrollbars")
+                                .axis(ScrollbarAxis::Both)
+                                .mode(ScrollbarMode::Always)
+                                .viewport_from_layout(),
+                        ),
                     ),
             )
     }
