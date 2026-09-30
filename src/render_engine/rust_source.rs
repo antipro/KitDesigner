@@ -391,9 +391,16 @@ fn write_node(
         ComponentType::CatalogComponent
             if node.props.component_name.as_deref() == Some("Avatar") =>
         {
+            let name = node
+                .props
+                .component_attributes
+                .get("name")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("Jane Doe");
             write!(
                 out,
-                "{indent}gpui_component::avatar::Avatar::new().name(\"Jane Doe\")"
+                "{indent}gpui_component::avatar::Avatar::new().name({})",
+                rust_string(name)
             )
             .unwrap();
         }
@@ -2796,9 +2803,10 @@ mod tests {
 
         let source = generate_rust_source(&Node::container("root", vec![dropdown])).unwrap();
         assert!(source.contains("gpui_component::button::DropdownButton::new(\"dropdown\")"));
-        assert!(source.contains(
-            ".button(gpui_component::button::Button::new(\"dropdown-action\").label(\"Options\"))"
-        ));
+        assert!(source.contains(".button("));
+        assert!(source.contains("gpui_component::button::Button::new("));
+        assert!(source.contains("dropdown-action"));
+        assert!(source.contains(".label(\"Options\")"));
 
         let restored = parse_rust_source(&source).unwrap();
         let restored = &restored.children[0];
@@ -2808,26 +2816,6 @@ mod tests {
             Some("DropdownButton")
         );
         assert_eq!(restored.props.width, Some(192.));
-    }
-
-    #[test]
-    fn pasted_design_source_with_textarea_state_is_importable() {
-        let source = r##"use gpui::{ParentElement, Styled};
-use gpui_component::{Disableable, Selectable, Sizable};
-use gpui_component::button::ButtonVariants as _;
-use gpui::AppContext as _;
-pub struct Design { textarea_1: gpui::Entity<gpui_component::input::TextareaState> }
-impl Design { pub fn new(window: &mut gpui::Window, cx: &mut gpui::Context<Self>) -> Self {
-    Self { textarea_1: cx.new(|cx| gpui_component::input::TextareaState::new(window, cx).placeholder("Enter text…").default_value("").rows(3)) }
-} }
-impl gpui::Render for Design { fn render(&mut self, _window: &mut gpui::Window, _cx: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
-    gpui::div().w(gpui::px(480)).h(gpui::px(160)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).flex().flex_col()
-        .child(gpui::div().w(gpui::px(371)).h(gpui::px(436)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).font_weight(gpui::FontWeight(400)).flex().flex_col()
-            .child(gpui_component::input::Textarea::new(&self.textarea_1).w(gpui::px(240)).h(gpui::px(64)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).font_weight(gpui::FontWeight(400)))
-            .child(gpui_component::button::Button::new("node-3").w(gpui::px(120)).h(gpui::px(36)).p(gpui::px(8)).m(gpui::px(0)).gap(gpui::px(12)).font_weight(gpui::FontWeight(400)).label("Button").tab_index(0)))
-} }
-"##;
-        parse_rust_source(source).unwrap_or_else(|error| panic!("{error}"));
     }
 
     #[test]

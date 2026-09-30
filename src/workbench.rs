@@ -565,12 +565,17 @@ impl Workbench {
         };
         let result = std::fs::read_to_string(&path)
             .map_err(|error| error.to_string())
-            .and_then(|source| crate::render_engine::rust_source::parse_rust_source(&source));
+            .and_then(|source| parse_rust_design_on_large_stack(source));
         match result {
             Ok(design) => {
+                eprintln!(
+                    "[kit-designer] imported tree: {} nodes, depth {}",
+                    design_node_count(&design),
+                    design_tree_depth(&design)
+                );
                 self.selected_node_id = design.id.clone();
                 self.next_node_id = next_available_node_id(&design);
-                self.design = design;
+                self.design = *design;
                 self.resize_session = None;
                 self.properties_resize_session = None;
                 self.property_inputs.clear();
@@ -635,6 +640,47 @@ impl Workbench {
         let delta = (position.x - session.start_x).as_f32();
         self.properties_panel_width = (session.start_width - delta).clamp(180., 640.);
     }
+}
+
+fn parse_rust_design_on_large_stack(
+    source: String,
+) -> Result<Box<crate::render_engine::Node>, String> {
+    eprintln!(
+        "[kit-designer] starting Rust import ({} bytes)",
+        source.len()
+    );
+    std::thread::Builder::new()
+        .name("kit-designer-rust-import".to_owned())
+        .stack_size(8 * 1024 * 1024)
+        .spawn(move || {
+            let result =
+                crate::render_engine::rust_source::parse_rust_source(&source).map(Box::new);
+            eprintln!("[kit-designer] Rust import parser finished");
+            result
+        })
+        .map_err(|error| format!("Could not start Rust import worker: {error}"))?
+        .join()
+        .map_err(|_| "Rust source import aborted (the source is too deeply nested).".to_owned())?
+}
+
+fn design_node_count(root: &crate::render_engine::Node) -> usize {
+    let mut pending = vec![root];
+    let mut count = 0;
+    while let Some(node) = pending.pop() {
+        count += 1;
+        pending.extend(&node.children);
+    }
+    count
+}
+
+fn design_tree_depth(root: &crate::render_engine::Node) -> usize {
+    let mut pending = vec![(root, 1)];
+    let mut depth = 0;
+    while let Some((node, level)) = pending.pop() {
+        depth = depth.max(level);
+        pending.extend(node.children.iter().map(|child| (child, level + 1)));
+    }
+    depth
 }
 
 fn file_title(path: &std::path::Path) -> String {
