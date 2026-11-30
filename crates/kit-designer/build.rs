@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=../../assets/icons/KitDesigner.ico");
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos")
         && let Ok(out_dir) = std::env::var("OUT_DIR")
@@ -19,6 +20,8 @@ fn main() {
   <string>com.kitdesigner.app</string>
   <key>CFBundleExecutable</key>
   <string>kit-designer</string>
+  <key>CFBundleIconFile</key>
+  <string>KitDesigner</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleVersion</key>
@@ -35,5 +38,18 @@ fn main() {
             "cargo:rustc-link-arg-bin=kit-designer=-Wl,-sectcreate,__TEXT,__info_plist,{}",
             plist_path.display()
         );
+    }
+
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        let mut res = winresource::WindowsResource::new();
+        res.set_icon("../../assets/icons/KitDesigner.ico")
+            .set("ProductName", "Kit Designer")
+            .set(
+                "FileDescription",
+                "Kit Designer - Visual GXML UI Designer for gpui-kit",
+            )
+            .set("OriginalFilename", "kit-designer.exe");
+        res.compile()
+            .expect("compile Windows application icon and metadata resource");
     }
 }

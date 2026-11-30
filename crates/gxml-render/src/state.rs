@@ -673,17 +673,29 @@ impl StateStore {
 
     fn sync_list(&mut self, key: &str, node: &GxmlNode, window: &mut Window, cx: &mut App) {
         let delegate = GxmlListDelegate::from_node(node);
+        let measure_row = delegate
+            .items
+            .iter()
+            .position(|item| item.subtitle.is_some())
+            .unwrap_or(0);
         if let Some((entity, cached)) = self.lists.get_mut(key) {
             if *cached != delegate {
                 *cached = delegate.clone();
                 entity.update(cx, |state, cx| {
                     *state.delegate_mut() = delegate;
+                    state.set_item_to_measure_index(IndexPath::default().row(measure_row), window, cx);
                     cx.notify();
                 });
             }
             return;
         }
-        let entity = cx.new(|cx| ListState::new(delegate.clone(), window, cx));
+        let entity = cx.new(|cx| {
+            let mut state = ListState::new(delegate.clone(), window, cx);
+            if measure_row > 0 {
+                state.set_item_to_measure_index(IndexPath::default().row(measure_row), window, cx);
+            }
+            state
+        });
         self.lists.insert(key.to_owned(), (entity, delegate));
     }
 

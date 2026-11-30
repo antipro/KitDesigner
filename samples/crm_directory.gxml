@@ -1,14 +1,14 @@
 <Gxml version="1" controller="CrmDirectoryController">
   <VStack id="root" w="full" h="full" p="16" gap="12" bg="$background">
-    <HStack w="full" justify="between" items="center">
+    <HStack w="full" justify="between" items="center" flex_wrap="true" gap="8">
       <HStack gap="10" items="center">
         <Icon icon="Building2" color="$indigo" />
         <Label label="Enterprise Accounts" text_size="18" font_weight="700" />
         <Tag label="128 Active" variant="success" />
       </HStack>
       <HStack gap="8" items="center">
-        <Input id="crm_search" placeholder="Search company or owner..." w="175" size="small" cleanable="true" />
-        <Combobox id="stage_filter" placeholder="All stages" w="130" size="small">
+        <Input id="crm_search" placeholder="Search accounts..." w="170" flex_shrink_0="true" size="small" cleanable="true" />
+        <Combobox id="stage_filter" placeholder="All stages" w="125" size="small">
           <Item value="all" label="All Stages" />
           <Item value="renewal" label="Renewal Due" />
           <Item value="expansion" label="Expansion" />
@@ -18,7 +18,7 @@
     </HStack>
 
     <Resizable id="crm_split" axis="horizontal" w="full" flex_1="true">
-      <ResizablePanel size="205">
+      <ResizablePanel size="235" fixed="true">
         <VStack w="full" h="full" p="8" gap="8">
           <Label label="ACCOUNTS" text_size="11" font_weight="700" text_color="$muted_foreground" />
           <List id="account_list" w="full" flex_1="true">

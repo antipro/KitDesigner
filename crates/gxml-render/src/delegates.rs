@@ -148,10 +148,29 @@ impl ListDelegate for GxmlListDelegate {
     ) -> Option<Self::Item> {
         let entry = self.items.get(ix.row)?;
         let selected = self.selected == Some(ix);
-        let mut content = div().flex().flex_col().child(entry.title.clone());
+        let mut content = div()
+            .w_full()
+            .min_w_0()
+            .overflow_hidden()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .w_full()
+                    .min_w_0()
+                    .overflow_hidden()
+                    .whitespace_nowrap()
+                    .truncate()
+                    .child(entry.title.clone()),
+            );
         if let Some(sub) = &entry.subtitle {
             content = content.child(
                 div()
+                    .w_full()
+                    .min_w_0()
+                    .overflow_hidden()
+                    .whitespace_nowrap()
+                    .truncate()
                     .text_xs()
                     .text_color(cx.theme().muted_foreground)
                     .child(sub.clone()),
@@ -159,6 +178,8 @@ impl ListDelegate for GxmlListDelegate {
         }
         Some(
             ListItem::new(ix)
+                .max_w_full()
+                .overflow_hidden()
                 .selected(selected)
                 .disabled(entry.disabled)
                 .child(content),

@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/icons/KitDesigner.png" alt="Kit Designer icon" width="72" />
+</p>
+
 # Kit Designer
 
 GXML runtime render engine and SceneBuilder-style visual UI designer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.11.0**.
@@ -89,3 +93,7 @@ cargo test --workspace
 ```
 
 See [docs/CHANGELOG.md](docs/CHANGELOG.md) for the full release history and recent changes.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

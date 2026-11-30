@@ -178,6 +178,13 @@ mod tests {
         );
     }
 
+    fn lock_i18n_test() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::OnceLock<std::sync::Mutex<()>> = std::sync::OnceLock::new();
+        LOCK.get_or_init(|| std::sync::Mutex::new(()))
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+    }
+
     #[test]
     fn tree_mutations_insert_wrap_duplicate_move_and_delete_safely() {
         let mut doc = GxmlDocument::default();
@@ -486,7 +493,8 @@ mod tests {
         .unwrap();
 
         let mut vcx = gpui_kit::VisualTestContext::from_window(handle, cx);
-        let (root_uid, detail_uid, table_uid, cal_uid, alert_uid) = cx.read(|cx| {
+        let (root_uid, detail_uid, table_uid, cal_uid, alert_uid, list_uid, search_uid) =
+            cx.read(|cx| {
             let wb = workbench.read(cx);
             assert!(
                 wb.runtime.last_unknown_tags().is_empty(),
@@ -499,6 +507,8 @@ mod tests {
                 wb.runtime.document.find_by_id("contracts_table").unwrap().uid,
                 wb.runtime.document.find_by_id("renewal_cal").unwrap().uid,
                 wb.runtime.document.find_by_id("crm_alert").unwrap().uid,
+                wb.runtime.document.find_by_id("account_list").unwrap().uid,
+                wb.runtime.document.find_by_id("crm_search").unwrap().uid,
             )
         });
 
@@ -507,12 +517,33 @@ mod tests {
         let table_sel: &'static str = format!("designer-frame-{table_uid}").leak();
         let cal_sel: &'static str = format!("designer-frame-{cal_uid}").leak();
         let alert_sel: &'static str = format!("designer-frame-{alert_uid}").leak();
+        let list_sel: &'static str = format!("designer-frame-{list_uid}").leak();
+        let search_sel: &'static str = format!("designer-frame-{search_uid}").leak();
 
         let root_b = vcx.debug_bounds(root_sel).expect("root bounds");
         let detail_b = vcx.debug_bounds(detail_sel).expect("detail body bounds");
         let table_b = vcx.debug_bounds(table_sel).expect("contracts_table bounds");
         let cal_b = vcx.debug_bounds(cal_sel).expect("renewal_cal bounds");
         let alert_b = vcx.debug_bounds(alert_sel).expect("crm_alert bounds");
+        let list_b = vcx.debug_bounds(list_sel).expect("account_list bounds");
+        let search_b = vcx.debug_bounds(search_sel).expect("crm_search bounds");
+
+        assert!(
+            list_b.size.width >= px(200.),
+            "account_list sidebar ({:?}) should stay wide enough for company names",
+            list_b
+        );
+        assert!(
+            list_b.origin.y <= detail_b.origin.y + px(50.),
+            "account_list sidebar ({:?}) should align near top of split panel ({:?}), not float vertically centered",
+            list_b,
+            detail_b
+        );
+        assert!(
+            search_b.size.width >= px(165.),
+            "crm_search input ({:?}) must not be crushed below 165px",
+            search_b
+        );
 
         assert!(
             detail_b.right() <= root_b.right() + px(2.),
@@ -1448,6 +1479,11 @@ mod tests {
             let info_plist =
                 std::fs::read_to_string(bundle_dir.join("Contents/Info.plist")).unwrap();
             assert!(info_plist.contains("<string>Kit Designer</string>"));
+            assert!(info_plist.contains("<key>CFBundleIconFile</key>"));
+            assert!(info_plist.contains("<string>KitDesigner</string>"));
+            assert!(bundle_dir
+                .join("Contents/Resources/KitDesigner.icns")
+                .is_file());
         }
 
         let _ = std::fs::remove_dir_all(&temp_dir);
@@ -1456,11 +1492,14 @@ mod tests {
         let plist = file_assoc::macos_wrapper_plist(exe);
         assert!(plist.contains("com.kitdesigner.app"));
         assert!(plist.contains("<string>Kit Designer</string>"));
+        assert!(plist.contains("<key>CFBundleIconFile</key>"));
+        assert!(plist.contains("<string>KitDesigner</string>"));
         assert!(plist.contains("<string>gxml</string>"));
         assert!(plist.contains("<string>kit-designer</string>"));
 
         let desktop = file_assoc::linux_desktop_entry(exe);
         assert!(desktop.contains("Name=Kit Designer"));
+        assert!(desktop.contains("Icon=kit-designer"));
         assert!(desktop.contains("MimeType=application/x-gxml;"));
         assert!(desktop.contains("/opt/KitDesigner/kit-designer"));
 
@@ -1482,6 +1521,7 @@ mod tests {
 
     #[gpui_kit::test]
     fn prefs_window_opens_lists_13_languages_and_switches_i18n(cx: &mut TestAppContext) {
+        let _lang_guard = lock_i18n_test();
         cx.update(|cx| {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
@@ -1569,6 +1609,7 @@ mod tests {
     #[gpui_kit::test]
     fn workbench_applies_and_snapshots_startup_config(cx: &mut TestAppContext) {
         use gpui_kit::component::ActiveTheme as _;
+        let _lang_guard = lock_i18n_test();
 
         cx.update(|cx| {
             i18n::set_language(i18n::Language::En);
@@ -1634,6 +1675,7 @@ mod tests {
     fn mac_menus_register_about_and_prefs_and_global_actions_work_from_any_window(
         cx: &mut TestAppContext,
     ) {
+        let _lang_guard = lock_i18n_test();
         cx.update(|cx| {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
@@ -1751,6 +1793,7 @@ mod tests {
 
     #[gpui_kit::test]
     fn inspector_copy_and_paste_matched_buttons_apply_props_layout_style(cx: &mut TestAppContext) {
+        let _lang_guard = lock_i18n_test();
         cx.update(|cx| {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
@@ -1833,6 +1876,7 @@ mod tests {
     fn context_menu_right_click_duplicates_and_deletes_in_workbench_and_outline(
         cx: &mut TestAppContext,
     ) {
+        let _lang_guard = lock_i18n_test();
         cx.update(|cx| {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
@@ -2027,6 +2071,7 @@ mod tests {
 
     #[gpui_kit::test]
     fn open_dropdown_lists_recent_files_and_prefs_updates_limit(cx: &mut TestAppContext) {
+        let _lang_guard = lock_i18n_test();
         cx.update(|cx| {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);

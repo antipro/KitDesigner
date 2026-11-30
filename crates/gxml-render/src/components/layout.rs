@@ -221,6 +221,9 @@ fn render_resizable(
             if let Some(sz) = child.attr_f32(&["size", "w", "width"]) {
                 panel = panel.size(px(sz));
             }
+            if child.attr_bool(&["fixed"]).unwrap_or(false) {
+                panel = panel.fixed();
+            }
             if child.tag.eq_ignore_ascii_case("ResizablePanel") {
                 let inner_children = render_all_children(child, &child_path, render_child, window, cx);
                 panel = panel.child(
@@ -238,13 +241,12 @@ fn render_resizable(
         }
     }
 
-    apply_common_style(
-        div().w_full().min_h(px(140.)).child(group),
-        node,
-        cx,
-        ctx.include_margin,
-    )
-    .into_any_element()
+    let host = v_flex()
+        .w_full()
+        .min_h(px(140.))
+        .min_w_0()
+        .child(group);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
 fn parse_row_height_rems(raw: Option<&str>) -> Option<Rems> {

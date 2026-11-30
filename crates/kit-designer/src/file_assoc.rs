@@ -48,6 +48,8 @@ pub fn macos_wrapper_plist(exe: &Path) -> String {
   <string>Kit Designer</string>
   <key>CFBundleExecutable</key>
   <string>{exe_name}</string>
+  <key>CFBundleIconFile</key>
+  <string>KitDesigner</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleVersion</key>
@@ -61,6 +63,8 @@ pub fn macos_wrapper_plist(exe: &Path) -> String {
       <string>GXML UI Document</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>KitDesigner</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeExtensions</key>
@@ -101,6 +105,22 @@ pub fn macos_wrapper_plist(exe: &Path) -> String {
 }
 
 #[cfg(unix)]
+const MACOS_ICON_ICNS: &[u8] = include_bytes!("../../../assets/icons/KitDesigner.icns");
+
+#[cfg(unix)]
+fn write_macos_bundle_icon(contents_dir: &Path) -> Result<(), String> {
+    let resources_dir = contents_dir.join("Resources");
+    std::fs::create_dir_all(&resources_dir)
+        .map_err(|e| format!("Failed to create app bundle Resources directory: {e}"))?;
+    let icon_path = resources_dir.join("KitDesigner.icns");
+    if std::fs::read(&icon_path).ok().as_deref() != Some(MACOS_ICON_ICNS) {
+        std::fs::write(&icon_path, MACOS_ICON_ICNS)
+            .map_err(|e| format!("Failed to write KitDesigner.icns: {e}"))?;
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
 pub fn prepare_macos_app_bundle(bundle_dir: &Path, exe: &Path) -> Result<PathBuf, String> {
     use std::os::unix::fs::PermissionsExt as _;
 
@@ -119,6 +139,7 @@ pub fn prepare_macos_app_bundle(bundle_dir: &Path, exe: &Path) -> Result<PathBuf
         std::fs::write(&plist_path, plist_content)
             .map_err(|e| format!("Failed to write Info.plist: {e}"))?;
     }
+    write_macos_bundle_icon(&contents_dir)?;
 
     let bundled_exe = macos_dir.join(exe_name);
     let _ = std::fs::remove_file(&bundled_exe);
@@ -133,7 +154,7 @@ pub fn prepare_macos_app_bundle(bundle_dir: &Path, exe: &Path) -> Result<PathBuf
 
 pub fn linux_desktop_entry(exe: &Path) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName=Kit Designer\nComment=GXML Visual UI Designer for gpui-kit\nExec=\"{}\" %f\nTerminal=false\nCategories=Development;GUIDesigner;\nMimeType=application/x-gxml;\n",
+        "[Desktop Entry]\nType=Application\nName=Kit Designer\nComment=GXML Visual UI Designer for gpui-kit\nExec=\"{}\" %f\nIcon=kit-designer\nTerminal=false\nCategories=Development;GUIDesigner;\nMimeType=application/x-gxml;\n",
         exe.display()
     )
 }
@@ -273,6 +294,7 @@ fn register_gxml_association_impl(exe: &Path) -> Result<String, String> {
             .map_err(|e| format!("Failed to chmod app launcher: {e}"))?;
         std::fs::write(contents.join("Info.plist"), macos_wrapper_plist(target_exe))
             .map_err(|e| format!("Failed to write Info.plist: {e}"))?;
+        write_macos_bundle_icon(&contents)?;
         bundle
     };
 
@@ -390,12 +412,75 @@ fn check_gxml_association_impl(_exe: &Path) -> AssocStatus {
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const LINUX_PNG_ICONS: &[(&str, &[u8])] = &[
+    (
+        "16x16",
+        include_bytes!("../../../assets/icons/hicolor/16x16/apps/kit-designer.png"),
+    ),
+    (
+        "32x32",
+        include_bytes!("../../../assets/icons/hicolor/32x32/apps/kit-designer.png"),
+    ),
+    (
+        "48x48",
+        include_bytes!("../../../assets/icons/hicolor/48x48/apps/kit-designer.png"),
+    ),
+    (
+        "128x128",
+        include_bytes!("../../../assets/icons/hicolor/128x128/apps/kit-designer.png"),
+    ),
+    (
+        "256x256",
+        include_bytes!("../../../assets/icons/hicolor/256x256/apps/kit-designer.png"),
+    ),
+    (
+        "512x512",
+        include_bytes!("../../../assets/icons/hicolor/512x512/apps/kit-designer.png"),
+    ),
+];
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const LINUX_SVG_ICON: &[u8] =
+    include_bytes!("../../../assets/icons/hicolor/scalable/apps/kit-designer.svg");
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn linux_icon_targets(data_home: &Path) -> Vec<(PathBuf, &'static [u8])> {
+    let hicolor = data_home.join("icons/hicolor");
+    let mut targets = Vec::with_capacity(LINUX_PNG_ICONS.len() * 2 + 2);
+    for &(size, bytes) in LINUX_PNG_ICONS {
+        targets.push((hicolor.join(size).join("apps/kit-designer.png"), bytes));
+        targets.push((
+            hicolor.join(size).join("mimetypes/application-x-gxml.png"),
+            bytes,
+        ));
+    }
+    targets.push((
+        hicolor.join("scalable/apps/kit-designer.svg"),
+        LINUX_SVG_ICON,
+    ));
+    targets.push((
+        hicolor.join("scalable/mimetypes/application-x-gxml.svg"),
+        LINUX_SVG_ICON,
+    ));
+    targets
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 fn register_gxml_association_impl(exe: &Path) -> Result<String, String> {
     let data_home = xdg_data_home().ok_or("Could not resolve XDG_DATA_HOME / HOME")?;
     let mime_dir = data_home.join("mime/packages");
     let apps_dir = data_home.join("applications");
     std::fs::create_dir_all(&mime_dir).map_err(|e| format!("Failed to create mime dir: {e}"))?;
     std::fs::create_dir_all(&apps_dir).map_err(|e| format!("Failed to create apps dir: {e}"))?;
+
+    for (icon_path, bytes) in linux_icon_targets(&data_home) {
+        if let Some(parent) = icon_path.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("Failed to create icon dir {}: {e}", parent.display()))?;
+        }
+        std::fs::write(&icon_path, bytes)
+            .map_err(|e| format!("Failed to write icon {}: {e}", icon_path.display()))?;
+    }
 
     let mime_file = mime_dir.join("kitdesigner-gxml.xml");
     let desktop_file = apps_dir.join("kit-designer.desktop");
@@ -404,6 +489,10 @@ fn register_gxml_association_impl(exe: &Path) -> Result<String, String> {
     std::fs::write(&desktop_file, linux_desktop_entry(exe))
         .map_err(|e| format!("Failed to write desktop entry: {e}"))?;
 
+    let _ = std::process::Command::new("gtk-update-icon-cache")
+        .args(["-f", "-t"])
+        .arg(data_home.join("icons/hicolor"))
+        .output();
     let _ = std::process::Command::new("update-mime-database")
         .arg(data_home.join("mime"))
         .output();
@@ -424,6 +513,13 @@ fn unregister_gxml_association_impl() -> Result<String, String> {
         let apps_dir = data_home.join("applications");
         let _ = std::fs::remove_file(mime_dir.join("packages/kitdesigner-gxml.xml"));
         let _ = std::fs::remove_file(apps_dir.join("kit-designer.desktop"));
+        for (icon_path, _) in linux_icon_targets(&data_home) {
+            let _ = std::fs::remove_file(icon_path);
+        }
+        let _ = std::process::Command::new("gtk-update-icon-cache")
+            .args(["-f", "-t"])
+            .arg(data_home.join("icons/hicolor"))
+            .output();
         let _ = std::process::Command::new("update-mime-database")
             .arg(&mime_dir)
             .output();

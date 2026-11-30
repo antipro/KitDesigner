@@ -3,7 +3,11 @@ name = "gxml-render"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+readme = "README.md"
 description = "GXML (XML) declarative UI render engine for gpui-kit 0.11.0"
+keywords = ["gpui", "gpui-kit", "xml", "ui", "gui"]
+categories = ["gui"]
 
 [dependencies]
 gpui-kit.workspace = true

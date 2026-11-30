@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="48" y1="36" x2="464" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="cyanCard" x1="208" y1="126" x2="410" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="mintCard" x1="208" y1="262" x2="300" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="violetCard" x1="318" y1="262" x2="410" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+
+  <!-- Base Rounded Tile -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bgGrad)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="106.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3"/>
+
+  <!-- Subtle Blueprint Grid Lines -->
+  <g stroke="#E0F2FE" stroke-opacity="0.16" stroke-width="2">
+    <line x1="128" y1="56" x2="128" y2="456"/>
+    <line x1="256" y1="56" x2="256" y2="456"/>
+    <line x1="384" y1="56" x2="384" y2="456"/>
+    <line x1="56" y1="128" x2="456" y2="128"/>
+    <line x1="56" y1="256" x2="456" y2="256"/>
+    <line x1="56" y1="384" x2="456" y2="384"/>
+  </g>
+
+  <!-- Snap Guides Around Primary Block -->
+  <g stroke="#67E8F9" stroke-opacity="0.72" stroke-width="2.5" stroke-dasharray="7 6">
+    <line x1="196" y1="78" x2="196" y2="434"/>
+    <line x1="422" y1="78" x2="422" y2="434"/>
+    <line x1="78" y1="114" x2="434" y2="114"/>
+  </g>
+
+  <!-- Frosted Sidebar Canvas Panel -->
+  <g filter="url(#cardShadow)">
+    <rect x="92" y="114" width="90" height="284" rx="22" fill="#F8FAFC" fill-opacity="0.94"/>
+    <rect x="112" y="142" width="50" height="14" rx="7" fill="#6366F1"/>
+    <rect x="112" y="176" width="50" height="12" rx="6" fill="#CBD5E1"/>
+    <rect x="112" y="204" width="38" height="12" rx="6" fill="#CBD5E1"/>
+    <rect x="112" y="232" width="46" height="12" rx="6" fill="#94A3B8"/>
+    <rect x="112" y="346" width="50" height="24" rx="8" fill="#E0E7FF"/>
+  </g>
+
+  <!-- Cyan Header Block With Snap Handles -->
+  <g filter="url(#cardShadow)">
+    <rect x="206" y="122" width="208" height="114" rx="24" fill="url(#cyanCard)" stroke="#E0F2FE" stroke-opacity="0.75" stroke-width="2.5"/>
+    <rect x="230" y="148" width="84" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="230" y="176" width="142" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.55"/>
+    <rect x="230" y="198" width="98" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.4"/>
+  </g>
+
+  <!-- Selection Corner Handles on Cyan Block -->
+  <g fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5">
+    <rect x="198" y="114" width="14" height="14" rx="3.5"/>
+    <rect x="408" y="114" width="14" height="14" rx="3.5"/>
+    <rect x="198" y="230" width="14" height="14" rx="3.5"/>
+    <rect x="408" y="230" width="14" height="14" rx="3.5"/>
+  </g>
+
+  <!-- Emerald & Violet Bottom Blocks -->
+  <g filter="url(#cardShadow)">
+    <rect x="206" y="262" width="94" height="136" rx="24" fill="url(#mintCard)" stroke="#D1FAE5" stroke-opacity="0.65" stroke-width="2"/>
+    <circle cx="238" cy="296" r="14" fill="#FFFFFF" fill-opacity="0.88"/>
+    <rect x="224" y="328" width="58" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.75"/>
+    <rect x="224" y="348" width="42" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.5"/>
+
+    <rect x="320" y="262" width="94" height="136" rx="24" fill="url(#violetCard)" stroke="#EDE9FE" stroke-opacity="0.65" stroke-width="2"/>
+    <rect x="338" y="286" width="58" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.28"/>
+    <rect x="338" y="344" width="58" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.8"/>
+    <rect x="338" y="364" width="38" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.5"/>
+  </g>
+</svg>

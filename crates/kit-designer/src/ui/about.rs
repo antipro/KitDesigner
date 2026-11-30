@@ -1,18 +1,27 @@
 use crate::catalog::catalog;
 use crate::i18n::tr;
-use gpui_kit::assets::IconName as AssetIconName;
 use gpui_kit::component::{
-    ActiveTheme as _, Icon, Sizable as _, StyledExt as _, TitleBar, h_flex, v_flex,
+    ActiveTheme as _, Sizable as _, StyledExt as _, TitleBar, h_flex, v_flex,
     button::{Button, ButtonVariants as _},
     description_list::DescriptionList,
     link::Link,
     tag::Tag,
 };
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext as _, Bounds, Context, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, Styled as _, TitlebarOptions, Window, WindowBounds,
-    WindowOptions, div, open_window, px, size,
+    AnyWindowHandle, App, AppContext as _, Bounds, Context, Image, ImageFormat,
+    InteractiveElement as _, IntoElement, ObjectFit, ParentElement as _, Render, Styled as _,
+    StyledImage as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, img,
+    open_window, px, size,
 };
+use std::sync::{Arc, OnceLock};
+
+const APP_ICON_PNG: &[u8] = include_bytes!("../../../../assets/icons/KitDesigner.png");
+
+fn app_icon_image() -> Arc<Image> {
+    static ICON: OnceLock<Arc<Image>> = OnceLock::new();
+    ICON.get_or_init(|| Arc::new(Image::from_bytes(ImageFormat::Png, APP_ICON_PNG.to_vec())))
+        .clone()
+}
 
 /// Dedicated About window view displaying application metadata, license, and links.
 pub struct AboutView;
@@ -52,20 +61,10 @@ impl Render for AboutView {
                                     .gap_3()
                                     .items_center()
                                     .child(
-                                        div()
-                                            .size(px(48.))
+                                        img(app_icon_image())
+                                            .size(px(56.))
                                             .rounded(cx.theme().radius_lg)
-                                            .bg(cx.theme().primary.opacity(0.12))
-                                            .border_1()
-                                            .border_color(cx.theme().primary.opacity(0.3))
-                                            .flex()
-                                            .items_center()
-                                            .justify_center()
-                                            .child(
-                                                Icon::new(AssetIconName::LayoutDashboard)
-                                                    .large()
-                                                    .text_color(cx.theme().primary),
-                                            ),
+                                            .object_fit(ObjectFit::Contain),
                                     )
                                     .child(
                                         v_flex()

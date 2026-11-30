@@ -34,6 +34,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Sample Gallery & CI**
   - Added 10 curated GXML sample layouts under [`samples/`](../samples).
   - Added multi-OS GitHub Actions workflow ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) running tests and builds on `macos-latest`, `ubuntu-latest`, and `windows-latest`.
+- **Cross-Platform Application Icons**
+  - Designed and packaged Kit Designer app icons in [`assets/icons/`](../assets/icons): macOS `.icns` ([`KitDesigner.icns`](../assets/icons/KitDesigner.icns)), Windows multi-resolution `.ico` ([`KitDesigner.ico`](../assets/icons/KitDesigner.ico)), Linux XDG `hicolor` PNG/SVG theme icons ([`hicolor/`](../assets/icons/hicolor)), and [`KitDesigner.png`](../assets/icons/KitDesigner.png).
+  - Wired `KitDesigner.icns` into macOS bundle metadata ([`build.rs`](../crates/kit-designer/build.rs) & [`file_assoc.rs`](../crates/kit-designer/src/file_assoc.rs)), `KitDesigner.ico` + PE metadata into Windows binaries via `winresource`, XDG `hicolor` app & MIME icons on Linux, and the embedded icon in the About dialog ([`ui/about.rs`](../crates/kit-designer/src/ui/about.rs)) and [`README.md`](../README.md).
+- **Apache License 2.0 & `gxml-render` Crate Release Metadata**
+  - Added canonical Apache License 2.0 files ([`LICENSE`](../LICENSE), [`crates/gxml-render/LICENSE`](../crates/gxml-render/LICENSE)), [`crates/gxml-render/README.md`](../crates/gxml-render/README.md), and `crates.io` package metadata on [`gxml-render`](../crates/gxml-render/Cargo.toml).
 
 ### Changed
 
@@ -49,6 +54,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fixed `GridLayout` 3-column auto-flow and sizing so cards flow cleanly side-by-side without vertical overlap in [Kanban Project Grid](../samples/project_kanban_grid.gxml).
 - Fixed missing `<SidebarHeader>`, `<SidebarGroup>`, `<SidebarMenu>`, `<SidebarMenuItem>`, and `<SidebarFooter>` support causing `"Unknown GXML tag"` errors in [AI Chat Studio](../samples/ai_chat_workspace.gxml), as well as `<InputGroupAddon>` / `<InputGroupText>` handling in [Onboarding Wizard](../samples/onboarding_wizard.gxml).
 - Added `.min_w_0()`, `.min_h_0()`, and `.overflow_hidden()` constraints on `ResizablePanel`, `TabBar`, `DataTable`, and `flex_1` containers, and redesigned [CRM Directory](../samples/crm_directory.gxml) to eliminate right-edge overflow and clipping at `1280×800`.
+- Fixed `<List>` row text wrapping/overlapping across fixed-height virtualized rows by truncating single-line item titles/subtitles in [`delegates.rs`](../crates/gxml-render/src/delegates.rs), sizing subtitle-bearing lists accurately in [`state.rs`](../crates/gxml-render/src/state.rs), adding `fixed="true"` + flex-column sizing to `<Resizable>` / `<ResizablePanel>` in [`layout.rs`](../crates/gxml-render/src/components/layout.rs), and widening the Accounts sidebar & search input constraints in [CRM Directory](../samples/crm_directory.gxml).
 - Fixed re-entrant GPUI entity borrow when opening Preferences directly from the Workbench toolbar.
 
 ### Testing
