@@ -43,7 +43,12 @@ pub(super) fn render(node: &Node, _children: Vec<AnyElement>) -> AnyElement {
         if disabled {
             input = input.opacity(0.65);
         }
-        let mut container = div().v_flex().gap_1().w(px(240.));
+        let mut container = div()
+            .v_flex()
+            .gap_1()
+            .w_full()
+            .min_w(px(0.))
+            .flex_shrink_1();
         if let Some(label) = string_property("label") {
             container = container.child(Label::new(label));
         }
