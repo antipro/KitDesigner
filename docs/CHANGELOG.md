@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to **Kit Designer** (`kit-designer`) and the **GXML Runtime Engine** (`gxml-render`) are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+> [!NOTE]
+> Major workspace restructuring migrating the codebase from a single-crate prototype on `gpui-kit 0.10.0` to a modular multi-crate Rust workspace on **`gpui-kit 0.11.0`** (`edition = "2024"`, Rust `1.100.0`).
+
+### Added
+
+- **Workspace Architecture & Standalone Example**
+  - Split project into [`crates/gxml-render`](../crates/gxml-render/Cargo.toml) (`gxml_render`) and [`crates/kit-designer`](../crates/kit-designer/Cargo.toml) (`kit_designer`), pinned via [`rust-toolchain.toml`](../rust-toolchain.toml) (`1.100.0`).
+  - Added standalone example project [`examples/counter_app`](../examples/counter_app/Cargo.toml) demonstrating `gxml-render` + `GxmlController` action bindings against [`ui/counter.gxml`](../examples/counter_app/ui/counter.gxml).
+- **Preferences, Persistence & Logging**
+  - Added dedicated Preferences window ([`ui/prefs.rs`](../crates/kit-designer/src/ui/prefs.rs)) and About window ([`ui/about.rs`](../crates/kit-designer/src/ui/about.rs)).
+  - Added cross-platform `.gxml` default-application registration ([`file_assoc.rs`](../crates/kit-designer/src/file_assoc.rs)) supporting macOS LaunchServices, Windows `HKCU` Registry, and Linux XDG MIME / `.desktop` entries.
+  - Added persistent configuration & logs under `~/.kit-designer/` (`~/.kit-designer/config.properties` with legacy `prefs.json` migration in [`prefs.rs`](../crates/kit-designer/src/prefs.rs), and UTC timestamped logs in `~/.kit-designer/logs/kit-designer.log` via [`logger.rs`](../crates/kit-designer/src/logger.rs)).
+- **13-Language Localization (`i18n`)**
+  - Added runtime locale switching across 13 languages ([`i18n.rs`](../crates/kit-designer/src/i18n.rs)):
+    `English`, `Français`, `Deutsch`, `Español`, `Italiano`, `Português`, `Русский`, `العربية`, `Türkçe`, `日本語`, `한국어`, `简体中文`, and `繁體中文` (`zh-TW`, including Traditional Chinese alias matching).
+- **Open Recent Dropdown & History Limit**
+  - Turned toolbar **Open** into a split `DropdownButton` ([`workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)) with recent `.gxml` files, **Open File…**, and **Clear Recent Files**, while preserving one-click Open.
+  - Added configurable recent-files limit (`0–50`, default `10`) in Preferences, synced live to the Open menu and stored as `recent_files_limit` / `recent_file.*` in `config.properties`.
+- **Designer Workflow Productivity Tools**
+  - Added schema-aware **Copy Style/Props** & **Paste Matched** buttons in the Inspector header ([`catalog.rs`](../crates/kit-designer/src/catalog.rs), [`inspector.rs`](../crates/kit-designer/src/ui/inspector.rs)) to copy properties, layout, and styles across matching target attributes.
+  - Added right-click context menus (`Duplicate`, `Wrap in VStack/HStack/GroupBox`, `Move Up/Down`, `Delete`) on both the Workbench Canvas ([`decorator.rs`](../crates/kit-designer/src/decorator.rs)) and Document Hierarchy Outline ([`hierarchy.rs`](../crates/kit-designer/src/ui/hierarchy.rs)).
+- **Extended GXML Color Tokens & Multi-Color Charts**
+  - Added named accent tokens (`$indigo`, `$violet`, `$purple`, `$emerald`, `$teal`, `$amber`, `$orange`, `$rose`, `$pink`, `$sky`, `$slate`), theme chart tokens (`$chart_1`–`$chart_5`), and light/dark-safe `*_tint`, `*_soft`, and `*_border` modifiers ([`style.rs`](../crates/gxml-render/src/style.rs)).
+  - Added multi-color bar/slice rendering and explicit `color` overrides for `BarChart`, `PieChart`, `AreaChart`, and `LineChart` ([`data.rs`](../crates/gxml-render/src/components/data.rs)).
+  - Added `ButtonCustomVariant` tinting for `Button` `color` props and initial color swatch support (`value` / `color`) for `ColorPicker` ([`basic.rs`](../crates/gxml-render/src/components/basic.rs), [`state.rs`](../crates/gxml-render/src/state.rs)).
+- **Sample Gallery & CI**
+  - Added 10 curated GXML sample layouts under [`samples/`](../samples).
+  - Added multi-OS GitHub Actions workflow ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) running tests and builds on `macos-latest`, `ubuntu-latest`, and `windows-latest`.
+
+### Changed
+
+- Standardized official display naming to **Kit Designer** across window titles, macOS system menu bar (`Kit Designer.app` bundle wrapper via [`main.rs`](../crates/kit-designer/src/main.rs) & [`build.rs`](../crates/kit-designer/build.rs)), About dialog, logs, OS file-association manifests, and [`README.md`](../README.md).
+- Upgraded component metadata catalog ([`assets/component-properties.json`](../assets/component-properties.json) & [`assets/components/`](../assets/components)) and [`tools/generate_component_specs.py`](../tools/generate_component_specs.py) to cover all **91** `gpui-kit 0.11.0` components.
+- Refreshed all 10 sample templates in [`samples/`](../samples) with theme-adaptive color accents, semantic button variants, multi-color charts, and valid `gpui-kit` icon names.
+- Expanded Preferences window bounds (`540×630`) and `Select` `menu_max_h(400px)` so all 13 language options render without bottom clipping.
+
+### Fixed
+
+- Fixed broken HTTP 404 documentation URLs in `assets/component-properties.json` across `VStack`, `HStack`, `Root`, `ButtonIcon`, `DatePicker`, `TimeField`, `Calendar`, and `Image` specs (`91/91` verified).
+- Fixed macOS top application menu bar items (`About Kit Designer`, `Preferences…`, `Services`, `Quit Kit Designer`) via global action handlers and `AppWindowRegistry`, and resolved launch-time `Kit Designer` macOS menu bar branding.
+- Fixed `GridLayout` 3-column auto-flow and sizing so cards flow cleanly side-by-side without vertical overlap in [Kanban Project Grid](../samples/project_kanban_grid.gxml).
+- Fixed missing `<SidebarHeader>`, `<SidebarGroup>`, `<SidebarMenu>`, `<SidebarMenuItem>`, and `<SidebarFooter>` support causing `"Unknown GXML tag"` errors in [AI Chat Studio](../samples/ai_chat_workspace.gxml), as well as `<InputGroupAddon>` / `<InputGroupText>` handling in [Onboarding Wizard](../samples/onboarding_wizard.gxml).
+- Added `.min_w_0()`, `.min_h_0()`, and `.overflow_hidden()` constraints on `ResizablePanel`, `TabBar`, `DataTable`, and `flex_1` containers, and redesigned [CRM Directory](../samples/crm_directory.gxml) to eliminate right-edge overflow and clipping at `1280×800`.
+- Fixed re-entrant GPUI entity borrow when opening Preferences directly from the Workbench toolbar.
+
+### Testing
+
+- Added 9 tests in [`crates/gxml-render/src/lib.rs`](../crates/gxml-render/src/lib.rs) covering parsing, serialization, event dispatch, 3-column grid flow, zero unknown tags across samples, and icon/color token resolution across all 10 samples.
+- Added 24 headless GPUI and unit tests in [`crates/kit-designer/src/lib.rs`](../crates/kit-designer/src/lib.rs) covering catalog schemas, tree mutations, undo/redo, copy/paste matched attrs, canvas & outline context menus, Preferences/About windows, 13-language switching, Open Recent dropdown & limits, macOS app bundle generation, and sample layout geometry.
+
+[Unreleased]: https://github.com/antipro/KitDesigner/compare/73a40ff...HEAD

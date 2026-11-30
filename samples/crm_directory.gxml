@@ -1,0 +1,86 @@
+<Gxml version="1" controller="CrmDirectoryController">
+  <VStack id="root" w="full" h="full" p="16" gap="12" bg="$background">
+    <HStack w="full" justify="between" items="center">
+      <HStack gap="10" items="center">
+        <Icon icon="Building2" color="$indigo" />
+        <Label label="Enterprise Accounts" text_size="18" font_weight="700" />
+        <Tag label="128 Active" variant="success" />
+      </HStack>
+      <HStack gap="8" items="center">
+        <Input id="crm_search" placeholder="Search company or owner..." w="175" size="small" cleanable="true" />
+        <Combobox id="stage_filter" placeholder="All stages" w="130" size="small">
+          <Item value="all" label="All Stages" />
+          <Item value="renewal" label="Renewal Due" />
+          <Item value="expansion" label="Expansion" />
+        </Combobox>
+        <Button id="add_account_btn" variant="info" size="small" icon="Plus" label="Add Account" on_click="add_account" />
+      </HStack>
+    </HStack>
+
+    <Resizable id="crm_split" axis="horizontal" w="full" flex_1="true">
+      <ResizablePanel size="205">
+        <VStack w="full" h="full" p="8" gap="8">
+          <Label label="ACCOUNTS" text_size="11" font_weight="700" text_color="$muted_foreground" />
+          <List id="account_list" w="full" flex_1="true">
+            <Item label="Acme Robotics Inc." />
+            <Item label="Northstar Cloud Systems" />
+            <Item label="Helios Financial Group" />
+            <Item label="Vertex BioLabs" />
+            <Item label="Pacific Logistics" />
+          </List>
+        </VStack>
+      </ResizablePanel>
+
+      <ResizablePanel>
+        <Scrollable id="crm_detail_scroll" axis="vertical" w="full" h="full">
+          <VStack id="crm_detail_body" w="full" p="12" gap="12">
+            <GroupBox title="Acme Robotics Inc. — Account Overview" w="full" bg="$sky_tint" border_width="1" border_color="$sky_border">
+              <VStack gap="10" w="full">
+                <HStack justify="between" items="center" w="full">
+                  <HStack gap="10" items="center">
+                    <Avatar name="Acme Robotics" size="medium" />
+                    <VStack gap="2">
+                      <Label label="Sarah Chen · VP Engineering" font_weight="600" />
+                      <Link label="https://acmerobotics.example.com" href="https://acmerobotics.example.com" />
+                    </VStack>
+                  </HStack>
+                  <Tag label="ARR $148,000" variant="success" />
+                </HStack>
+
+                <DescriptionList layout="horizontal" bordered="true" columns="2" w="full">
+                  <Item label="Owner" value="Jordan Blake" />
+                  <Item label="Health Score" value="94 / 100" />
+                  <Item label="Renewal Date" value="2027-02-15" />
+                  <Item label="Region" value="US-West" />
+                </DescriptionList>
+              </VStack>
+            </GroupBox>
+
+            <TabBar id="crm_tabs" variant="underline" selected_index="0" w="full">
+              <Tab label="Contracts">
+                <DataTable id="contracts_table" w="full" h="156">
+                  <Column key="id" title="Contract" width="85" />
+                  <Column key="plan" title="Plan" width="115" />
+                  <Column key="seats" title="Seats" width="65" />
+                  <Column key="status" title="Status" width="85" />
+                  <Row id="CTR-402" plan="Enterprise" seats="250" status="Active" />
+                  <Row id="CTR-389" plan="Sandbox Addon" seats="50" status="Active" />
+                </DataTable>
+              </Tab>
+              <Tab label="Open Tickets">
+                <Empty title="No Escalated Tickets" description="All support conversations for this account are resolved." />
+              </Tab>
+            </TabBar>
+
+            <HStack w="full" gap="12" items="start">
+              <Calendar id="renewal_cal" size="small" />
+              <VStack flex_1="true" gap="8">
+                <Alert id="crm_alert" w="full" size="small" variant="info" title="Upcoming Executive Briefing" message="QBR scheduled next Thursday with engineering leadership." />
+              </VStack>
+            </HStack>
+          </VStack>
+        </Scrollable>
+      </ResizablePanel>
+    </Resizable>
+  </VStack>
+</Gxml>

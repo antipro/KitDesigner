@@ -1,0 +1,63 @@
+<Gxml version="1" controller="SettingsController">
+  <VStack id="root" w="full" h="full" p="24" gap="16" bg="$background">
+    <HStack w="full" justify="between" items="center" px="14" py="10" rounded="lg" bg="$violet_tint" border_width="1" border_color="$violet_border">
+      <HStack gap="10" items="center">
+        <Icon icon="Settings2" color="$violet" />
+        <Label label="Application Preferences" text_size="18" font_weight="700" />
+        <Tag label="Synced" variant="info" size="xsmall" />
+      </HStack>
+      <Button id="save_prefs" variant="success" icon="CircleCheck" label="Save Preferences" on_click="save_settings" />
+    </HStack>
+    <Separator />
+    <Accordion id="sections" multiple="true" w="full">
+      <AccordionItem title="Appearance" open="true">
+        <VStack gap="12">
+          <HStack justify="between" items="center" w="full">
+            <HStack gap="8" items="center">
+              <Icon icon="Moon" size="small" color="$indigo" />
+              <Label label="Dark Mode" secondary="Use dark theme tokens automatically" />
+            </HStack>
+            <Switch id="dark_sw" checked="false" />
+          </HStack>
+          <HStack justify="between" items="center" w="full">
+            <HStack gap="8" items="center">
+              <Icon icon="Palette" size="small" color="$pink" />
+              <Label label="Accent Color" />
+            </HStack>
+            <ColorPicker id="accent_picker" value="#6366f1" />
+          </HStack>
+          <HStack justify="between" items="center" w="full">
+            <HStack gap="8" items="center">
+              <Icon icon="Maximize" size="small" color="$teal" />
+              <Label label="UI Scale" />
+            </HStack>
+            <Slider id="scale_slider" min="80" max="140" step="5" value="100" w="200" />
+          </HStack>
+        </VStack>
+      </AccordionItem>
+      <AccordionItem title="Editor &amp; Hotkeys" open="true">
+        <VStack gap="12">
+          <HStack justify="between" items="center" w="full">
+            <HStack gap="8" items="center">
+              <Icon icon="SquareTerminal" size="small" color="$amber" />
+              <Label label="Command Palette" />
+            </HStack>
+            <Kbd keystroke="cmd-k" />
+          </HStack>
+          <HStack justify="between" items="center" w="full">
+            <HStack gap="8" items="center">
+              <Icon icon="Settings" size="small" color="$sky" />
+              <Label label="Default Language" />
+              <Tag label="Rust" variant="warning" size="xsmall" />
+            </HStack>
+            <Combobox id="lang_combo" placeholder="Pick language..." w="200">
+              <Item value="rust" label="Rust" />
+              <Item value="xml" label="GXML XML" />
+              <Item value="ts" label="TypeScript" />
+            </Combobox>
+          </HStack>
+        </VStack>
+      </AccordionItem>
+    </Accordion>
+  </VStack>
+</Gxml>

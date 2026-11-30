@@ -1,0 +1,39 @@
+<Gxml version="1" controller="LoginController">
+  <VStack id="root" w="full" h="full" p="32" gap="20" justify="center" items="center" bg="$indigo_tint">
+    <GroupBox id="login_card" title="Sign in to Workspace" w="400" bg="$card" border_width="1" border_color="$indigo_border" rounded="lg" shadow="md">
+      <VStack gap="14">
+        <Label id="subtitle" label="Enter your credentials to continue" text_color="$muted_foreground" />
+        <HStack w="full" justify="between" items="center" px="10" py="6" rounded="md" bg="$sky_tint" border_width="1" border_color="$sky_border">
+          <HStack gap="6" items="center">
+            <Icon icon="CircleCheck" size="small" color="$sky" />
+            <Label label="Single Sign-On Enabled" text_size="12" font_weight="600" text_color="$sky" />
+          </HStack>
+          <Tag label="Cloud" variant="info" size="xsmall" />
+        </HStack>
+        <Form id="login_form" layout="vertical">
+          <Field label="Email" required="true">
+            <Input id="email_input" placeholder="you@company.com" cleanable="true" on_change="email_changed" />
+          </Field>
+          <Field label="Password" required="true">
+            <Input id="password_input" placeholder="••••••••" mask_toggle="true" />
+          </Field>
+          <Field label="Environment">
+            <Select id="env_select" placeholder="Select cluster..." value="prod" on_select="env_selected">
+              <Item value="prod" label="Production (US-East)" />
+              <Item value="staging" label="Staging" />
+              <Item value="dev" label="Local Development" />
+            </Select>
+          </Field>
+        </Form>
+        <HStack justify="between" items="center" w="full">
+          <Checkbox id="remember_chk" label="Remember me" checked="true" />
+          <Link id="forgot_link" label="Forgot password?" href="https://gpui-kit.com" />
+        </HStack>
+        <HStack justify="end" gap="8" w="full" pt="4">
+          <Button id="cancel_btn" variant="ghost" label="Cancel" on_click="cancel_login" />
+          <Button id="submit_btn" variant="info" label="Sign In" icon="CircleCheck" on_click="submit_login" />
+        </HStack>
+      </VStack>
+    </GroupBox>
+  </VStack>
+</Gxml>

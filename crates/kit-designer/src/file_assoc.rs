@@ -1,0 +1,435 @@
+use std::path::{Path, PathBuf};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AssocStatus {
+    Registered(String),
+    NotRegistered,
+}
+
+impl AssocStatus {
+    pub fn is_registered(&self) -> bool {
+        matches!(self, Self::Registered(_))
+    }
+}
+
+pub fn platform_label() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "macOS (LaunchServices)"
+    } else if cfg!(target_os = "windows") {
+        "Windows (HKCU Registry)"
+    } else {
+        "Linux (XDG MIME / Desktop Entry)"
+    }
+}
+
+pub fn current_exe_path() -> Result<PathBuf, String> {
+    std::env::current_exe().map_err(|e| format!("Failed to resolve executable path: {e}"))
+}
+
+// ---------------------------------------------------------------------------
+// Cross-platform registration payload generators (pure, unit-tested on all OS)
+// ---------------------------------------------------------------------------
+
+pub fn macos_wrapper_plist(exe: &Path) -> String {
+    let exe_name = exe
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("kit-designer");
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>com.kitdesigner.app</string>
+  <key>CFBundleName</key>
+  <string>Kit Designer</string>
+  <key>CFBundleDisplayName</key>
+  <string>Kit Designer</string>
+  <key>CFBundleExecutable</key>
+  <string>{exe_name}</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleVersion</key>
+  <string>0.1.0</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>GXML UI Document</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Owner</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>gxml</string>
+      </array>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>com.kitdesigner.gxml</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>com.kitdesigner.gxml</string>
+      <key>UTTypeDescription</key>
+      <string>GXML UI Markup Document</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.xml</string>
+        <string>public.text</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>gxml</string>
+        </array>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>
+"#
+    )
+}
+
+#[cfg(unix)]
+pub fn prepare_macos_app_bundle(bundle_dir: &Path, exe: &Path) -> Result<PathBuf, String> {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let exe_name = exe
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("kit-designer");
+    let contents_dir = bundle_dir.join("Contents");
+    let macos_dir = contents_dir.join("MacOS");
+    std::fs::create_dir_all(&macos_dir)
+        .map_err(|e| format!("Failed to create app bundle directory: {e}"))?;
+
+    let plist_path = contents_dir.join("Info.plist");
+    let plist_content = macos_wrapper_plist(exe);
+    if std::fs::read_to_string(&plist_path).ok().as_deref() != Some(plist_content.as_str()) {
+        std::fs::write(&plist_path, plist_content)
+            .map_err(|e| format!("Failed to write Info.plist: {e}"))?;
+    }
+
+    let bundled_exe = macos_dir.join(exe_name);
+    let _ = std::fs::remove_file(&bundled_exe);
+    if std::fs::hard_link(exe, &bundled_exe).is_err() {
+        std::fs::copy(exe, &bundled_exe)
+            .map_err(|e| format!("Failed to populate app bundle executable: {e}"))?;
+        let _ = std::fs::set_permissions(&bundled_exe, std::fs::Permissions::from_mode(0o755));
+    }
+
+    Ok(bundled_exe)
+}
+
+pub fn linux_desktop_entry(exe: &Path) -> String {
+    format!(
+        "[Desktop Entry]\nType=Application\nName=Kit Designer\nComment=GXML Visual UI Designer for gpui-kit\nExec=\"{}\" %f\nTerminal=false\nCategories=Development;GUIDesigner;\nMimeType=application/x-gxml;\n",
+        exe.display()
+    )
+}
+
+pub fn linux_mime_xml() -> &'static str {
+    r#"<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-gxml">
+    <comment>GXML UI Document</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.gxml"/>
+  </mime-type>
+</mime-info>
+"#
+}
+
+pub fn windows_reg_commands(exe: &Path) -> Vec<Vec<String>> {
+    let exe_str = exe.display().to_string();
+    let open_cmd = format!("\"{exe_str}\" \"%1\"");
+    let icon_val = format!("\"{exe_str}\",0");
+    vec![
+        vec![
+            "add".into(),
+            r"HKCU\Software\Classes\.gxml".into(),
+            "/ve".into(),
+            "/d".into(),
+            "KitDesigner.gxml".into(),
+            "/f".into(),
+        ],
+        vec![
+            "add".into(),
+            r"HKCU\Software\Classes\KitDesigner.gxml".into(),
+            "/ve".into(),
+            "/d".into(),
+            "GXML UI Document".into(),
+            "/f".into(),
+        ],
+        vec![
+            "add".into(),
+            r"HKCU\Software\Classes\KitDesigner.gxml\DefaultIcon".into(),
+            "/ve".into(),
+            "/d".into(),
+            icon_val,
+            "/f".into(),
+        ],
+        vec![
+            "add".into(),
+            r"HKCU\Software\Classes\KitDesigner.gxml\shell\open\command".into(),
+            "/ve".into(),
+            "/d".into(),
+            open_cmd,
+            "/f".into(),
+        ],
+    ]
+}
+
+// ---------------------------------------------------------------------------
+// Live OS inspection / registration
+// ---------------------------------------------------------------------------
+
+pub fn check_gxml_association() -> AssocStatus {
+    let Ok(exe) = current_exe_path() else {
+        return AssocStatus::NotRegistered;
+    };
+    check_gxml_association_impl(&exe)
+}
+
+pub fn register_gxml_association() -> Result<String, String> {
+    let exe = current_exe_path()?;
+    register_gxml_association_impl(&exe)
+}
+
+pub fn unregister_gxml_association() -> Result<String, String> {
+    unregister_gxml_association_impl()
+}
+
+#[cfg(target_os = "macos")]
+fn macos_bundle_path() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME")?;
+    Some(
+        PathBuf::from(home)
+            .join("Library")
+            .join("Application Support")
+            .join("Kit Designer")
+            .join("Kit Designer.app"),
+    )
+}
+
+#[cfg(target_os = "macos")]
+fn lsregister_path() -> &'static str {
+    "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+}
+
+#[cfg(target_os = "macos")]
+fn check_gxml_association_impl(_exe: &Path) -> AssocStatus {
+    let Some(bundle) = macos_bundle_path() else {
+        return AssocStatus::NotRegistered;
+    };
+    if bundle.join("Contents/Info.plist").is_file() {
+        AssocStatus::Registered(bundle.display().to_string())
+    } else {
+        AssocStatus::NotRegistered
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn register_gxml_association_impl(exe: &Path) -> Result<String, String> {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let unbundled_exe = std::env::var_os("KIT_DESIGNER_UNBUNDLED_EXE").map(PathBuf::from);
+    let target_exe = unbundled_exe.as_deref().unwrap_or(exe);
+
+    // If running inside an existing installed `.app` bundle, register it directly; otherwise create a
+    // LaunchServices `.app` shim in `~/Library/Application Support/Kit Designer/Kit Designer.app`.
+    let target_bundle = if unbundled_exe.is_none()
+        && let Some(ancestor_app) = target_exe
+            .ancestors()
+            .find(|p| p.extension().is_some_and(|e| e == "app"))
+    {
+        ancestor_app.to_path_buf()
+    } else {
+        let bundle = macos_bundle_path().ok_or("HOME environment variable is not set")?;
+        let contents = bundle.join("Contents");
+        let macos_dir = contents.join("MacOS");
+        std::fs::create_dir_all(&macos_dir)
+            .map_err(|e| format!("Failed to create app bundle directory: {e}"))?;
+
+        let exe_name = target_exe
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("kit-designer");
+        let launcher_path = macos_dir.join(exe_name);
+        let script = format!("#!/bin/sh\nexec \"{}\" \"$@\"\n", target_exe.display());
+        std::fs::write(&launcher_path, script)
+            .map_err(|e| format!("Failed to write app launcher: {e}"))?;
+        std::fs::set_permissions(&launcher_path, std::fs::Permissions::from_mode(0o755))
+            .map_err(|e| format!("Failed to chmod app launcher: {e}"))?;
+        std::fs::write(contents.join("Info.plist"), macos_wrapper_plist(target_exe))
+            .map_err(|e| format!("Failed to write Info.plist: {e}"))?;
+        bundle
+    };
+
+    let out = std::process::Command::new(lsregister_path())
+        .arg("-f")
+        .arg(&target_bundle)
+        .output()
+        .map_err(|e| format!("Failed to run lsregister: {e}"))?;
+
+    if !out.status.success() {
+        return Err(format!(
+            "lsregister failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+
+    let _ = std::process::Command::new("defaults")
+        .args([
+            "write",
+            "com.apple.LaunchServices/com.apple.launchservices.secure",
+            "LSHandlers",
+            "-array-add",
+            "{LSHandlerContentTag=gxml;LSHandlerContentTagClass=public.filename-extension;LSHandlerRoleAll=com.kitdesigner.app;}",
+        ])
+        .output();
+
+    Ok(format!(
+        "Registered {} via LaunchServices",
+        target_bundle.display()
+    ))
+}
+
+#[cfg(target_os = "macos")]
+fn unregister_gxml_association_impl() -> Result<String, String> {
+    if let Some(bundle) = macos_bundle_path()
+        && bundle.exists()
+    {
+        let _ = std::process::Command::new(lsregister_path())
+            .arg("-u")
+            .arg(&bundle)
+            .output();
+        std::fs::remove_dir_all(&bundle)
+            .map_err(|e| format!("Failed to remove app wrapper: {e}"))?;
+    }
+    Ok("Unregistered .gxml macOS association".to_owned())
+}
+
+#[cfg(target_os = "windows")]
+fn check_gxml_association_impl(_exe: &Path) -> AssocStatus {
+    let out = std::process::Command::new("reg")
+        .args(["query", r"HKCU\Software\Classes\.gxml", "/ve"])
+        .output();
+    match out {
+        Ok(o) if o.status.success() => {
+            let stdout = String::from_utf8_lossy(&o.stdout);
+            if stdout.contains("KitDesigner.gxml") {
+                AssocStatus::Registered(r"HKCU\Software\Classes\.gxml".to_owned())
+            } else {
+                AssocStatus::NotRegistered
+            }
+        }
+        _ => AssocStatus::NotRegistered,
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn register_gxml_association_impl(exe: &Path) -> Result<String, String> {
+    for args in windows_reg_commands(exe) {
+        let out = std::process::Command::new("reg")
+            .args(&args)
+            .output()
+            .map_err(|e| format!("Failed to execute reg.exe: {e}"))?;
+        if !out.status.success() {
+            return Err(format!(
+                "reg.exe failed: {}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            ));
+        }
+    }
+    Ok(r"Registered .gxml under HKCU\Software\Classes".to_owned())
+}
+
+#[cfg(target_os = "windows")]
+fn unregister_gxml_association_impl() -> Result<String, String> {
+    for key in [
+        r"HKCU\Software\Classes\.gxml",
+        r"HKCU\Software\Classes\KitDesigner.gxml",
+    ] {
+        let _ = std::process::Command::new("reg")
+            .args(["delete", key, "/f"])
+            .output();
+    }
+    Ok("Unregistered .gxml Windows registry keys".to_owned())
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn xdg_data_home() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("XDG_DATA_HOME") {
+        return Some(PathBuf::from(dir));
+    }
+    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share"))
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn check_gxml_association_impl(_exe: &Path) -> AssocStatus {
+    let Some(data_home) = xdg_data_home() else {
+        return AssocStatus::NotRegistered;
+    };
+    let desktop = data_home.join("applications/kit-designer.desktop");
+    if desktop.is_file() {
+        AssocStatus::Registered(desktop.display().to_string())
+    } else {
+        AssocStatus::NotRegistered
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn register_gxml_association_impl(exe: &Path) -> Result<String, String> {
+    let data_home = xdg_data_home().ok_or("Could not resolve XDG_DATA_HOME / HOME")?;
+    let mime_dir = data_home.join("mime/packages");
+    let apps_dir = data_home.join("applications");
+    std::fs::create_dir_all(&mime_dir).map_err(|e| format!("Failed to create mime dir: {e}"))?;
+    std::fs::create_dir_all(&apps_dir).map_err(|e| format!("Failed to create apps dir: {e}"))?;
+
+    let mime_file = mime_dir.join("kitdesigner-gxml.xml");
+    let desktop_file = apps_dir.join("kit-designer.desktop");
+    std::fs::write(&mime_file, linux_mime_xml())
+        .map_err(|e| format!("Failed to write mime definition: {e}"))?;
+    std::fs::write(&desktop_file, linux_desktop_entry(exe))
+        .map_err(|e| format!("Failed to write desktop entry: {e}"))?;
+
+    let _ = std::process::Command::new("update-mime-database")
+        .arg(data_home.join("mime"))
+        .output();
+    let _ = std::process::Command::new("update-desktop-database")
+        .arg(&apps_dir)
+        .output();
+    let _ = std::process::Command::new("xdg-mime")
+        .args(["default", "kit-designer.desktop", "application/x-gxml"])
+        .output();
+
+    Ok(format!("Registered {}", desktop_file.display()))
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn unregister_gxml_association_impl() -> Result<String, String> {
+    if let Some(data_home) = xdg_data_home() {
+        let mime_dir = data_home.join("mime");
+        let apps_dir = data_home.join("applications");
+        let _ = std::fs::remove_file(mime_dir.join("packages/kitdesigner-gxml.xml"));
+        let _ = std::fs::remove_file(apps_dir.join("kit-designer.desktop"));
+        let _ = std::process::Command::new("update-mime-database")
+            .arg(&mime_dir)
+            .output();
+        let _ = std::process::Command::new("update-desktop-database")
+            .arg(&apps_dir)
+            .output();
+    }
+    Ok("Unregistered Linux .gxml MIME & desktop entry".to_owned())
+}

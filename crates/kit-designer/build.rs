@@ -1,0 +1,39 @@
+use std::path::PathBuf;
+
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos")
+        && let Ok(out_dir) = std::env::var("OUT_DIR")
+    {
+        let plist_path = PathBuf::from(out_dir).join("Info.plist");
+        let plist = r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>Kit Designer</string>
+  <key>CFBundleDisplayName</key>
+  <string>Kit Designer</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.kitdesigner.app</string>
+  <key>CFBundleExecutable</key>
+  <string>kit-designer</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleVersion</key>
+  <string>0.1.0</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+</dict>
+</plist>
+"#;
+        std::fs::write(&plist_path, plist).expect("write Info.plist for macOS bundle metadata");
+        println!(
+            "cargo:rustc-link-arg-bin=kit-designer=-Wl,-sectcreate,__TEXT,__info_plist,{}",
+            plist_path.display()
+        );
+    }
+}

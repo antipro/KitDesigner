@@ -1,0 +1,404 @@
+{
+  "name": "HoverCard",
+  "xml_tag": "HoverCard",
+  "category": "Feedback",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/hover_card/struct.HoverCard.html",
+  "constructor": "gpui_kit::component::hover_card::HoverCard",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [
+    "Trigger",
+    "Content"
+  ],
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".w(...)"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".h(...)"
+    },
+    {
+      "key": "min_width",
+      "label": "Min width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Max width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Min height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Max height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".p(px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": null,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".underline() / .line_through()"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(...)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".text_color(color)"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".bg(color)"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border(px(value))"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border_color(color)"
+    },
+    {
+      "key": "border_radius",
+      "label": "Border radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "anchor",
+      "label": "Set the anchor corner of the hover card, default is [`Anchor::TopCenter`]",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "anchor",
+      "rust_type": "impl Into<Anchor>",
+      "description": "Set the anchor corner of the hover card, default is [`Anchor::TopCenter`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "trigger",
+      "label": "Set the trigger element of the hover card",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "trigger",
+      "rust_type": "T",
+      "description": "Set the trigger element of the hover card.",
+      "editor": "readonly"
+    },
+    {
+      "key": "trigger_style",
+      "label": "Set the style for the trigger container",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "trigger_style",
+      "rust_type": "StyleRefinement",
+      "description": "Set the style for the trigger container.  The container is the element laid out in the parent and measured to anchor the card, so this is where `w_full` or `flex_1` must go for the trigger to fill its slot.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content",
+      "label": "Set the content builder of the hover card",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content",
+      "rust_type": "F",
+      "description": "Set the content builder of the hover card.",
+      "editor": "readonly"
+    },
+    {
+      "key": "open_delay",
+      "label": "Set the delay before showing the hover card, default is 600ms",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "open_delay",
+      "rust_type": "Duration",
+      "description": "Set the delay before showing the hover card, default is 600ms.",
+      "editor": "readonly"
+    },
+    {
+      "key": "close_delay",
+      "label": "Set the delay before hiding the hover card, default is 300ms",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "close_delay",
+      "rust_type": "Duration",
+      "description": "Set the delay before hiding the hover card, default is 300ms.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appearance",
+      "label": "Set whether to apply default appearance styles, default is `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appearance",
+      "rust_type": "bool",
+      "description": "Set whether to apply default appearance styles, default is `true`.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_open_change",
+      "description": "Set a callback to be called when the open state changes."
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+<Gxml version="1" controller="IdeWorkbenchController">
+  <VStack id="root" w="full" h="full" bg="$background">
+    <TitleBar id="ide_title">
+      <HStack w="full" px="12" justify="between" items="center">
+        <HStack gap="8" items="center">
+          <Icon icon="SquareTerminal" size="small" color="$sky" />
+          <Label label="KitStudio — gxml-render" font_weight="600" />
+          <Tag label="main" variant="info" />
+          <Tag label="18 Tests Passing" variant="success" size="xsmall" />
+        </HStack>
+        <HStack gap="6" items="center">
+          <Kbd keystroke="cmd-b" />
+          <Button id="run_btn" variant="success" size="small" icon="Play" label="Run Workspace" on_click="run_target" />
+        </HStack>
+      </HStack>
+    </TitleBar>
+
+    <Toolbar id="ide_toolbar" size="small">
+      <ButtonGroup size="small" outline="true">
+        <Button id="btn_check" label="Check" color="$sky" icon="CircleCheck" on_click="cargo_check" />
+        <Button id="btn_test" label="Test" color="$emerald" icon="Check" on_click="cargo_test" />
+        <Button id="btn_fmt" label="Format" color="$violet" icon="StarFill" on_click="cargo_fmt" />
+      </ButtonGroup>
+      <Input id="quick_symbol" placeholder="Jump to symbol (Cmd+P)..." w="240" size="small" cleanable="true" />
+      <Select id="target_profile" value="debug" w="140" size="small">
+        <Item value="debug" label="Debug" />
+        <Item value="release" label="Release" />
+      </Select>
+    </Toolbar>
+
+    <Resizable id="ide_split_main" axis="horizontal" w="full" flex_1="true">
+      <ResizablePanel size="240">
+        <VStack w="full" h="full" p="8" gap="8" border_color="$border">
+          <Label label="PROJECT EXPLORER" text_size="11" font_weight="700" text_color="$muted_foreground" />
+          <Tree id="file_tree" w="full" flex_1="true">
+            <Item label="crates">
+              <Item label="gxml-render">
+                <Item label="src/lib.rs" />
+                <Item label="src/parser.rs" />
+                <Item label="src/view.rs" />
+              </Item>
+              <Item label="kit-designer">
+                <Item label="src/workbench.rs" />
+              </Item>
+            </Item>
+            <Item label="samples">
+              <Item label="ide_workbench.gxml" />
+            </Item>
+          </Tree>
+        </VStack>
+      </ResizablePanel>
+
+      <ResizablePanel>
+        <Resizable id="editor_terminal_split" axis="vertical" w="full" h="full">
+          <ResizablePanel>
+            <TabBar id="editor_tabs" variant="folder" selected_index="0" w="full" h="full">
+              <Tab label="view.rs">
+                <Editor id="code_editor" language="rust" line_number="true" w="full" h="260" value="pub fn render(&amp;mut self, window: &amp;mut Window, cx: &amp;mut App) -&gt; AnyElement {&#10;    self.render_with(true, true, &amp;NoopDecorator, window, cx)&#10;}" />
+              </Tab>
+              <Tab label="Changes (Diff)">
+                <Diff id="git_diff" w="full" h="240" patch="--- a/src/view.rs&#10;+++ b/src/view.rs&#10;@@ -1,3 +1,4 @@&#10; pub struct DecorateInfo&lt;'a&gt; {&#10;     pub node: &amp;'a GxmlNode,&#10;+    pub has_decorated_children: bool,&#10; }" />
+              </Tab>
+              <Tab label="README.md">
+                <TextView id="readme_preview" w="full" p="12">
+                  <![CDATA[## gxml-render Runtime
+
+Renders GXML XML markup into live **gpui-kit 0.11.0** widgets with retained entity state.]]>
+                </TextView>
+              </Tab>
+            </TabBar>
+          </ResizablePanel>
+
+          <ResizablePanel size="150">
+            <VStack w="full" h="full" p="10" gap="6" bg="$card">
+              <HStack w="full" justify="between" items="center">
+                <HStack gap="6" items="center">
+                  <Tag label="BUILD" variant="info" size="xsmall" />
+                  <Label label="BUILD OUTPUT" text_size="11" font_weight="700" text_color="$muted_foreground" />
+                </HStack>
+                <HStack gap="8" items="center">
+                  <Spinner size="xsmall" color="$sky" />
+                  <Label label="Compiling workspace..." text_size="12" text_color="$sky" />
+                </HStack>
+              </HStack>
+              <Progress id="build_progress" value="84" color="$emerald" />
+              <Scrollable id="build_logs" w="full" flex_1="true" axis="vertical">
+                <Text text_color="$sky">   Compiling gxml-render v0.1.0 (/Users/dev/KitDesigner/crates/gxml-render)</Text>
+                <Text text_color="$amber">   Compiling kit-designer v0.1.0 (/Users/dev/KitDesigner/crates/kit-designer)</Text>
+                <Text text_color="$emerald">    Finished `dev` profile in 3.12s (18/18 tests passing)</Text>
+              </Scrollable>
+            </VStack>
+          </ResizablePanel>
+        </Resizable>
+      </ResizablePanel>
+    </Resizable>
+
+    <StatusBar id="ide_status" left="Branch: main · rustc 1.100.0" right="Ln 14, Col 28 · UTF-8 · Rust" />
+  </VStack>
+</Gxml>

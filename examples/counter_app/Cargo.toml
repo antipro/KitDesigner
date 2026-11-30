@@ -1,0 +1,15 @@
+[package]
+name = "gxml-counter-example"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Standalone Cargo example app rendering a GXML UI with gxml-render and gpui-kit 0.11.0"
+
+[workspace]
+
+[dependencies]
+gxml-render = { path = "../../crates/gxml-render" }
+gpui-kit = "0.11.0"
+
+[dev-dependencies]
+gpui-kit = { version = "0.11.0", features = ["test-support"] }

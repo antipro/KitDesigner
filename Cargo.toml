@@ -1,19 +1,19 @@
-[package]
-name = "kit-designer"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "2"
+members = [
+    "crates/gxml-render",
+    "crates/kit-designer",
+]
 
-[dependencies]
-gpui = { package = "gpui-pre", version = "=0.3.7" }
-gpui-platform = { package = "gpui-pre-platform", version = "=0.3.7" }
-gpui-component = "=0.7.0"
-gpui-kit-assets = "=0.7.0"
-gpui-kit = "0.7.0"
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+gpui-kit = "0.11.0"
+quick-xml = "0.42"
+thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-syn = { version = "2", features = ["full"] }
-prettyplease = "0.2"
-rfd = "0.15"
-
-[dev-dependencies]
-gpui = { package = "gpui-pre", version = "=0.3.7", features = ["test-support"] }
+rfd = "0.17"

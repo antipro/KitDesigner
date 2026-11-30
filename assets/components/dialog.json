@@ -1,71 +1,72 @@
 {
   "name": "Dialog",
-  "category": "Layout",
-  "crate": "gpui-component@0.7.0",
-  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/dialog/struct.Dialog.html",
-  "constructor": "gpui_component::dialog::Dialog",
-  "available_in_0_7_0": true,
-  "state_model": "retained_state",
+  "xml_tag": "Dialog",
+  "category": "Feedback",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/dialog/struct.Dialog.html",
+  "constructor": "gpui_kit::component::dialog::Dialog",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [],
+  "state_model": "configured_element",
   "attributes": [
     {
       "key": "width",
       "label": "Width",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.width",
-      "rust": ".w(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".w(...)"
     },
     {
       "key": "height",
       "label": "Height",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.height",
-      "rust": ".h(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".h(...)"
     },
     {
       "key": "min_width",
-      "label": "Minimum width",
+      "label": "Min width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_w(gpui::px(value))"
+      "rust": ".min_w(px(value))"
     },
     {
       "key": "max_width",
-      "label": "Maximum width",
+      "label": "Max width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_w(gpui::px(value))"
+      "rust": ".max_w(px(value))"
     },
     {
       "key": "min_height",
-      "label": "Minimum height",
+      "label": "Min height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_h(gpui::px(value))"
+      "rust": ".min_h(px(value))"
     },
     {
       "key": "max_height",
-      "label": "Maximum height",
+      "label": "Max height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_h(gpui::px(value))"
+      "rust": ".max_h(px(value))"
     },
     {
       "key": "padding",
@@ -74,8 +75,8 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.padding",
-      "rust": ".p(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".p(px(value))"
     },
     {
       "key": "margin",
@@ -84,8 +85,71 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.margin",
-      "rust": ".m(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
     },
     {
       "key": "font_size",
@@ -95,7 +159,7 @@
       "unit": "px",
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_size(gpui::px(value))"
+      "rust": ".text_size(px(value))"
     },
     {
       "key": "font_family",
@@ -110,13 +174,13 @@
       "key": "font_weight",
       "label": "Font weight",
       "type": "number",
-      "default": 400,
+      "default": null,
       "min": 100,
       "max": 900,
       "step": 100,
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".font_weight(gpui::FontWeight(value))"
+      "rust": ".font_weight(FontWeight(value))"
     },
     {
       "key": "font_style",
@@ -132,16 +196,6 @@
       "rust": ".italic() / .not_italic()"
     },
     {
-      "key": "line_height",
-      "label": "Line height",
-      "type": "number",
-      "default": null,
-      "unit": "px",
-      "group": "Typography",
-      "storage": "attribute",
-      "rust": ".line_height(gpui::px(value))"
-    },
-    {
       "key": "text_decoration",
       "label": "Text decoration",
       "type": "enum",
@@ -153,7 +207,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": "Styled text decoration methods"
+      "rust": ".underline() / .line_through()"
     },
     {
       "key": "text_align",
@@ -167,7 +221,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_align(gpui::TextAlign::value)"
+      "rust": ".text_align(...)"
     },
     {
       "key": "text_color",
@@ -175,17 +229,17 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.text_color",
-      "rust": ".text_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".text_color(color)"
     },
     {
       "key": "bg_color",
-      "label": "Background color",
+      "label": "Background",
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.bg_color",
-      "rust": ".bg(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".bg(color)"
     },
     {
       "key": "border_width",
@@ -194,8 +248,8 @@
       "default": null,
       "unit": "px",
       "group": "Style",
-      "storage": "node.border_width",
-      "rust": ".border(value)"
+      "storage": "attribute",
+      "rust": ".border(px(value))"
     },
     {
       "key": "border_color",
@@ -203,21 +257,57 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.border_color",
-      "rust": ".border_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".border_color(color)"
     },
     {
       "key": "border_radius",
-      "label": "Corner radius",
+      "label": "Border radius",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Style",
       "storage": "attribute",
-      "rust": ".rounded(gpui::px(value))"
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "key": "centered",
+      "label": "Centers the dialog vertically in the window, whatever its height, in place of the [`Self::margin_top`] offset",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "centered",
+      "source": "gpui-component@0.11.0"
+    }
+  ],
   "api_attributes": [
     {
       "key": "trigger",
@@ -268,7 +358,7 @@
       "storage": "attribute",
       "rust_method": "footer",
       "rust_type": "impl IntoElement",
-      "description": "Sets the footer of the dialog, the footer will render at the bottom of the dialog, usually for action buttons.  When you set the footer, the `button_props` will be ignored, you need to render the action buttons by yourself.",
+      "description": "Sets the footer of the dialog, the footer will render at the bottom of the dialog, usually for action buttons.  A plain `Dialog` never renders buttons from `button_props`: the props only install the callbacks behind the `Confirm` and `Cancel` actions. Compose the action buttons yourself — typically with a [`DialogFooter`](crate::dialog::DialogFooter) — or use an [`AlertDialog`](crate::dialog::AlertDialog), which builds a default footer from `button_props` when no footer is set.",
       "editor": "readonly"
     },
     {
@@ -281,7 +371,7 @@
       "storage": "attribute",
       "rust_method": "button_props",
       "rust_type": "DialogButtonProps",
-      "description": "Set the button props of the dialog.  This overrides only the fields `button_props` sets; the rest of the dialog's button configuration is kept, so the call order does not matter.",
+      "description": "Set the button props of the dialog.  This overrides only the fields `button_props` sets; the rest of the dialog's button configuration is kept, so the call order does not matter.  On a plain `Dialog` these props install the callbacks behind the `Confirm` and `Cancel` actions and the labels an [`AlertDialog`](crate::dialog::AlertDialog) default footer would use; the dialog surface itself renders no buttons from them, see [`Self::footer`].",
       "editor": "readonly"
     },
     {
@@ -387,6 +477,24 @@
       "rust_type": "bool",
       "description": "Set whether to support keyboard esc to close the dialog, defaults to `true`.",
       "editor": "readonly"
+    },
+    {
+      "key": "entrance",
+      "label": "Sets how the dialog enters, defaulting to [`DialogEntrance::SlideDown`]",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "slide_down",
+        "fade",
+        "fade_slide",
+        "none"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "entrance",
+      "rust_type": "DialogEntrance",
+      "description": "Sets how the dialog enters, defaulting to [`DialogEntrance::SlideDown`].  This controls the surface and backdrop together, and closing animates both back out. Reduced motion skips both and shows the final state immediately, as does [`DialogEntrance::None`].",
+      "editor": "readonly"
     }
   ],
   "callbacks": [
@@ -402,17 +510,5 @@
       "method": "on_cancel",
       "description": "Sets the callback for when the dialog is has been canceled.  The callback should return `true` to close the dialog, if return `false` the dialog will not be closed."
     }
-  ],
-  "api_inventory": {
-    "extraction_source": "dialog/dialog.rs",
-    "crate_type": "Dialog",
-    "public_type_path": "gpui_component::dialog::Dialog",
-    "trait_apis": [
-      "gpui::Styled"
-    ],
-    "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
-  },
-  "limitations": [
-    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
   ]
 }

@@ -1,0 +1,664 @@
+{
+  "name": "Diff",
+  "xml_tag": "Diff",
+  "category": "Advanced",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/diff/struct.Diff.html",
+  "constructor": "gpui_kit::component::diff::Diff",
+  "available_in_0_11_0": true,
+  "accepts_children": false,
+  "child_tags": [],
+  "state_model": "retained_state",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".w(...)"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".h(...)"
+    },
+    {
+      "key": "min_width",
+      "label": "Min width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Max width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Min height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Max height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".p(px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": null,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".underline() / .line_through()"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(...)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".text_color(color)"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".bg(color)"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border(px(value))"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border_color(color)"
+    },
+    {
+      "key": "border_radius",
+      "label": "Border radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "line_number",
+      "label": "Shows the original and modified line-number lanes",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "line_number",
+      "rust_type": "bool",
+      "description": "Shows the original and modified line-number lanes. Default is true.",
+      "editor": "readonly"
+    },
+    {
+      "key": "syntax_highlight",
+      "label": "Emphasizes syntax once the state has prepared it",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "syntax_highlight",
+      "rust_type": "bool",
+      "description": "Emphasizes syntax once the state has prepared it. Default is true.",
+      "editor": "readonly"
+    },
+    {
+      "key": "header_visible",
+      "label": "Shows a header above each file",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "header_visible",
+      "rust_type": "bool",
+      "description": "Shows a header above each file. Default is true.",
+      "editor": "readonly"
+    },
+    {
+      "key": "hover_highlight",
+      "label": "Emphasizes the line, its number, or both under the pointer",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "line",
+        "line_number",
+        "both"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "hover_highlight",
+      "rust_type": "DiffHoverHighlight",
+      "description": "Emphasizes the line, its number, or both under the pointer. Default is none.",
+      "editor": "readonly"
+    },
+    {
+      "key": "hunk_separator",
+      "label": "Marks the start of each hunk",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "metadata",
+        "line_info",
+        "simple"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "hunk_separator",
+      "rust_type": "DiffHunkSeparator",
+      "description": "Marks the start of each hunk. Default is [`DiffHunkSeparator::Metadata`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "change_indicator",
+      "label": "Marks changed lines beside the code",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "signs",
+        "bars",
+        "none"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "change_indicator",
+      "rust_type": "DiffChangeIndicator",
+      "description": "Marks changed lines beside the code. Default is [`DiffChangeIndicator::Signs`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "change_background",
+      "label": "Tints changed lines",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "change_background",
+      "rust_type": "bool",
+      "description": "Tints changed lines. Default is true. Inline changes stay emphasized.",
+      "editor": "readonly"
+    },
+    {
+      "key": "soft_wrap",
+      "label": "Wraps long lines at the column width instead of scrolling horizontally",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "soft_wrap",
+      "rust_type": "bool",
+      "description": "Wraps long lines at the column width instead of scrolling horizontally. Default is false.",
+      "editor": "readonly"
+    },
+    {
+      "key": "split_ratio",
+      "label": "Gives the original column this share of the width in split mode, clamped to 0",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "split_ratio",
+      "rust_type": "f32",
+      "description": "Gives the original column this share of the width in split mode, clamped to 0.1..=0.9. Default is 0.5. Without soft wrap, each column keeps its share and clips its long lines, and the code of both columns scrolls horizontally together.",
+      "editor": "readonly"
+    },
+    {
+      "key": "annotations",
+      "label": "Supplies annotations with stable identities and targets",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "annotations",
+      "rust_type": "impl IntoIterator<Item = DiffAnnotation>",
+      "description": "Supplies annotations with stable identities and targets.  Rows re-measure when annotations are added, removed or replaced, and whenever they are visible, so annotation content may change height freely.",
+      "editor": "readonly"
+    },
+    {
+      "key": "render_annotation",
+      "label": "Renders each supplied annotation",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "render_annotation",
+      "rust_type": "F",
+      "description": "Renders each supplied annotation. Application state and commands stay with the owner.",
+      "editor": "readonly"
+    },
+    {
+      "key": "decorations",
+      "label": "Supplies line backgrounds that mark source ranges, such as diagnostics or references, without changing the selection",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "decorations",
+      "rust_type": "impl IntoIterator<Item = DiffDecoration>",
+      "description": "Supplies line backgrounds that mark source ranges, such as diagnostics or references, without changing the selection.",
+      "editor": "readonly"
+    },
+    {
+      "key": "span_highlights",
+      "label": "Emphasizes character spans inside lines, such as search matches, over decorations and inline emphasis",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "span_highlights",
+      "rust_type": "impl IntoIterator<Item = DiffSpanHighlight>",
+      "description": "Emphasizes character spans inside lines, such as search matches, over decorations and inline emphasis.",
+      "editor": "readonly"
+    },
+    {
+      "key": "gutter_markers",
+      "label": "Supplies markers for the marker lane, shown once both markers and [`Self::render_gutter_marker`] are set",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "gutter_markers",
+      "rust_type": "impl IntoIterator<Item = DiffGutterMarker>",
+      "description": "Supplies markers for the marker lane, shown once both markers and [`Self::render_gutter_marker`] are set.  The lane holds one marker per line; when several target the same line, the first supplied is shown.",
+      "editor": "readonly"
+    },
+    {
+      "key": "render_gutter_marker",
+      "label": "Renders each gutter marker within a lane one row high and wide",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "render_gutter_marker",
+      "rust_type": "F",
+      "description": "Renders each gutter marker within a lane one row high and wide.  Return a focusable control such as a small ghost button labeled with [`DiffGutterMarker::label`], so the marker works with the pointer and keyboard. Presses inside the lane do not start a selection.",
+      "editor": "readonly"
+    },
+    {
+      "key": "render_header",
+      "label": "Replaces the content of each file header, keeping its shell, separator and collapse control",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "render_header",
+      "rust_type": "F",
+      "description": "Replaces the content of each file header, keeping its shell, separator and collapse control.",
+      "editor": "readonly"
+    },
+    {
+      "key": "render_header_prefix",
+      "label": "Inserts content before the path in the default header",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "render_header_prefix",
+      "rust_type": "F",
+      "description": "Inserts content before the path in the default header.",
+      "editor": "readonly"
+    },
+    {
+      "key": "render_header_title_suffix",
+      "label": "Inserts compact content immediately after the path in the default header",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "render_header_title_suffix",
+      "rust_type": "F",
+      "description": "Inserts compact content immediately after the path in the default header.",
+      "editor": "readonly"
+    },
+    {
+      "key": "render_header_suffix",
+      "label": "Inserts trailing content after the change statistics in the default header",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "render_header_suffix",
+      "rust_type": "F",
+      "description": "Inserts trailing content after the change statistics in the default header.",
+      "editor": "readonly"
+    },
+    {
+      "key": "annotation_content",
+      "label": "Compatibility alias for [`Self::render_annotation`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "annotation_content",
+      "rust_type": "F",
+      "description": "Compatibility alias for [`Self::render_annotation`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "header",
+      "label": "Compatibility alias for [`Self::render_header`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "header",
+      "rust_type": "F",
+      "description": "Compatibility alias for [`Self::render_header`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "header_prefix",
+      "label": "Compatibility alias for [`Self::render_header_prefix`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "header_prefix",
+      "rust_type": "F",
+      "description": "Compatibility alias for [`Self::render_header_prefix`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "header_title_suffix",
+      "label": "Compatibility alias for [`Self::render_header_title_suffix`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "header_title_suffix",
+      "rust_type": "F",
+      "description": "Compatibility alias for [`Self::render_header_title_suffix`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "header_suffix",
+      "label": "Compatibility alias for [`Self::render_header_suffix`]",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "header_suffix",
+      "rust_type": "F",
+      "description": "Compatibility alias for [`Self::render_header_suffix`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "text_cursor",
+      "label": "The pointer shown over source text, such as a pointing hand while the hovered span is a link",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "text_cursor",
+      "rust_type": "gpui::CursorStyle",
+      "description": "The pointer shown over source text, such as a pointing hand while the hovered span is a link.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_add_annotation",
+      "description": "Shows an add button beside the hovered line and at the end of the selected lines. The handler receives the selected range when the line is part of it, or that line alone."
+    },
+    {
+      "method": "on_line_click",
+      "description": "Handles a click on a line's code, outside a text-selection drag. A click that [`Self::on_text_click`] claims does not reach this handler."
+    },
+    {
+      "method": "on_line_hover",
+      "description": "Reports the line under the pointer, or `None` when the pointer leaves it."
+    },
+    {
+      "method": "on_text_hover",
+      "description": "Reports the character under the pointer and the held modifiers, or `None` when the pointer is over no source text. Fires as the pointer moves and, while the diff has focus, when a modifier goes down or up with the pointer at rest - so a link can light up on the key alone."
+    },
+    {
+      "method": "on_text_click",
+      "description": "Handles a click on a character of source text, outside a text-selection drag. The text handler runs first and its return value decides who wins: true claims the click and [`Self::on_line_click`] is not called for it; false lets the click fall through to the line handler. A click that lands on no character goes to the line handler directly."
+    }
+  ]
+}

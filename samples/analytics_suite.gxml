@@ -1,0 +1,93 @@
+<Gxml version="1" controller="AnalyticsSuiteController">
+  <VStack id="root" w="full" h="full" p="20" gap="14" bg="$background">
+    <HStack w="full" justify="between" items="center">
+      <HStack gap="10" items="center">
+        <Icon icon="ChartPie" color="$indigo" />
+        <VStack gap="2">
+          <HStack gap="8" items="center">
+            <Label label="Revenue &amp; Funnel Analytics" text_size="20" font_weight="700" />
+            <Tag label="Live Stream" variant="success" size="xsmall" />
+          </HStack>
+          <Label label="Real-time conversion tracking across web and desktop SDKs" text_color="$muted_foreground" text_size="12" />
+        </VStack>
+      </HStack>
+      <HStack gap="8" items="center">
+        <Tooltip tooltip="Copy public report share token">
+          <Clipboard id="copy_report_id" value="rep_live_98f2a1" />
+        </Tooltip>
+        <Select id="window_range" value="30d" w="140" size="small">
+          <Item value="7d" label="Last 7 Days" />
+          <Item value="30d" label="Last 30 Days" />
+          <Item value="90d" label="Last 90 Days" />
+        </Select>
+        <Button id="export_btn" variant="info" size="small" icon="ArrowDown" label="Export CSV" on_click="export_csv" />
+      </HStack>
+    </HStack>
+
+    <DescriptionList layout="horizontal" bordered="true" columns="3" w="full" bg="$indigo_tint">
+      <Item label="Net MRR" value="$284,900 (+14.2%)" />
+      <Item label="Trial -> Paid" value="31.4%" />
+      <Item label="P95 Query Latency" value="42 ms" />
+    </DescriptionList>
+
+    <TabBar id="analytics_tabs" variant="segmented" selected_index="0" w="full">
+      <Tab label="Growth &amp; Revenue">
+        <HStack w="full" gap="12" pt="8">
+          <GroupBox title="Monthly Recurring Revenue" flex_1="true" border_color="$emerald_border">
+            <LineChart color="$emerald" w="full" h="190">
+              <Point x="Jul" y="190" />
+              <Point x="Aug" y="218" />
+              <Point x="Sep" y="241" />
+              <Point x="Oct" y="263" />
+              <Point x="Nov" y="285" />
+            </LineChart>
+          </GroupBox>
+          <GroupBox title="Channel Attribution" flex_1="true" border_color="$indigo_border">
+            <BarChart w="full" h="190">
+              <Point x="Organic" y="48" color="$blue" />
+              <Point x="Direct" y="34" color="$emerald" />
+              <Point x="Partner" y="29" color="$violet" />
+              <Point x="Referral" y="19" color="$amber" />
+            </BarChart>
+          </GroupBox>
+        </HStack>
+      </Tab>
+      <Tab label="Mix &amp; Traffic">
+        <HStack w="full" gap="12" pt="8">
+          <GroupBox title="Cumulative Events" flex_1="true" border_color="$indigo_border">
+            <AreaChart color="$indigo" w="full" h="190">
+              <Point x="W1" y="120" />
+              <Point x="W2" y="165" />
+              <Point x="W3" y="210" />
+              <Point x="W4" y="248" />
+            </AreaChart>
+          </GroupBox>
+          <GroupBox title="Plan Share" w="340" border_color="$pink_border">
+            <PieChart w="full" h="190">
+              <Point x="Enterprise" y="64" color="$indigo" />
+              <Point x="Pro" y="26" color="$emerald" />
+              <Point x="Starter" y="10" color="$amber" />
+            </PieChart>
+          </GroupBox>
+        </HStack>
+      </Tab>
+    </TabBar>
+
+    <HStack w="full" gap="12" items="start">
+      <GroupBox title="Top Converting Campaigns" flex_1="true">
+        <DataTable w="full" h="160">
+          <Column key="campaign" title="Campaign" width="160" />
+          <Column key="visits" title="Visits" width="90" />
+          <Column key="conv" title="Conv %" width="80" />
+          <Row campaign="GPUI 0.11 Launch" visits="28,410" conv="6.4%" />
+          <Row campaign="Desktop Starter" visits="14,920" conv="4.8%" />
+          <Row campaign="Docs &amp; Tutorials" visits="19,300" conv="3.9%" />
+        </DataTable>
+      </GroupBox>
+
+      <GroupBox title="Quick Query Palette" w="360">
+        <Command id="analytics_cmd" w="full" h="160" />
+      </GroupBox>
+    </HStack>
+  </VStack>
+</Gxml>

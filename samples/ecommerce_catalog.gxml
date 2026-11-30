@@ -1,0 +1,98 @@
+<Gxml version="1" controller="StorefrontController">
+  <VStack id="root" w="full" h="full" p="20" gap="16" bg="$background">
+    <HStack w="full" justify="between" items="center">
+      <Breadcrumb>
+        <BreadcrumbItem label="Hardware" />
+        <BreadcrumbItem label="Displays" />
+        <BreadcrumbItem label="Studio Pro 6K" />
+      </Breadcrumb>
+      <HStack gap="8" items="center">
+        <Tag label="In Stock" variant="success" />
+        <Button id="cart_btn" color="$sky" size="small" icon="Inbox" label="Cart (2)" on_click="open_cart" />
+      </HStack>
+    </HStack>
+
+    <HStack w="full" gap="20" items="start">
+      <VStack w="340" gap="12">
+        <Carousel id="product_gallery" w="340" h="180">
+          <VStack w="full" h="150" p="16" bg="$sky_tint" border_width="1" border_color="$sky_border" rounded="md" items="center" justify="center" gap="6">
+            <Icon icon="WindowMaximize" size="large" color="$sky" />
+            <Label label="Front Aluminum Bezel" font_weight="600" />
+          </VStack>
+          <VStack w="full" h="150" p="16" bg="$violet_tint" border_width="1" border_color="$violet_border" rounded="md" items="center" justify="center" gap="6">
+            <Icon icon="Settings2" size="large" color="$violet" />
+            <Label label="Thunderbolt 5 Hub Rear I/O" font_weight="600" />
+          </VStack>
+          <VStack w="full" h="150" p="16" bg="$emerald_tint" border_width="1" border_color="$emerald_border" rounded="md" items="center" justify="center" gap="6">
+            <Icon icon="Maximize" size="large" color="$emerald" />
+            <Label label="Tilt &amp; Height Stand" font_weight="600" />
+          </VStack>
+        </Carousel>
+
+        <DescriptionList layout="vertical" bordered="true" w="full">
+          <Item label="Resolution" value="6016 x 3384 Retina 6K" />
+          <Item label="Peak Brightness" value="1600 nits HDR" />
+          <Item label="Color Gamut" value="99.8% DCI-P3 Factory Calibrated" />
+        </DescriptionList>
+      </VStack>
+
+      <GroupBox title="Configure Studio Pro 6K" flex_1="true" border_color="$indigo_border">
+        <VStack gap="14" w="full">
+          <HStack w="full" justify="between" items="center">
+            <Label label="$1,899.00" text_size="22" font_weight="700" text_color="$indigo" />
+            <Rating id="product_rating" value="5" max="5" color="$amber" />
+          </HStack>
+
+          <Form layout="vertical">
+            <Field label="Glass Finish">
+              <Select id="glass_select" value="standard" w="full">
+                <Item value="standard" label="Standard Glossy Glass" />
+                <Item value="nano" label="Nano-Texture Matte (+$300)" />
+              </Select>
+            </Field>
+            <Field label="Brightness Calibration Preset (nits)">
+              <Slider id="brightness_slider" min="100" max="1600" step="50" value="600" w="full" />
+            </Field>
+            <Field label="Quantity">
+              <NumberInput id="qty_input" value="1" w="140" />
+            </Field>
+          </Form>
+
+          <HStack gap="8" justify="end" w="full">
+            <Button id="wishlist_btn" color="$rose" icon="Heart" label="Save for Later" on_click="save_wishlist" />
+            <Button id="buy_btn" variant="success" icon="CircleCheck" label="Add to Bag" on_click="add_to_bag" />
+          </HStack>
+        </VStack>
+      </GroupBox>
+    </HStack>
+
+    <Table id="shipping_table" w="full">
+      <TableHeader>
+        <Row>
+          <Head>Region</Head>
+          <Head>Courier</Head>
+          <Head>Estimated Delivery</Head>
+          <Head>Shipping</Head>
+        </Row>
+      </TableHeader>
+      <TableBody>
+        <Row>
+          <Cell>North America</Cell>
+          <Cell>Express Air</Cell>
+          <Cell>1-2 Business Days</Cell>
+          <Cell><Tag label="Free" variant="success" size="xsmall" /></Cell>
+        </Row>
+        <Row>
+          <Cell>Europe &amp; UK</Cell>
+          <Cell>DHL Priority</Cell>
+          <Cell>2-3 Business Days</Cell>
+          <Cell><Tag label="Free" variant="info" size="xsmall" /></Cell>
+        </Row>
+      </TableBody>
+    </Table>
+
+    <HStack w="full" justify="end">
+      <Pagination id="reviews_pages" current_page="2" total_pages="8" />
+    </HStack>
+  </VStack>
+</Gxml>

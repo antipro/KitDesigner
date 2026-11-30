@@ -1,0 +1,448 @@
+{
+  "name": "Field",
+  "xml_tag": "Field",
+  "category": "Form",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/form/struct.Field.html",
+  "constructor": "gpui_kit::component::form::Field",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [],
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".w(...)"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".h(...)"
+    },
+    {
+      "key": "min_width",
+      "label": "Min width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Max width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Min height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Max height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".p(px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": null,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".underline() / .line_through()"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(...)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".text_color(color)"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".bg(color)"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border(px(value))"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border_color(color)"
+    },
+    {
+      "key": "border_radius",
+      "label": "Border radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    },
+    {
+      "key": "label",
+      "label": "Field label",
+      "type": "string",
+      "default": "Field",
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".label(value)"
+    },
+    {
+      "key": "description",
+      "label": "Helper text",
+      "type": "string",
+      "default": null,
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".description(value)"
+    },
+    {
+      "key": "required",
+      "label": "Required",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".required(value)"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "items_start",
+      "label": "Align the form field items to the start, this is the default",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "items_start",
+      "source": "gpui-component@0.11.0"
+    },
+    {
+      "key": "items_end",
+      "label": "Align the form field items to the end",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "items_end",
+      "source": "gpui-component@0.11.0"
+    },
+    {
+      "key": "items_center",
+      "label": "Align the form field items to the center",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "items_center",
+      "source": "gpui-component@0.11.0"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "label_indent",
+      "label": "Sets indent with the label width (in Horizontal layout), default is `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label_indent",
+      "rust_type": "bool",
+      "description": "Sets indent with the label width (in Horizontal layout), default is `true`.  Sometimes you want to align the input form left (Default is align after the label width in Horizontal layout).  This is only work when the `label` is not set.",
+      "editor": "readonly"
+    },
+    {
+      "key": "label_fn",
+      "label": "Sets the label for the form field using a function",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label_fn",
+      "rust_type": "F",
+      "description": "Sets the label for the form field using a function.",
+      "editor": "readonly"
+    },
+    {
+      "key": "description_fn",
+      "label": "Sets the description for the form field using a function",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "description_fn",
+      "rust_type": "F",
+      "description": "Sets the description for the form field using a function.",
+      "editor": "readonly"
+    },
+    {
+      "key": "visible",
+      "label": "Set the visibility of the form field, default is `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "visible",
+      "rust_type": "bool",
+      "description": "Set the visibility of the form field, default is `true`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "col_span",
+      "label": "Sets the column span for the form field",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "col_span",
+      "rust_type": "u16",
+      "description": "Sets the column span for the form field.  Default is 1.",
+      "editor": "readonly"
+    },
+    {
+      "key": "col_start",
+      "label": "Sets the column start of this form field",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "col_start",
+      "rust_type": "i16",
+      "description": "Sets the column start of this form field.",
+      "editor": "readonly"
+    },
+    {
+      "key": "col_end",
+      "label": "Sets the column end of this form field",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "col_end",
+      "rust_type": "i16",
+      "description": "Sets the column end of this form field.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": []
+}

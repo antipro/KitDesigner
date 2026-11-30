@@ -1,0 +1,574 @@
+{
+  "name": "AlertDialog",
+  "xml_tag": "AlertDialog",
+  "category": "Feedback",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/dialog/struct.AlertDialog.html",
+  "constructor": "gpui_kit::component::dialog::AlertDialog",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [],
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".w(...)"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".h(...)"
+    },
+    {
+      "key": "min_width",
+      "label": "Min width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Max width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Min height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Max height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".p(px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": null,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".underline() / .line_through()"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(...)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".text_color(color)"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".bg(color)"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border(px(value))"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border_color(color)"
+    },
+    {
+      "key": "border_radius",
+      "label": "Border radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "confirm",
+      "label": "Set to use confirm dialog, with OK and Cancel buttons",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "confirm",
+      "source": "gpui-component@0.11.0"
+    },
+    {
+      "key": "centered",
+      "label": "Centers the alert dialog vertically in the window, whatever its height, in place of the [`Self::margin_top`] offset",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "centered",
+      "source": "gpui-component@0.11.0"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "trigger",
+      "label": "Sets the trigger element for the alert dialog",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "trigger",
+      "rust_type": "impl IntoElement",
+      "description": "Sets the trigger element for the alert dialog.  When a trigger is set, the dialog will render as a trigger element that opens the dialog when clicked.  **Note**: When using `.trigger()`, you should also use `.content()` to define the dialog content declaratively instead of using `.title()`, `.description()`, etc.  The `title`, `description`, `icon`, and `button_props` will be ignored when used together with `.trigger()`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "content",
+      "label": "Sets the content builder for declarative API",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content",
+      "rust_type": "F",
+      "description": "Sets the content builder for declarative API.  When using this method, you define the dialog content using declarative components like `DialogHeader`, `DialogTitle`, `DialogDescription`, and `DialogFooter`.  This method is typically used together with `.trigger()` for a fully declarative API.  # Examples  ```ignore AlertDialog::new(cx) .trigger(Button::new(\"delete\").label(\"Delete\")) .content(|content, _, cx| { content .child(DialogHeader::new().child(DialogTitle::new().child(\"Confirm\"))) .child(DialogFooter::new().child(Button::new(\"ok\").label(\"OK\"))) }) ```",
+      "editor": "readonly"
+    },
+    {
+      "key": "footer",
+      "label": "Sets the footer builder for declarative API",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "footer",
+      "rust_type": "impl IntoElement",
+      "description": "Sets the footer builder for declarative API.  This is used to define the footer content using declarative components like `DialogFooter`.  If not set, a default footer with OK and optional Cancel button will be used.",
+      "editor": "readonly"
+    },
+    {
+      "key": "icon",
+      "label": "Icon",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "icon",
+      "rust_type": "impl IntoElement",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "title",
+      "rust_type": "impl IntoElement",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "description",
+      "rust_type": "impl IntoElement",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "button_props",
+      "label": "Button props",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "button_props",
+      "rust_type": "DialogButtonProps",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "ok_text",
+      "label": "Sets the text of the OK button",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "ok_text",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the text of the OK button. Default is `OK`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "ok_variant",
+      "label": "Sets the variant of the OK button",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "ok_variant",
+      "rust_type": "ButtonVariant",
+      "description": "Sets the variant of the OK button. Default is `ButtonVariant::Primary`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "cancel_text",
+      "label": "Sets the text of the Cancel button",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "cancel_text",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the text of the Cancel button. Default is `Cancel`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "cancel_variant",
+      "label": "Sets the variant of the Cancel button",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "cancel_variant",
+      "rust_type": "ButtonVariant",
+      "description": "Sets the variant of the Cancel button. Default is `ButtonVariant::default()`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "width",
+      "label": "Sets the width of the alert dialog, defaults to 420px",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "width",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Sets the width of the alert dialog, defaults to 420px.",
+      "editor": "readonly"
+    },
+    {
+      "key": "show_cancel",
+      "label": "Show cancel button",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "show_cancel",
+      "rust_type": "bool",
+      "description": "Show cancel button. Default is false.",
+      "editor": "readonly"
+    },
+    {
+      "key": "overlay_closable",
+      "label": "Overlay closable",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "overlay_closable",
+      "rust_type": "bool",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "close_button",
+      "label": "Set the close button of the alert dialog, defaults to `false`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "close_button",
+      "rust_type": "bool",
+      "description": "Set the close button of the alert dialog, defaults to `false`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "keyboard",
+      "label": "Set whether to support keyboard esc to close the dialog, defaults to `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "keyboard",
+      "rust_type": "bool",
+      "description": "Set whether to support keyboard esc to close the dialog, defaults to `true`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "margin_top",
+      "label": "Sets the top offset of the alert dialog",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "margin_top",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Sets the top offset of the alert dialog.  Without this, the surface keeps the [`Dialog`] default: a tenth of the viewport height below the top edge, which pins short alerts near the top of a tall window. Pass a larger offset to seat an alert further down, e.g. in the vertical middle of the window.",
+      "editor": "readonly"
+    },
+    {
+      "key": "entrance",
+      "label": "Sets how the alert dialog enters, defaulting to [`DialogEntrance::SlideDown`]",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "slide_down",
+        "fade",
+        "fade_slide",
+        "none"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "entrance",
+      "rust_type": "DialogEntrance",
+      "description": "Sets how the alert dialog enters, defaulting to [`DialogEntrance::SlideDown`].  Shares the surface, backdrop, and reduced-motion policy of [`Dialog::entrance`].",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_close",
+      "description": "Sets the callback for when the alert dialog is closed.  Called after [`Self::on_action`] or [`Self::on_cancel`] callback."
+    },
+    {
+      "method": "on_ok",
+      "description": "Sets the callback for when the OK/action button is clicked.  The callback should return `true` to close the dialog, if return `false` the dialog will not be closed."
+    },
+    {
+      "method": "on_cancel",
+      "description": "Sets the callback for when the alert dialog has been canceled.  The callback should return `true` to close the dialog, if return `false` the dialog will not be closed."
+    }
+  ]
+}

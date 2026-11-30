@@ -1,0 +1,735 @@
+use crate::catalog::{PropertyDef, component_icon, component_spec};
+use crate::decorator::{DeleteNodeAction, DuplicateNodeAction, WrapNodeAction};
+use crate::i18n::tr;
+use crate::ui::InspectorTab;
+use crate::ui::workbench::{SetDimensionOptionAction, Workbench};
+use gxml_render::GxmlNode;
+use gpui_kit::assets::IconName as AssetIconName;
+use gpui_kit::component::menu::DropdownMenu as _;
+use gpui_kit::component::{
+    ActiveTheme as _, Disableable as _, Icon, IconName, Sizable as _, StyledExt as _, h_flex,
+    v_flex,
+    button::{Button, ButtonVariants as _},
+    color_picker::ColorPicker,
+    combobox::Combobox,
+    input::Input,
+    link::Link,
+    scroll::ScrollableElement as _,
+    switch::Switch,
+    tab::{Tab, TabBar},
+};
+use gpui_kit::{
+    Anchor, AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _,
+    Styled as _, Window, div, px,
+};
+
+pub fn render_inspector(
+    wb: &mut Workbench,
+    node: Option<&GxmlNode>,
+    is_root: bool,
+    tab: InspectorTab,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) -> AnyElement {
+    let Some(node) = node.cloned() else {
+        return v_flex()
+            .size_full()
+            .p_4()
+            .items_center()
+            .justify_center()
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(cx.theme().muted_foreground)
+                    .child(tr("insp.empty")),
+            )
+            .into_any_element();
+    };
+
+    let uid = node.uid;
+    let spec = component_spec(&node.tag);
+    let id_input = wb.ensure_attr_input(
+        uid,
+        "id",
+        node.id().unwrap_or(""),
+        "Optional id...",
+        window,
+        cx,
+    );
+
+    let copy_paste_row = {
+        let copied_opt = wb.copied_attrs().cloned();
+        let has_copied = copied_opt.is_some();
+        let paste_label = if let Some(ref c) = copied_opt {
+            format!("{} (<{}>)", tr("insp.paste_attrs"), c.source_tag)
+        } else {
+            tr("insp.paste_attrs").to_owned()
+        };
+        let paste_tip = if let Some(ref c) = copied_opt {
+            format!("Apply {} attr(s) from <{}> if matched", c.attrs.len(), c.source_tag)
+        } else {
+            tr("insp.paste_attrs.empty_tip").to_owned()
+        };
+        h_flex()
+            .w_full()
+            .gap_1()
+            .items_center()
+            .child(
+                Button::new(format!("insp-copy-attrs-{uid}"))
+                    .outline()
+                    .xsmall()
+                    .icon(IconName::Copy)
+                    .label(tr("insp.copy_attrs"))
+                    .tooltip(tr("insp.copy_attrs.tip"))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.copy_node_attrs(uid, cx);
+                    })),
+            )
+            .child(
+                Button::new(format!("insp-paste-attrs-{uid}"))
+                    .outline()
+                    .xsmall()
+                    .icon(AssetIconName::Replace)
+                    .label(paste_label)
+                    .disabled(!has_copied)
+                    .tooltip(paste_tip)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.paste_matched_attrs(uid, window, cx);
+                    })),
+            )
+    };
+
+    let header = v_flex()
+        .w_full()
+        .gap_2()
+        .p_2p5()
+        .border_b_1()
+        .border_color(cx.theme().border)
+        .child(
+            h_flex()
+                .justify_between()
+                .items_center()
+                .child(
+                    h_flex()
+                        .gap_1p5()
+                        .items_center()
+                        .child(
+                            Icon::new(component_icon(&node.tag))
+                                .xsmall()
+                                .text_color(cx.theme().muted_foreground),
+                        )
+                        .child(
+                            div()
+                                .text_sm()
+                                .font_semibold()
+                                .child(format!("<{}>", node.tag)),
+                        ),
+                )
+                .child(if is_root {
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("Root")
+                        .into_any_element()
+                } else {
+                    h_flex()
+                        .gap_1()
+                        .child(
+                            Button::new(format!("insp-dup-{uid}"))
+                                .ghost()
+                                .xsmall()
+                                .icon(IconName::Copy)
+                                .tooltip("Duplicate")
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.dispatch_duplicate(&DuplicateNodeAction { uid }, window, cx);
+                                })),
+                        )
+                        .child(
+                            Button::new(format!("insp-wrap-{uid}"))
+                                .ghost()
+                                .xsmall()
+                                .label("Wrap")
+                                .tooltip("Wrap in VStack")
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.dispatch_wrap(
+                                        &WrapNodeAction {
+                                            uid,
+                                            wrapper: "VStack".to_owned(),
+                                        },
+                                        window,
+                                        cx,
+                                    );
+                                })),
+                        )
+                        .child(
+                            Button::new(format!("insp-del-{uid}"))
+                                .ghost()
+                                .xsmall()
+                                .icon(IconName::Delete)
+                                .tooltip("Delete")
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.dispatch_delete(&DeleteNodeAction { uid }, window, cx);
+                                })),
+                        )
+                        .into_any_element()
+                }),
+        )
+        .child(
+            h_flex()
+                .gap_2()
+                .items_center()
+                .child(
+                    div()
+                        .w(px(56.))
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("id"),
+                )
+                .child(div().flex_1().child(Input::new(&id_input).xsmall())),
+        )
+        .child(copy_paste_row);
+
+    let tabs = TabBar::new("inspector-tabs")
+        .segmented()
+        .xsmall()
+        .selected_index(tab.index())
+        .child(Tab::new().label(tr("insp.tab.props")))
+        .child(Tab::new().label(tr("insp.tab.layout")))
+        .child(Tab::new().label(tr("insp.tab.style")))
+        .child(Tab::new().label(tr("insp.tab.docs")))
+        .on_click(cx.listener(|this, ix, _, cx| {
+            this.set_inspector_tab(InspectorTab::from_index(*ix));
+            cx.notify();
+        }));
+
+    let body: Vec<AnyElement> = match tab {
+        InspectorTab::Properties => build_properties_tab(wb, &node, spec, window, cx),
+        InspectorTab::Layout => build_layout_tab(wb, &node, window, cx),
+        InspectorTab::Style => build_style_tab(wb, &node, window, cx),
+        InspectorTab::Docs => build_docs_tab(&node, spec, cx),
+    };
+
+    v_flex()
+        .size_full()
+        .min_w_0()
+        .min_h_0()
+        .overflow_hidden()
+        .debug_selector(|| "inspector-panel".to_owned())
+        .child(header)
+        .child(div().px_2().py_1p5().border_b_1().border_color(cx.theme().border).child(tabs))
+        .child(
+            v_flex()
+                .id("inspector-scroll")
+                .flex_1()
+                .min_h_0()
+                .p_2p5()
+                .gap_2p5()
+                .children(body)
+                .overflow_y_scrollbar(),
+        )
+        .into_any_element()
+}
+
+fn section_title(label: &str, cx: &gpui_kit::App) -> AnyElement {
+    div()
+        .pt_1()
+        .text_xs()
+        .font_semibold()
+        .text_color(cx.theme().muted_foreground)
+        .child(label.to_owned())
+        .into_any_element()
+}
+
+fn prop_row(label: &str, control: impl IntoElement, cx: &gpui_kit::App) -> AnyElement {
+    h_flex()
+        .w_full()
+        .gap_2()
+        .items_center()
+        .justify_between()
+        .child(
+            div()
+                .w(px(108.))
+                .flex_shrink_0()
+                .text_xs()
+                .truncate()
+                .text_color(cx.theme().foreground)
+                .child(label.to_owned()),
+        )
+        .child(div().flex_1().min_w_0().child(control))
+        .into_any_element()
+}
+
+fn build_properties_tab(
+    wb: &mut Workbench,
+    node: &GxmlNode,
+    spec: Option<&crate::catalog::ComponentSpec>,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) -> Vec<AnyElement> {
+    let mut rows = Vec::new();
+    let uid = node.uid;
+
+    if node.canonical_tag() == "Text" || node.text.is_some() {
+        let txt_input = wb.ensure_text_content_input(
+            uid,
+            node.text.as_deref().unwrap_or(""),
+            window,
+            cx,
+        );
+        rows.push(prop_row("Inner text", Input::new(&txt_input).xsmall(), cx));
+    }
+
+    if let Some(spec) = spec {
+        let mut current_group = String::new();
+        for def in &spec.attributes {
+            if matches!(def.group.as_str(), "Layout" | "Style" | "Typography") {
+                continue;
+            }
+            if def.group != current_group {
+                current_group = def.group.clone();
+                rows.push(section_title(&current_group, cx));
+            }
+            rows.push(render_property_control(wb, node, def, window, cx));
+        }
+
+        if !spec.child_tags.is_empty() {
+            rows.push(section_title("CHILD ITEMS", cx));
+            for (idx, child) in node.children.iter().enumerate() {
+                let c_uid = child.uid;
+                let attr_key = if child.attr("title").is_some() {
+                    "title"
+                } else {
+                    "label"
+                };
+                let val = child.attr(attr_key).unwrap_or(&child.tag);
+                let input = wb.ensure_attr_input(c_uid, attr_key, val, &child.tag, window, cx);
+                rows.push(
+                    h_flex()
+                        .w_full()
+                        .gap_1()
+                        .items_center()
+                        .child(
+                            div()
+                                .w(px(54.))
+                                .text_xs()
+                                .truncate()
+                                .text_color(cx.theme().muted_foreground)
+                                .child(format!("#{}", idx + 1)),
+                        )
+                        .child(div().flex_1().child(Input::new(&input).xsmall()))
+                        .child(
+                            Button::new(format!("child-del-{c_uid}"))
+                                .ghost()
+                                .xsmall()
+                                .icon(IconName::Delete)
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    this.dispatch_delete(&DeleteNodeAction { uid: c_uid }, window, cx);
+                                })),
+                        )
+                        .into_any_element(),
+                );
+            }
+            let first_child_tag = spec.child_tags[0].clone();
+            rows.push(
+                Button::new(format!("add-child-{uid}"))
+                    .xsmall()
+                    .outline()
+                    .icon(IconName::Plus)
+                    .label(format!("Add <{first_child_tag}>"))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.add_structural_child(uid, &first_child_tag, window, cx);
+                    }))
+                    .into_any_element(),
+            );
+        }
+    }
+
+    if rows.is_empty() {
+        rows.push(
+            div()
+                .text_xs()
+                .text_color(cx.theme().muted_foreground)
+                .child("No component-specific properties. Use Layout or Style tabs.")
+                .into_any_element(),
+        );
+    }
+    rows
+}
+
+fn build_layout_tab(
+    wb: &mut Workbench,
+    node: &GxmlNode,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) -> Vec<AnyElement> {
+    let mut rows = Vec::new();
+    let uid = node.uid;
+
+    rows.push(section_title(tr("insp.dimensions"), cx));
+    for (label, keys, canonical, show_quick_alts) in [
+        (tr("insp.width"), &["w", "width"][..], "w", true),
+        (tr("insp.height"), &["h", "height"][..], "h", true),
+        ("Min width", &["min_w", "min_width"][..], "min_w", false),
+        ("Max width", &["max_w", "max_width"][..], "max_w", false),
+        ("Min height", &["min_h", "min_height"][..], "min_h", false),
+        ("Max height", &["max_h", "max_height"][..], "max_h", false),
+    ] {
+        let cur = node.attr_any(keys).unwrap_or("");
+        let (input, mode) = wb.ensure_dimension_input(uid, canonical, cur, window, cx);
+        let key_menu = canonical.to_owned();
+        let unit_btn = Button::new(format!("dim-unit-{uid}-{canonical}"))
+            .xsmall()
+            .outline()
+            .label(mode)
+            .dropdown_caret(true)
+            .dropdown_menu_with_anchor(Anchor::TopRight, move |mut menu, _, _| {
+                for (entry_label, opt) in [
+                    ("px (Pixels)", "px"),
+                    ("% (Percent)", "%"),
+                    ("rem (Root em)", "rem"),
+                ] {
+                    menu = menu.menu(
+                        entry_label,
+                        Box::new(SetDimensionOptionAction {
+                            uid,
+                            key: key_menu.clone(),
+                            option: opt.to_owned(),
+                        }),
+                    );
+                }
+                menu = menu.separator();
+                for (entry_label, opt) in [("auto", "auto"), ("full (100%)", "full"), ("50%", "50%")] {
+                    menu = menu.menu(
+                        entry_label,
+                        Box::new(SetDimensionOptionAction {
+                            uid,
+                            key: key_menu.clone(),
+                            option: opt.to_owned(),
+                        }),
+                    );
+                }
+                menu.separator().menu(
+                    "Unset",
+                    Box::new(SetDimensionOptionAction {
+                        uid,
+                        key: key_menu.clone(),
+                        option: "unset".to_owned(),
+                    }),
+                )
+            });
+
+        rows.push(prop_row(
+            label,
+            h_flex()
+                .w_full()
+                .gap_1()
+                .items_center()
+                .child(div().flex_1().min_w_0().child(Input::new(&input).xsmall()))
+                .child(unit_btn),
+            cx,
+        ));
+
+        if show_quick_alts {
+            rows.push(
+                h_flex()
+                    .w_full()
+                    .flex_wrap()
+                    .gap_1()
+                    .pl(px(116.))
+                    .children(["auto", "full", "50%", "unset"].into_iter().map(|opt| {
+                        let btn_label = if opt == "unset" { "clear" } else { opt };
+                        Button::new(format!("dim-alt-{uid}-{canonical}-{opt}"))
+                            .xsmall()
+                            .ghost()
+                            .label(btn_label)
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.apply_dimension_option(uid, canonical, opt, window, cx);
+                            }))
+                    }))
+                    .into_any_element(),
+            );
+        }
+    }
+
+    rows.push(section_title(tr("insp.spacing"), cx));
+    for (label, keys, canonical) in [
+        ("Padding", &["p", "padding"][..], "p"),
+        ("Padding X", &["px"][..], "px"),
+        ("Padding Y", &["py"][..], "py"),
+        ("Margin", &["m", "margin"][..], "m"),
+        ("Gap", &["gap", "spacing"][..], "gap"),
+    ] {
+        let cur = node.attr_any(keys).unwrap_or("");
+        let input = wb.ensure_attr_input(uid, canonical, cur, "0", window, cx);
+        rows.push(prop_row(label, Input::new(&input).xsmall(), cx));
+    }
+
+    rows.push(section_title(tr("insp.flexbox"), cx));
+    for (label, key, options) in [
+        ("Direction", "flex_direction", vec!["col", "row"]),
+        ("Justify", "justify", vec!["start", "center", "end", "between", "around"]),
+        ("Align items", "items", vec!["start", "center", "end", "stretch"]),
+        ("Overflow", "overflow", vec!["visible", "hidden"]),
+    ] {
+        let opts: Vec<String> = options.into_iter().map(str::to_owned).collect();
+        let cur = node.attr(key).unwrap_or("");
+        let combo = wb.ensure_attr_combo(uid, key, &opts, cur, window, cx);
+        rows.push(prop_row(label, Combobox::new(&combo).xsmall(), cx));
+    }
+
+    let flex1 = node.attr_bool(&["flex_1"]).unwrap_or(false);
+    rows.push(prop_row(
+        "Flex grow (flex_1)",
+        Switch::new(format!("sw-flex1-{uid}"))
+            .checked(flex1)
+            .xsmall()
+            .on_click(cx.listener(move |this, next, window, cx| {
+                this.set_node_attr(uid, "flex_1", if *next { Some("true") } else { None }, window, cx);
+            })),
+        cx,
+    ));
+
+    rows
+}
+
+fn color_row(
+    wb: &mut Workbench,
+    uid: u64,
+    label: &str,
+    canonical: &str,
+    current: &str,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) -> AnyElement {
+    let input = wb.ensure_attr_input(uid, canonical, current, "#hex or $token", window, cx);
+    let picker = wb.ensure_attr_color(uid, canonical, current, window, cx);
+    prop_row(
+        label,
+        h_flex()
+            .w_full()
+            .gap_1()
+            .items_center()
+            .child(
+                ColorPicker::new(&picker)
+                    .xsmall()
+                    .anchor(Anchor::TopRight),
+            )
+            .child(div().flex_1().min_w_0().child(Input::new(&input).xsmall())),
+        cx,
+    )
+}
+
+fn build_style_tab(
+    wb: &mut Workbench,
+    node: &GxmlNode,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) -> Vec<AnyElement> {
+    let mut rows = Vec::new();
+    let uid = node.uid;
+
+    rows.push(section_title(tr("insp.colors"), cx));
+    for (label, keys, canonical) in [
+        (tr("insp.bg"), &["bg", "bg_color"][..], "bg"),
+        (tr("insp.text_color"), &["text_color", "color"][..], "text_color"),
+        (tr("insp.border_color"), &["border_color"][..], "border_color"),
+    ] {
+        let cur = node.attr_any(keys).unwrap_or("");
+        rows.push(color_row(wb, uid, label, canonical, cur, window, cx));
+        rows.push(
+            h_flex()
+                .w_full()
+                .flex_wrap()
+                .gap_1()
+                .pl(px(116.))
+                .children(["$background", "$card", "$primary", "$muted", "$border", "$foreground"].into_iter().map(|tok| {
+                    Button::new(format!("tok-{uid}-{canonical}-{tok}"))
+                        .xsmall()
+                        .ghost()
+                        .label(tok)
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.set_node_attr(uid, canonical, Some(tok), window, cx);
+                        }))
+                }))
+                .into_any_element(),
+        );
+    }
+
+    rows.push(section_title("BORDER & EFFECTS", cx));
+    for (label, keys, canonical, ph) in [
+        ("Border width", &["border_width", "border"][..], "border_width", "px"),
+        ("Radius", &["rounded", "border_radius"][..], "rounded", "none/sm/md/lg/full"),
+        ("Opacity", &["opacity"][..], "opacity", "0.0 - 1.0"),
+    ] {
+        let cur = node.attr_any(keys).unwrap_or("");
+        let input = wb.ensure_attr_input(uid, canonical, cur, ph, window, cx);
+        rows.push(prop_row(label, Input::new(&input).xsmall(), cx));
+    }
+
+    let shadow_opts: Vec<String> = ["none", "sm", "md", "lg"].into_iter().map(str::to_owned).collect();
+    let shadow_combo = wb.ensure_attr_combo(
+        uid,
+        "shadow",
+        &shadow_opts,
+        node.attr("shadow").unwrap_or(""),
+        window,
+        cx,
+    );
+    rows.push(prop_row("Shadow", Combobox::new(&shadow_combo).xsmall(), cx));
+
+    rows.push(section_title("TYPOGRAPHY", cx));
+    for (label, keys, canonical, ph) in [
+        ("Text size", &["text_size", "font_size"][..], "text_size", "px"),
+        ("Font weight", &["font_weight"][..], "font_weight", "400 / 600 / 700"),
+        ("Font family", &["font_family"][..], "font_family", "System default"),
+    ] {
+        let cur = node.attr_any(keys).unwrap_or("");
+        let input = wb.ensure_attr_input(uid, canonical, cur, ph, window, cx);
+        rows.push(prop_row(label, Input::new(&input).xsmall(), cx));
+    }
+
+    for (label, key, opts) in [
+        ("Font style", "font_style", vec!["normal", "italic"]),
+        ("Text align", "text_align", vec!["left", "center", "right"]),
+        ("Decoration", "text_decoration", vec!["none", "underline", "line_through"]),
+    ] {
+        let opts: Vec<String> = opts.into_iter().map(str::to_owned).collect();
+        let combo = wb.ensure_attr_combo(uid, key, &opts, node.attr(key).unwrap_or(""), window, cx);
+        rows.push(prop_row(label, Combobox::new(&combo).xsmall(), cx));
+    }
+
+    rows
+}
+
+fn build_docs_tab(
+    node: &GxmlNode,
+    spec: Option<&crate::catalog::ComponentSpec>,
+    cx: &gpui_kit::App,
+) -> Vec<AnyElement> {
+    let mut rows = Vec::new();
+    if let Some(spec) = spec {
+        rows.push(section_title("GPUI-KIT 0.11.0 API", cx));
+        rows.push(
+            div()
+                .p_2()
+                .rounded(cx.theme().radius)
+                .bg(cx.theme().muted)
+                .text_xs()
+                .child(format!(
+                    "Constructor: {}\nState model: {}\nCategory: {}",
+                    spec.constructor, spec.state_model, spec.category
+                ))
+                .into_any_element(),
+        );
+        let docs_url = spec.docs.clone();
+        if docs_url.starts_with("http://") || docs_url.starts_with("https://") {
+            rows.push(
+                Link::new(format!("docs-link-{}", node.uid))
+                    .href(docs_url.clone())
+                    .w_full()
+                    .min_w_0()
+                    .text_xs()
+                    .child(
+                        div()
+                            .w_full()
+                            .min_w_0()
+                            .debug_selector(|| "inspector-docs-link".to_owned())
+                            .child(docs_url),
+                    )
+                    .into_any_element(),
+            );
+        } else if !docs_url.is_empty() {
+            rows.push(
+                div()
+                    .text_xs()
+                    .text_color(cx.theme().muted_foreground)
+                    .child(docs_url)
+                    .into_any_element(),
+            );
+        }
+        if !spec.callbacks.is_empty() {
+            rows.push(section_title("SUPPORTED CALLBACKS", cx));
+            for cb in &spec.callbacks {
+                rows.push(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(format!("• {}: {}", cb.method, cb.description))
+                        .into_any_element(),
+                );
+            }
+        }
+    }
+
+    rows.push(section_title("RAW XML ATTRIBUTES", cx));
+    if node.attrs.is_empty() {
+        rows.push(
+            div()
+                .text_xs()
+                .text_color(cx.theme().muted_foreground)
+                .child("(no attributes set)")
+                .into_any_element(),
+        );
+    } else {
+        for attr in &node.attrs {
+            rows.push(
+                h_flex()
+                    .justify_between()
+                    .text_xs()
+                    .child(div().font_semibold().child(attr.key.clone()))
+                    .child(div().text_color(cx.theme().muted_foreground).child(attr.value.clone()))
+                    .into_any_element(),
+            );
+        }
+    }
+    rows
+}
+
+fn render_property_control(
+    wb: &mut Workbench,
+    node: &GxmlNode,
+    def: &PropertyDef,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) -> AnyElement {
+    let uid = node.uid;
+    let key = def.key.clone();
+
+    if def.value_type == "boolean" {
+        let default_bool = def.default.as_ref().and_then(|v| v.as_bool()).unwrap_or(false);
+        let checked = node.attr_bool(&[&key]).unwrap_or(default_bool);
+        return prop_row(
+            &def.label,
+            Switch::new(format!("prop-sw-{uid}-{key}"))
+                .checked(checked)
+                .xsmall()
+                .on_click(cx.listener(move |this, next, window, cx| {
+                    this.set_node_attr(uid, &key, Some(if *next { "true" } else { "false" }), window, cx);
+                })),
+            cx,
+        );
+    }
+
+    if def.value_type == "color" {
+        let current = node.attr(&key).unwrap_or("");
+        return color_row(wb, uid, &def.label, &key, current, window, cx);
+    }
+
+    if !def.options.is_empty() {
+        let current = node.attr(&key).unwrap_or("");
+        let combo = wb.ensure_attr_combo(uid, &key, &def.options, current, window, cx);
+        return prop_row(&def.label, Combobox::new(&combo).xsmall(), cx);
+    }
+
+    let current = node.attr(&key).unwrap_or("");
+    let ph = def
+        .default
+        .as_ref()
+        .map(|v| match v {
+            serde_json::Value::String(s) => s.clone(),
+            other => other.to_string(),
+        })
+        .unwrap_or_default();
+    let input = wb.ensure_attr_input(uid, &key, current, &ph, window, cx);
+    prop_row(&def.label, Input::new(&input).xsmall(), cx)
+}

@@ -1,71 +1,74 @@
 {
   "name": "Form",
+  "xml_tag": "Form",
   "category": "Form",
-  "crate": "gpui-component@0.7.0",
-  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/form/struct.Form.html",
-  "constructor": "gpui_component::form::Form",
-  "available_in_0_7_0": true,
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/form/struct.Form.html",
+  "constructor": "gpui_kit::component::form::Form",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [
+    "Field"
+  ],
   "state_model": "configured_element",
   "attributes": [
     {
       "key": "width",
       "label": "Width",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.width",
-      "rust": ".w(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".w(...)"
     },
     {
       "key": "height",
       "label": "Height",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.height",
-      "rust": ".h(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".h(...)"
     },
     {
       "key": "min_width",
-      "label": "Minimum width",
+      "label": "Min width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_w(gpui::px(value))"
+      "rust": ".min_w(px(value))"
     },
     {
       "key": "max_width",
-      "label": "Maximum width",
+      "label": "Max width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_w(gpui::px(value))"
+      "rust": ".max_w(px(value))"
     },
     {
       "key": "min_height",
-      "label": "Minimum height",
+      "label": "Min height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_h(gpui::px(value))"
+      "rust": ".min_h(px(value))"
     },
     {
       "key": "max_height",
-      "label": "Maximum height",
+      "label": "Max height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_h(gpui::px(value))"
+      "rust": ".max_h(px(value))"
     },
     {
       "key": "padding",
@@ -74,8 +77,8 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.padding",
-      "rust": ".p(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".p(px(value))"
     },
     {
       "key": "margin",
@@ -84,8 +87,71 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.margin",
-      "rust": ".m(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
     },
     {
       "key": "font_size",
@@ -95,7 +161,7 @@
       "unit": "px",
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_size(gpui::px(value))"
+      "rust": ".text_size(px(value))"
     },
     {
       "key": "font_family",
@@ -110,13 +176,13 @@
       "key": "font_weight",
       "label": "Font weight",
       "type": "number",
-      "default": 400,
+      "default": null,
       "min": 100,
       "max": 900,
       "step": 100,
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".font_weight(gpui::FontWeight(value))"
+      "rust": ".font_weight(FontWeight(value))"
     },
     {
       "key": "font_style",
@@ -132,16 +198,6 @@
       "rust": ".italic() / .not_italic()"
     },
     {
-      "key": "line_height",
-      "label": "Line height",
-      "type": "number",
-      "default": null,
-      "unit": "px",
-      "group": "Typography",
-      "storage": "attribute",
-      "rust": ".line_height(gpui::px(value))"
-    },
-    {
       "key": "text_decoration",
       "label": "Text decoration",
       "type": "enum",
@@ -153,7 +209,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": "Styled text decoration methods"
+      "rust": ".underline() / .line_through()"
     },
     {
       "key": "text_align",
@@ -167,7 +223,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_align(gpui::TextAlign::value)"
+      "rust": ".text_align(...)"
     },
     {
       "key": "text_color",
@@ -175,17 +231,17 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.text_color",
-      "rust": ".text_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".text_color(color)"
     },
     {
       "key": "bg_color",
-      "label": "Background color",
+      "label": "Background",
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.bg_color",
-      "rust": ".bg(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".bg(color)"
     },
     {
       "key": "border_width",
@@ -194,8 +250,8 @@
       "default": null,
       "unit": "px",
       "group": "Style",
-      "storage": "node.border_width",
-      "rust": ".border(value)"
+      "storage": "attribute",
+      "rust": ".border(px(value))"
     },
     {
       "key": "border_color",
@@ -203,35 +259,73 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.border_color",
-      "rust": ".border_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".border_color(color)"
     },
     {
       "key": "border_radius",
-      "label": "Corner radius",
+      "label": "Border radius",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Style",
       "storage": "attribute",
-      "rust": ".rounded(gpui::px(value))"
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    },
+    {
+      "key": "layout",
+      "label": "Layout",
+      "type": "enum",
+      "default": "vertical",
+      "options": [
+        "vertical",
+        "horizontal"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".vertical() / .horizontal()"
+    },
+    {
+      "key": "columns",
+      "label": "Columns",
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "max": 6,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".columns(value)"
     }
   ],
   "shortcuts": [],
   "api_attributes": [
-    {
-      "key": "layout",
-      "label": "Sets label/control orientation within each field, default is `Axis::Vertical`",
-      "type": "enum_or_custom",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "layout",
-      "rust_type": "Axis",
-      "description": "Sets label/control orientation within each field, default is `Axis::Vertical`.  This is an alias for [`Self::label_layout`]. Use [`Self::columns`] to arrange fields.",
-      "editor": "readonly"
-    },
     {
       "key": "label_layout",
       "label": "Sets label/control orientation within each field",
@@ -309,30 +403,7 @@
       "rust_type": "impl IntoElement",
       "description": "Sets content in a full-width footer after all fields, aligned to the trailing edge.  The caller owns action composition, state, and callbacks. Calling this again replaces the footer. No footer row is rendered unless content is supplied.",
       "editor": "readonly"
-    },
-    {
-      "key": "columns",
-      "label": "Set the column count for the field grid, independently of label orientation",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "columns",
-      "rust_type": "usize",
-      "description": "Set the column count for the field grid, independently of label orientation.  Default is 1.",
-      "editor": "readonly"
     }
   ],
-  "callbacks": [],
-  "api_inventory": {
-    "extraction_source": "form/form.rs",
-    "crate_type": "Form",
-    "public_type_path": "gpui_component::form::Form",
-    "trait_apis": [
-      "gpui::Styled"
-    ],
-    "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
-  },
-  "limitations": []
+  "callbacks": []
 }

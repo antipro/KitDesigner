@@ -1,0 +1,390 @@
+use super::{ChildRenderer, RenderCtx, render_all_children};
+use crate::ast::GxmlNode;
+use crate::style::{apply_common_style, parse_size, resolve_color};
+use gpui_kit::component::{
+    ActiveTheme as _, Sizable as _, StyledExt as _, v_flex,
+    carousel::{Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious},
+    chart::{AreaChart, BarChart, LineChart, PieChart},
+    command::Command,
+    diff::Diff,
+    list::List,
+    table::{DataTable, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow},
+    text::TextView,
+    tree::tree,
+};
+use gpui_kit::{
+    AnyElement, App, Hsla, InteractiveElement as _, IntoElement, ParentElement, Styled as _,
+    Window, div, px,
+};
+
+#[derive(Clone)]
+struct ChartDatum {
+    label: String,
+    value: f64,
+    color: Hsla,
+}
+
+pub fn try_render(
+    tag: &str,
+    node: &GxmlNode,
+    path: &str,
+    ctx: &RenderCtx<'_>,
+    render_child: ChildRenderer<'_>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<AnyElement> {
+    let el = match tag {
+        "Table" => render_declarative_table(node, path, ctx, render_child, window, cx),
+        "DataTable" => render_data_table(node, path, ctx, cx),
+        "List" => render_list(node, path, ctx, cx),
+        "Tree" => render_tree(node, path, ctx, cx),
+        "TextView" => render_text_view(node, path, ctx, cx),
+        "Carousel" => render_carousel(node, path, ctx, render_child, window, cx),
+        "Chart" | "LineChart" | "BarChart" | "AreaChart" | "PieChart" => {
+            render_chart(tag, node, path, ctx, cx)
+        }
+        "Command" => render_command(node, path, ctx, cx),
+        "Diff" => render_diff(node, path, ctx, cx),
+        "Dock" | "Settings" | "Questionnaire" | "VirtualList" => {
+            render_workspace_widget(tag, node, path, ctx, render_child, window, cx)
+        }
+        _ => return None,
+    };
+    Some(el)
+}
+
+fn render_declarative_table(
+    node: &GxmlNode,
+    path: &str,
+    ctx: &RenderCtx<'_>,
+    render_child: ChildRenderer<'_>,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let mut table = Table::new().with_size(parse_size(node.attr("size")));
+    let mut has_parts = false;
+
+    for (idx, child) in node.children.iter().enumerate() {
+        let cpath = format!("{path}.{idx}");
+        if child.tag.eq_ignore_ascii_case("TableHeader") {
+            has_parts = true;
+            let mut header = TableHeader::new();
+            for (ridx, row_node) in child.children.iter().enumerate() {
+                let mut row = TableRow::new().id(format!("th-row-{}-{ridx}", node.uid));
+                for (cidx, cell) in row_node.children.iter().enumerate() {
+                    let text = cell
+                        .text
+                        .clone()
+                        .or_else(|| cell.attr_any(&["label", "title"]).map(str::to_owned))
+                        .unwrap_or_default();
+                    let inner = render_all_children(cell, &format!("{cpath}.{ridx}.{cidx}"), render_child, window, cx);
+                    let mut th = TableHead::new();
+                    if inner.is_empty() {
+                        th = th.child(text);
+                    } else {
+                        th = th.children(inner);
+                    }
+                    row = row.child(th);
+                }
+                header = header.child(row);
+            }
+            table = table.child(header);
+        } else if child.tag.eq_ignore_ascii_case("TableBody") {
+            has_parts = true;
+            let mut body = TableBody::new();
+            for (ridx, row_node) in child.children.iter().enumerate() {
+                let mut row = TableRow::new().id(format!("tb-row-{}-{ridx}", node.uid));
+                for (cidx, cell) in row_node.children.iter().enumerate() {
+                    let text = cell
+                        .text
+                        .clone()
+                        .or_else(|| cell.attr_any(&["label", "value"]).map(str::to_owned))
+                        .unwrap_or_default();
+                    let inner = render_all_children(cell, &format!("{cpath}.{ridx}.{cidx}"), render_child, window, cx);
+                    let mut td = TableCell::new();
+                    if inner.is_empty() {
+                        td = td.child(text);
+                    } else {
+                        td = td.children(inner);
+                    }
+                    row = row.child(td);
+                }
+                body = body.child(row);
+            }
+            table = table.child(body);
+        } else if child.tag.eq_ignore_ascii_case("TableCaption") {
+            has_parts = true;
+            let text = child.text.clone().or_else(|| child.attr("label").map(str::to_owned)).unwrap_or_default();
+            table = table.child(TableCaption::new().child(text));
+        }
+    }
+
+    if !has_parts {
+        table = table
+            .child(
+                TableHeader::new().child(
+                    TableRow::new()
+                        .child(TableHead::new().child("Name"))
+                        .child(TableHead::new().child("Role")),
+                ),
+            )
+            .child(
+                TableBody::new()
+                    .child(
+                        TableRow::new()
+                            .child(TableCell::new().child("Alice"))
+                            .child(TableCell::new().child("Admin")),
+                    )
+                    .child(
+                        TableRow::new()
+                            .child(TableCell::new().child("Bob"))
+                            .child(TableCell::new().child("Editor")),
+                    ),
+            );
+    }
+
+    let host = div().id(ctx.node_element_id(node, path)).w_full().child(table);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_data_table(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let key = ctx.state_key(node, path);
+    let Some((state, _)) = ctx.states.tables.get(&key) else {
+        return div().into_any_element();
+    };
+    let dt = DataTable::new(state).with_size(parse_size(node.attr("size")));
+    let host = div()
+        .id(ctx.node_element_id(node, path))
+        .w(px(420.))
+        .min_w_0()
+        .h(px(200.))
+        .overflow_hidden()
+        .child(dt);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_list(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let key = ctx.state_key(node, path);
+    let Some((state, _)) = ctx.states.lists.get(&key) else {
+        return div().into_any_element();
+    };
+    let list = List::new(state)
+        .w(px(260.))
+        .h(px(180.))
+        .with_size(parse_size(node.attr("size")));
+    apply_common_style(list, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_tree(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let key = ctx.state_key(node, path);
+    let Some((state, _)) = ctx.states.trees.get(&key) else {
+        return div().into_any_element();
+    };
+    let widget = tree(state, |ix, entry, selected, _, _| {
+        gpui_kit::component::list::ListItem::new(ix)
+            .selected(selected)
+            .child(entry.item().label.clone())
+    });
+    let host = div()
+        .id(ctx.node_element_id(node, path))
+        .w(px(260.))
+        .h(px(180.))
+        .child(widget);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_text_view(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let content = node
+        .attr_any(&["markdown", "html", "text"])
+        .map(str::to_owned)
+        .or_else(|| node.text.clone())
+        .unwrap_or_else(|| "### Rich TextView\n\nSupports **Markdown** and *HTML*.".to_owned());
+    let is_html = node.attr("html").is_some() || node.attr("format") == Some("html");
+    let view = if is_html {
+        TextView::html(ctx.node_element_id(node, path), content)
+    } else {
+        TextView::markdown(ctx.node_element_id(node, path), content)
+    }
+    .selectable(node.attr_bool(&["selectable"]).unwrap_or(true));
+    apply_common_style(view, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_carousel(
+    node: &GxmlNode,
+    path: &str,
+    ctx: &RenderCtx<'_>,
+    render_child: ChildRenderer<'_>,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let key = ctx.state_key(node, path);
+    let Some(state) = ctx.states.carousels.get(&key) else {
+        return div().into_any_element();
+    };
+    let mut content = CarouselContent::new(state);
+    if node.children.is_empty() {
+        for i in 0..3 {
+            content = content.child(
+                CarouselItem::new(format!("slide-{}-{i}", node.uid), i, state).child(
+                    div()
+                        .w_full()
+                        .h(px(120.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(cx.theme().radius)
+                        .bg(cx.theme().muted)
+                        .child(format!("Slide {}", i + 1)),
+                ),
+            );
+        }
+    } else {
+        for (i, child) in node.children.iter().enumerate() {
+            let child_el = render_child(child, &format!("{path}.{i}"), window, cx);
+            content = content.child(
+                CarouselItem::new(format!("slide-{}-{i}", node.uid), i, state).child(child_el),
+            );
+        }
+    }
+
+    let carousel = Carousel::new(ctx.node_element_id(node, path), state)
+        .w(px(320.))
+        .h(px(140.))
+        .child(content)
+        .child(CarouselPrevious::new(state))
+        .child(CarouselNext::new(state));
+    apply_common_style(carousel, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_chart(
+    tag: &str,
+    node: &GxmlNode,
+    path: &str,
+    ctx: &RenderCtx<'_>,
+    cx: &App,
+) -> AnyElement {
+    let t = cx.theme();
+    let palette = [t.chart_1, t.chart_2, t.chart_3, t.chart_4, t.chart_5];
+    let chart_color = node.attr("color").and_then(|s| resolve_color(s, cx));
+
+    let mut data: Vec<ChartDatum> = node
+        .children
+        .iter()
+        .filter(|c| c.tag.eq_ignore_ascii_case("Point") || c.tag.eq_ignore_ascii_case("Datum"))
+        .enumerate()
+        .map(|(ix, c)| ChartDatum {
+            label: c.attr_any(&["x", "label"]).unwrap_or("Item").to_owned(),
+            value: c.attr_f32(&["y", "value"]).unwrap_or(50.0) as f64,
+            color: c
+                .attr("color")
+                .and_then(|s| resolve_color(s, cx))
+                .or(chart_color)
+                .unwrap_or(palette[ix % palette.len()]),
+        })
+        .collect();
+    if data.is_empty() {
+        data = vec![
+            ChartDatum { label: "Jan".into(), value: 42.0, color: chart_color.unwrap_or(palette[0]) },
+            ChartDatum { label: "Feb".into(), value: 68.0, color: chart_color.unwrap_or(palette[1]) },
+            ChartDatum { label: "Mar".into(), value: 55.0, color: chart_color.unwrap_or(palette[2]) },
+            ChartDatum { label: "Apr".into(), value: 91.0, color: chart_color.unwrap_or(palette[3]) },
+        ];
+    }
+
+    let kind = match tag {
+        "BarChart" => "bar",
+        "AreaChart" => "area",
+        "PieChart" => "pie",
+        _ => node.attr("kind").unwrap_or("line"),
+    };
+
+    let primary = chart_color.unwrap_or(t.chart_1);
+    let id = ctx.node_element_id(node, path);
+    let chart_el = match kind {
+        "bar" => BarChart::new(data)
+            .id(id)
+            .band(|d| d.label.clone())
+            .value(|d| d.value)
+            .fill(move |d, _, _, _| d.color)
+            .into_any_element(),
+        "area" => AreaChart::new(data)
+            .id(id)
+            .x(|d| d.label.clone())
+            .y(|d| d.value)
+            .stroke(primary)
+            .fill(primary.opacity(0.28))
+            .into_any_element(),
+        "pie" => PieChart::new(data)
+            .id(id)
+            .value(|d| d.value as f32)
+            .label(|d| d.label.clone().into())
+            .color(move |d| d.color)
+            .into_any_element(),
+        _ => LineChart::new(data)
+            .id(id)
+            .x(|d| d.label.clone())
+            .y(|d| d.value)
+            .stroke(primary)
+            .into_any_element(),
+    };
+
+    let host = div()
+        .w(px(360.))
+        .h(px(200.))
+        .child(chart_el);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_command(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let key = ctx.state_key(node, path);
+    let Some(state) = ctx.states.commands.get(&key) else {
+        return div().into_any_element();
+    };
+    let cmd = Command::new(state).w(px(360.)).h(px(220.));
+    apply_common_style(cmd, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_diff(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let key = ctx.state_key(node, path);
+    let Some(state) = ctx.states.diffs.get(&key) else {
+        return div().into_any_element();
+    };
+    let diff = Diff::new(state).w(px(460.)).h(px(180.));
+    apply_common_style(diff, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_workspace_widget(
+    tag: &str,
+    node: &GxmlNode,
+    path: &str,
+    ctx: &RenderCtx<'_>,
+    render_child: ChildRenderer<'_>,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let children = render_all_children(node, path, render_child, window, cx);
+    let title = node.attr("title").unwrap_or(tag).to_owned();
+    let host = v_flex()
+        .id(ctx.node_element_id(node, path))
+        .gap_2()
+        .p_3()
+        .rounded(cx.theme().radius)
+        .border_1()
+        .border_color(cx.theme().border)
+        .bg(cx.theme().group_box)
+        .child(div().text_sm().font_semibold().child(title))
+        .when_children_present(children);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
+}
+
+trait WhenChildrenExt: ParentElement + Sized {
+    fn when_children_present(self, children: Vec<AnyElement>) -> Self {
+        if children.is_empty() {
+            self
+        } else {
+            self.children(children)
+        }
+    }
+}
+
+impl<T: ParentElement + Sized> WhenChildrenExt for T {}

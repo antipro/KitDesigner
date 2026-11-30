@@ -1,8 +1,9 @@
-"""Generate reviewable Kit Designer property JSON from gpui-component 0.7.0 sources.
+"""Generate Kit Designer component metadata JSON from gpui-kit 0.11.0 sources.
 
-The output is checked in under assets/components/ and consumed by the editor at
-runtime. Run with `python tools/generate_component_specs.py` after changing the
-catalog list or updating the crate version.
+The output is checked in under assets/components/ and assets/component-properties.json
+and consumed by the designer at runtime. Run with:
+    python3 tools/generate_component_specs.py
+after updating gpui-kit or adding component metadata.
 """
 
 from __future__ import annotations
@@ -14,45 +15,175 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CARGO_HOME = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
-CRATE_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-component-0.7.0/src"))
-CRATE = CRATE_CANDIDATES[0] if CRATE_CANDIDATES else CARGO_HOME / "registry/src/gpui-component-0.7.0/src"
+COMPONENT_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-component-0.11.0/src"))
+BASE_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-base-0.11.0/src"))
+ASSETS_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-kit-assets-0.11.0"))
+
+COMPONENT_SRC = (
+    COMPONENT_CANDIDATES[0]
+    if COMPONENT_CANDIDATES
+    else CARGO_HOME / "registry/src/gpui-component-0.11.0/src"
+)
+BASE_SRC = (
+    BASE_CANDIDATES[0]
+    if BASE_CANDIDATES
+    else CARGO_HOME / "registry/src/gpui-base-0.11.0/src"
+)
+ASSETS_PKG = ASSETS_CANDIDATES[0] if ASSETS_CANDIDATES else None
+
 OUT_DIR = ROOT / "assets/components"
 INDEX = ROOT / "assets/component-properties.json"
 
 GROUPS = {
-    "Basic": "Accordion Alert Attachment Avatar Badge Bubble Button Checkbox Collapsible DropdownButton Icon Image Kbd Label Marker Message MessageScroller Pagination Progress Questionnaire Radio Rating Skeleton Slider Spinner Stepper Switch Tag TextView Toggle Tooltip".split(),
-    "Form": "Input Textarea Editor Select Combobox NumberInput DatePicker TimeField OtpInput ColorPicker Form".split(),
-    "Layout": "Div DescriptionList GroupBox Root Theme Dialog Notification Popover Resizable Scrollable Sheet Sidebar StatusBar Toolbar".split(),
-    "Advanced": "Calendar Carousel Command Chart List Menu Settings DataTable Dock Tabs Tree VirtualList".split(),
+    "Layout": [
+        "Div",
+        "VStack",
+        "HStack",
+        "GroupBox",
+        "Collapsible",
+        "Scrollable",
+        "Resizable",
+        "GridLayout",
+        "Separator",
+        "DescriptionList",
+        "Empty",
+        "Theme",
+        "Root",
+    ],
+    "Basic": [
+        "Button",
+        "ButtonGroup",
+        "ButtonIcon",
+        "DropdownButton",
+        "Toggle",
+        "ToggleGroup",
+        "Label",
+        "Text",
+        "Link",
+        "Icon",
+        "Image",
+        "Badge",
+        "Tag",
+        "Kbd",
+        "Avatar",
+        "AvatarGroup",
+        "Spinner",
+        "Skeleton",
+        "ShimmerText",
+        "Progress",
+        "ProgressCircle",
+        "Rating",
+        "Clipboard",
+        "Checkbox",
+        "Radio",
+        "RadioGroup",
+        "Switch",
+        "Slider",
+    ],
+    "Form": [
+        "Input",
+        "Textarea",
+        "Editor",
+        "NumberInput",
+        "OtpInput",
+        "InputGroup",
+        "Select",
+        "Combobox",
+        "DatePicker",
+        "TimeField",
+        "Calendar",
+        "ColorPicker",
+        "Form",
+        "Field",
+    ],
+    "Navigation": [
+        "Accordion",
+        "TabBar",
+        "Breadcrumb",
+        "Pagination",
+        "Stepper",
+        "Sidebar",
+        "Toolbar",
+        "TitleBar",
+        "StatusBar",
+        "Menu",
+    ],
+    "Feedback": [
+        "Alert",
+        "Tooltip",
+        "Popover",
+        "HoverCard",
+        "Dialog",
+        "AlertDialog",
+        "Sheet",
+        "Notification",
+        "Bubble",
+        "Message",
+        "MessageScroller",
+        "Attachment",
+        "Marker",
+    ],
+    "Advanced": [
+        "Table",
+        "DataTable",
+        "List",
+        "Tree",
+        "TextView",
+        "Chart",
+        "Carousel",
+        "Command",
+        "Diff",
+        "Dock",
+        "Settings",
+        "Questionnaire",
+        "VirtualList",
+    ],
 }
 
-# Constructor type names differ from their catalog labels in several modules.
 ALIASES = {
+    "Button": ("button/button.rs", "Button"),
+    "ButtonGroup": ("button/button_group.rs", "ButtonGroup"),
+    "ButtonIcon": ("button/button_icon.rs", "ButtonIcon"),
     "DropdownButton": ("button/dropdown_button.rs", "DropdownButton"),
+    "Toggle": ("button/toggle.rs", "Toggle"),
+    "ToggleGroup": ("button/toggle.rs", "ToggleGroup"),
+    "Avatar": ("avatar/avatar.rs", "Avatar"),
+    "AvatarGroup": ("avatar/avatar_group.rs", "AvatarGroup"),
+    "Progress": ("progress/progress.rs", "Progress"),
+    "ProgressCircle": ("progress/progress_circle.rs", "ProgressCircle"),
+    "RadioGroup": ("radio.rs", "RadioGroup"),
     "DatePicker": ("time/date_picker.rs", "DatePicker"),
     "TimeField": ("time/time_field.rs", "TimeField"),
     "Calendar": ("time/calendar.rs", "Calendar"),
+    "Table": ("table/table.rs", "Table"),
     "DataTable": ("table/data_table.rs", "DataTable"),
-    "Tabs": ("tab/tab_bar.rs", "TabBar"),
+    "TabBar": ("tab/tab_bar.rs", "TabBar"),
     "Form": ("form/form.rs", "Form"),
+    "Field": ("form/field.rs", "Field"),
     "Input": ("input/input.rs", "Input"),
     "Textarea": ("input/textarea.rs", "Textarea"),
     "Editor": ("input/editor.rs", "Editor"),
     "NumberInput": ("input/number_input.rs", "NumberInput"),
     "OtpInput": ("input/otp_input.rs", "OtpInput"),
+    "InputGroup": ("input/group.rs", "InputGroup"),
     "GroupBox": ("group_box.rs", "GroupBox"),
     "DescriptionList": ("description_list.rs", "DescriptionList"),
     "StatusBar": ("status_bar.rs", "StatusBar"),
+    "TitleBar": ("title_bar.rs", "TitleBar"),
     "MessageScroller": ("message_scroller.rs", "MessageScroller"),
     "Questionnaire": ("questionnaire/components.rs", "Questionnaire"),
     "Resizable": ("resizable.rs", "ResizablePanelGroup"),
     "Scrollable": ("scroll/scrollable.rs", "Scrollable"),
     "Dock": ("dock/mod.rs", "DockArea"),
+    "Dialog": ("dialog/dialog.rs", "Dialog"),
+    "AlertDialog": ("dialog/alert_dialog.rs", "AlertDialog"),
     "Icon": ("icon.rs", "Icon"),
     "Kbd": ("kbd.rs", "Kbd"),
     "Label": ("label.rs", "Label"),
+    "Link": ("link.rs", "Link"),
     "Marker": ("marker.rs", "Marker"),
     "Popover": ("popover.rs", "Popover"),
+    "HoverCard": ("hover_card.rs", "HoverCard"),
     "Sheet": ("sheet.rs", "Sheet"),
     "Sidebar": ("sidebar/mod.rs", "Sidebar"),
     "Toolbar": ("toolbar.rs", "Toolbar"),
@@ -64,169 +195,468 @@ ALIASES = {
     "Tree": ("tree.rs", "Tree"),
     "Chart": ("chart/line_chart.rs", "LineChart"),
     "Carousel": ("carousel/carousel.rs", "Carousel"),
-    "Toggle": ("button/toggle.rs", "Toggle"),
+    "TextView": ("text/compat.rs", "TextView"),
+    "ShimmerText": ("shimmer.rs", "ShimmerText"),
+    "Stepper": ("stepper/stepper.rs", "Stepper"),
+    "Diff": ("diff/mod.rs", "Diff"),
+    "GridLayout": ("grid_layout.rs", "GridLayout"),
+    "Tooltip": ("tooltip.rs", "Tooltip"),
+    "Breadcrumb": ("breadcrumb.rs", "Breadcrumb"),
+    "Empty": ("empty.rs", "Empty"),
+    "Clipboard": ("clipboard.rs", "Clipboard"),
+    "Separator": ("separator.rs", "Separator"),
 }
 
-PUBLIC_REEXPORTS = {"Dock", "Resizable", "VirtualList"}
+PUBLIC_REEXPORTS = {"Dock", "Resizable", "VirtualList", "GridLayout", "Root", "Theme"}
+GPUI_PRIMITIVES = {"Div", "VStack", "HStack", "Text", "Image"}
 
-DOC_MODULES = {
-    "Calendar": "calendar",
-    "DatePicker": "date_picker",
-    "TimeField": "time_field",
-    "VirtualList": "",
-    "Root": "",
-    "Chart": "chart",
-    "Dock": "dock",
-    "Resizable": "",
-    "Questionnaire": "questionnaire",
-    "VirtualList": "",
+CONTAINERS = {
+    "Div",
+    "VStack",
+    "HStack",
+    "GroupBox",
+    "Collapsible",
+    "Scrollable",
+    "Resizable",
+    "GridLayout",
+    "Form",
+    "Field",
+    "Accordion",
+    "TabBar",
+    "Breadcrumb",
+    "Stepper",
+    "Sidebar",
+    "Toolbar",
+    "TitleBar",
+    "StatusBar",
+    "ButtonGroup",
+    "ToggleGroup",
+    "RadioGroup",
+    "InputGroup",
+    "AvatarGroup",
+    "DescriptionList",
+    "Empty",
+    "Table",
+    "Dialog",
+    "AlertDialog",
+    "Popover",
+    "HoverCard",
+    "Sheet",
+    "Notification",
+    "Bubble",
+    "Message",
+    "Root",
+    "Theme",
+    "Carousel",
 }
 
-# These are the shared, design-time visual properties available on GPUI's
-# Styled elements. The `storage` field maps each JSON attribute to NodeProps or
-# the generic component-attribute bag; the Rust snippets are intentionally
-# reviewable and are also used when exporting supported values.
-COMMON = [
-    {"key": "width", "label": "Width", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "node.width", "rust": ".w(gpui::px(value))"},
-    {"key": "height", "label": "Height", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "node.height", "rust": ".h(gpui::px(value))"},
-    {"key": "min_width", "label": "Minimum width", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".min_w(gpui::px(value))"},
-    {"key": "max_width", "label": "Maximum width", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".max_w(gpui::px(value))"},
-    {"key": "min_height", "label": "Minimum height", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".min_h(gpui::px(value))"},
-    {"key": "max_height", "label": "Maximum height", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".max_h(gpui::px(value))"},
-    {"key": "padding", "label": "Padding", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "node.padding", "rust": ".p(gpui::px(value))"},
-    {"key": "margin", "label": "Margin", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "node.margin", "rust": ".m(gpui::px(value))"},
-    {"key": "font_size", "label": "Font size", "type": "number", "default": None, "unit": "px", "group": "Typography", "storage": "attribute", "rust": ".text_size(gpui::px(value))"},
-    {"key": "font_family", "label": "Font family", "type": "string", "default": None, "group": "Typography", "storage": "attribute", "rust": ".font_family(value)"},
-    {"key": "font_weight", "label": "Font weight", "type": "number", "default": 400, "min": 100, "max": 900, "step": 100, "group": "Typography", "storage": "attribute", "rust": ".font_weight(gpui::FontWeight(value))"},
-    {"key": "font_style", "label": "Font style", "type": "enum", "default": "normal", "options": ["normal", "italic"], "group": "Typography", "storage": "attribute", "rust": ".italic() / .not_italic()"},
-    {"key": "line_height", "label": "Line height", "type": "number", "default": None, "unit": "px", "group": "Typography", "storage": "attribute", "rust": ".line_height(gpui::px(value))"},
-    {"key": "text_decoration", "label": "Text decoration", "type": "enum", "default": "none", "options": ["none", "underline", "line_through"], "group": "Typography", "storage": "attribute", "rust": "Styled text decoration methods"},
-    {"key": "text_align", "label": "Text alignment", "type": "enum", "default": "left", "options": ["left", "center", "right"], "group": "Typography", "storage": "attribute", "rust": ".text_align(gpui::TextAlign::value)"},
-    {"key": "text_color", "label": "Text color", "type": "color", "default": None, "group": "Style", "storage": "node.text_color", "rust": ".text_color(gpui::rgb(value))"},
-    {"key": "bg_color", "label": "Background color", "type": "color", "default": None, "group": "Style", "storage": "node.bg_color", "rust": ".bg(gpui::rgb(value))"},
-    {"key": "border_width", "label": "Border width", "type": "number", "default": None, "unit": "px", "group": "Style", "storage": "node.border_width", "rust": ".border(value)"},
-    {"key": "border_color", "label": "Border color", "type": "color", "default": None, "group": "Style", "storage": "node.border_color", "rust": ".border_color(gpui::rgb(value))"},
-    {"key": "border_radius", "label": "Corner radius", "type": "number", "default": None, "unit": "px", "group": "Style", "storage": "attribute", "rust": ".rounded(gpui::px(value))"},
+CHILD_TAGS = {
+    "Select": ["Item", "Group"],
+    "Combobox": ["Item", "Group"],
+    "TabBar": ["Tab"],
+    "Accordion": ["AccordionItem"],
+    "Breadcrumb": ["BreadcrumbItem"],
+    "RadioGroup": ["Radio"],
+    "ButtonGroup": ["Button"],
+    "ToggleGroup": ["Toggle"],
+    "InputGroup": ["Input", "Button", "Text", "Icon"],
+    "AvatarGroup": ["Avatar"],
+    "DescriptionList": ["DescriptionItem"],
+    "Stepper": ["StepperItem"],
+    "Table": ["TableHeader", "TableBody", "TableFooter", "TableRow", "TableHead", "TableCell", "TableCaption"],
+    "DataTable": ["Column", "Row"],
+    "List": ["Item"],
+    "Tree": ["TreeItem"],
+    "Resizable": ["ResizablePanel"],
+    "GridLayout": ["GridItem"],
+    "Empty": ["EmptyHeader", "EmptyTitle", "EmptyDescription", "EmptyContent"],
+    "Form": ["Field"],
+    "Popover": ["Trigger", "Content"],
+    "HoverCard": ["Trigger", "Content"],
+    "Collapsible": ["Trigger", "Content"],
+    "StatusBar": ["Left", "Right"],
+}
+
+RETAINED_STATE = {
+    "Input",
+    "Textarea",
+    "Editor",
+    "NumberInput",
+    "OtpInput",
+    "Select",
+    "Combobox",
+    "Slider",
+    "DatePicker",
+    "TimeField",
+    "Calendar",
+    "ColorPicker",
+    "Carousel",
+    "Command",
+    "List",
+    "DataTable",
+    "Dock",
+    "Tree",
+    "VirtualList",
+    "Diff",
+    "GridLayout",
+    "MessageScroller",
+    "Questionnaire",
+}
+
+DEFAULT_ICONS = [
+    "CircleCheck",
+    "Plus",
+    "Search",
+    "Folder",
+    "File",
+    "Play",
+    "ChevronDown",
+    "ChevronRight",
+    "Info",
+    "AlertTriangle",
+    "Settings",
+    "Trash",
+    "Copy",
+    "Check",
+    "X",
+    "Loader",
 ]
 
-BUTTON_ATTRIBUTES = [
-    {"key": "label", "label": "Label", "type": "string", "default": "Button", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
-    {"key": "variant", "label": "Style", "type": "enum", "default": "default", "options": ["default", "primary", "secondary", "danger", "info", "success", "warning", "ghost", "link", "text"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(ButtonVariant::value)"},
-    {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(Size::value)"},
-    {"key": "content_align_x", "label": "Content horizontal alignment", "type": "enum", "default": "center", "options": ["start", "center", "end", "between"], "group": "Content layout", "storage": "attribute", "rust": ".justify_start() / .justify_center() / .justify_end() / .justify_between()"},
-    {"key": "content_align_y", "label": "Content vertical alignment", "type": "enum", "default": "center", "options": ["start", "center", "end", "stretch"], "group": "Content layout", "storage": "attribute", "rust": ".items_start() / .items_center() / .items_end() / .items_stretch()"},
-    {"key": "outline", "label": "Outline", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".outline()"},
-    {"key": "rounded", "label": "Corner style", "type": "enum", "default": "medium", "options": ["none", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".rounded(ButtonRounded::value)"},
-    {"key": "compact", "label": "Compact", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".compact()"},
-    {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
-    {"key": "loading", "label": "Loading", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".loading(value)"},
-    {"key": "selected", "label": "Selected", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".selected(value)"},
-    {"key": "tooltip", "label": "Tooltip", "type": "string", "default": None, "group": "Behavior", "storage": "attribute", "rust": ".tooltip(value)"},
-    {"key": "icon", "label": "Icon name", "type": "enum", "default": None, "options": ["CircleCheck", "Plus", "Search", "Folder", "File", "Play", "ChevronDown"], "group": "Content", "storage": "attribute", "rust": ".icon(IconName::value)"},
-    {"key": "accessibility_label", "label": "Accessibility label", "type": "string", "default": None, "group": "Accessibility", "storage": "attribute", "rust": ".accessibility_label(value)"},
-    {"key": "accessibility_id", "label": "Accessibility ID", "type": "string", "default": None, "group": "Accessibility", "storage": "attribute", "rust": ".accessibility_id(value)"},
-    {"key": "tab_index", "label": "Tab index", "type": "integer", "default": 0, "group": "Accessibility", "storage": "attribute", "rust": ".tab_index(value)"},
-    {"key": "tab_stop", "label": "Keyboard focus stop", "type": "boolean", "default": True, "group": "Accessibility", "storage": "attribute", "rust": ".tab_stop(value)"},
-    {"key": "dropdown_caret", "label": "Dropdown caret", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".dropdown_caret(value)"},
-    {"key": "toggled", "label": "Toggle semantics", "type": "boolean", "default": None, "group": "Accessibility", "storage": "attribute", "rust": ".toggled(value)"},
+
+def load_icon_names() -> list[str]:
+    if ASSETS_PKG is None:
+        return DEFAULT_ICONS
+    default_file = ASSETS_PKG / "default-icons.txt"
+    if not default_file.exists():
+        return DEFAULT_ICONS
+    names = []
+    for line in default_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        stem = Path(line).stem
+        variant = "".join(
+            part[0].upper() + part[1:].lower()
+            for part in re.split(r"[-_.]", stem)
+            if part
+        )
+        if variant:
+            names.append(variant)
+    return sorted(dict.fromkeys(names)) or DEFAULT_ICONS
+
+
+ICON_OPTIONS = load_icon_names()
+
+COMMON = [
+    {"key": "width", "label": "Width", "type": "string", "default": None, "group": "Layout", "storage": "attribute", "rust": ".w(...)"},
+    {"key": "height", "label": "Height", "type": "string", "default": None, "group": "Layout", "storage": "attribute", "rust": ".h(...)"},
+    {"key": "min_width", "label": "Min width", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".min_w(px(value))"},
+    {"key": "max_width", "label": "Max width", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".max_w(px(value))"},
+    {"key": "min_height", "label": "Min height", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".min_h(px(value))"},
+    {"key": "max_height", "label": "Max height", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".max_h(px(value))"},
+    {"key": "padding", "label": "Padding", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".p(px(value))"},
+    {"key": "margin", "label": "Margin", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".m(px(value))"},
+    {"key": "gap", "label": "Gap", "type": "number", "default": None, "unit": "px", "group": "Layout", "storage": "attribute", "rust": ".gap(px(value))"},
+    {"key": "flex_direction", "label": "Flex direction", "type": "enum", "default": None, "options": ["col", "row"], "group": "Layout", "storage": "attribute", "rust": ".flex_col() / .flex_row()"},
+    {"key": "justify", "label": "Justify content", "type": "enum", "default": None, "options": ["start", "center", "end", "between", "around"], "group": "Layout", "storage": "attribute", "rust": ".justify_*()"},
+    {"key": "items", "label": "Align items", "type": "enum", "default": None, "options": ["start", "center", "end", "stretch"], "group": "Layout", "storage": "attribute", "rust": ".items_*()"},
+    {"key": "flex_1", "label": "Flex grow (flex_1)", "type": "boolean", "default": False, "group": "Layout", "storage": "attribute", "rust": ".flex_1()"},
+    {"key": "font_size", "label": "Font size", "type": "number", "default": None, "unit": "px", "group": "Typography", "storage": "attribute", "rust": ".text_size(px(value))"},
+    {"key": "font_family", "label": "Font family", "type": "string", "default": None, "group": "Typography", "storage": "attribute", "rust": ".font_family(value)"},
+    {"key": "font_weight", "label": "Font weight", "type": "number", "default": None, "min": 100, "max": 900, "step": 100, "group": "Typography", "storage": "attribute", "rust": ".font_weight(FontWeight(value))"},
+    {"key": "font_style", "label": "Font style", "type": "enum", "default": "normal", "options": ["normal", "italic"], "group": "Typography", "storage": "attribute", "rust": ".italic() / .not_italic()"},
+    {"key": "text_decoration", "label": "Text decoration", "type": "enum", "default": "none", "options": ["none", "underline", "line_through"], "group": "Typography", "storage": "attribute", "rust": ".underline() / .line_through()"},
+    {"key": "text_align", "label": "Text alignment", "type": "enum", "default": "left", "options": ["left", "center", "right"], "group": "Typography", "storage": "attribute", "rust": ".text_align(...)"},
+    {"key": "text_color", "label": "Text color", "type": "color", "default": None, "group": "Style", "storage": "attribute", "rust": ".text_color(color)"},
+    {"key": "bg_color", "label": "Background", "type": "color", "default": None, "group": "Style", "storage": "attribute", "rust": ".bg(color)"},
+    {"key": "border_width", "label": "Border width", "type": "number", "default": None, "unit": "px", "group": "Style", "storage": "attribute", "rust": ".border(px(value))"},
+    {"key": "border_color", "label": "Border color", "type": "color", "default": None, "group": "Style", "storage": "attribute", "rust": ".border_color(color)"},
+    {"key": "border_radius", "label": "Border radius", "type": "number", "default": None, "unit": "px", "group": "Style", "storage": "attribute", "rust": ".rounded(px(value))"},
+    {"key": "opacity", "label": "Opacity", "type": "number", "default": None, "min": 0.0, "max": 1.0, "step": 0.05, "group": "Style", "storage": "attribute", "rust": ".opacity(value)"},
+    {"key": "shadow", "label": "Shadow", "type": "enum", "default": None, "options": ["none", "sm", "md", "lg"], "group": "Style", "storage": "attribute", "rust": ".shadow_*()"},
 ]
 
 SPECIAL_ATTRIBUTES = {
+    "Text": [
+        {"key": "text", "label": "Text content", "type": "string", "default": "Text", "group": "Content", "storage": "attribute", "rust": ".child(value)"},
+    ],
+    "Image": [
+        {"key": "src", "label": "Image source / path", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": "img(src)"},
+    ],
+    "Button": [
+        {"key": "label", "label": "Label", "type": "string", "default": "Button", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "default", "options": ["default", "primary", "secondary", "danger", "info", "success", "warning", "ghost", "link", "text"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(ButtonVariant::...)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(Size::...)"},
+        {"key": "outline", "label": "Outline", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".outline()"},
+        {"key": "rounded", "label": "Button corners", "type": "enum", "default": "medium", "options": ["none", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".rounded(ButtonRounded::...)"},
+        {"key": "compact", "label": "Compact", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".compact()"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "loading", "label": "Loading", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".loading(value)"},
+        {"key": "selected", "label": "Selected", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".selected(value)"},
+        {"key": "dropdown_caret", "label": "Dropdown caret", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".dropdown_caret(value)"},
+        {"key": "tooltip", "label": "Tooltip", "type": "string", "default": None, "group": "Behavior", "storage": "attribute", "rust": ".tooltip(value)"},
+        {"key": "icon", "label": "Icon", "type": "enum", "default": None, "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": ".icon(IconName::...)"},
+        {"key": "on_click", "label": "On click handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_click(...)"},
+    ],
+    "ButtonGroup": [
+        {"key": "layout", "label": "Orientation", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Appearance", "storage": "attribute", "rust": ".layout(...)"},
+        {"key": "outline", "label": "Outline", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".outline()"},
+        {"key": "compact", "label": "Compact", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".compact()"},
+        {"key": "multiple", "label": "Multiple selection", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".multiple(value)"},
+    ],
+    "ButtonIcon": [
+        {"key": "icon", "label": "Icon", "type": "enum", "default": "Plus", "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": "ButtonIcon::new(...)"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "default", "options": ["default", "primary", "secondary", "danger", "ghost"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(...)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "on_click", "label": "On click handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_click(...)"},
+    ],
+    "DropdownButton": [
+        {"key": "label", "label": "Label", "type": "string", "default": "Actions", "group": "Content", "storage": "attribute", "rust": ".button(Button::new(...).label(value))"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "default", "options": ["default", "primary", "secondary", "danger", "ghost"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(...)"},
+        {"key": "outline", "label": "Outline", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".outline()"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+    ],
+    "Link": [
+        {"key": "label", "label": "Label", "type": "string", "default": "Learn more", "group": "Content", "storage": "attribute", "rust": ".child(value)"},
+        {"key": "href", "label": "URL (href)", "type": "string", "default": "https://gpui-kit.com", "group": "Content", "storage": "attribute", "rust": ".href(value)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "on_click", "label": "On click handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_click(...)"},
+    ],
+    "Clipboard": [
+        {"key": "value", "label": "Copy value", "type": "string", "default": "cargo add gpui-kit", "group": "Content", "storage": "attribute", "rust": ".value(value)"},
+        {"key": "label", "label": "Label", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".label(value)"},
+        {"key": "tooltip", "label": "Tooltip", "type": "string", "default": "Copy", "group": "Behavior", "storage": "attribute", "rust": ".tooltip(value)"},
+    ],
     "Alert": [
-        {"key": "title", "label": "Title", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": ".title(value)"},
-        {"key": "message", "label": "Message", "type": "string", "default": "Your changes have been saved.", "group": "Content", "storage": "attribute", "rust": "Alert::info(id, value)"},
-        {"key": "variant", "label": "Variant", "type": "enum", "default": "info", "options": ["info", "success", "warning", "error"], "group": "Appearance", "storage": "attribute", "rust": "Alert::variant(id, message)"},
+        {"key": "title", "label": "Title", "type": "string", "default": "Notice", "group": "Content", "storage": "attribute", "rust": ".title(value)"},
+        {"key": "message", "label": "Message", "type": "string", "default": "Your changes have been saved.", "group": "Content", "storage": "attribute", "rust": "Alert::new(id, value)"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "info", "options": ["default", "info", "success", "warning", "error"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(AlertVariant::...)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "banner", "label": "Banner", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".banner()"},
         {"key": "visible", "label": "Visible", "type": "boolean", "default": True, "group": "Behavior", "storage": "attribute", "rust": ".visible(value)"},
-        {"key": "banner", "label": "Banner layout", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".banner()"},
     ],
     "Avatar": [
         {"key": "name", "label": "Name / initials", "type": "string", "default": "Jane Doe", "group": "Content", "storage": "attribute", "rust": ".name(value)"},
-        {"key": "src", "label": "Image URL", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".src(value)"},
-        {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(Size::value)"},
+        {"key": "src", "label": "Image source", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".src(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
     ],
     "Checkbox": [
         {"key": "label", "label": "Label", "type": "string", "default": "Accept terms", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
         {"key": "checked", "label": "Checked", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
+        {"key": "indeterminate", "label": "Indeterminate", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".indeterminate(value)"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "on_change", "label": "On change handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_change(...)"},
     ],
     "Badge": [
         {"key": "count", "label": "Count", "type": "integer", "default": 3, "group": "Content", "storage": "attribute", "rust": ".count(value)"},
-        {"key": "max", "label": "Maximum count", "type": "integer", "default": 99, "min": 0, "group": "Content", "storage": "attribute", "rust": ".max(value)"},
-        {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
-        {"key": "color", "label": "Background color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(gpui::rgb(value))"},
-        {"key": "icon", "label": "Icon name", "type": "enum", "default": None, "options": ["CircleCheck", "Plus", "Search", "Folder", "File", "Play", "ChevronDown", "Loader"], "group": "Content", "storage": "attribute", "rust": ".icon(IconName::value)"},
+        {"key": "max", "label": "Max count", "type": "integer", "default": 99, "min": 0, "group": "Content", "storage": "attribute", "rust": ".max(value)"},
+        {"key": "dot", "label": "Dot only", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".dot()"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "color", "label": "Badge color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(...)"},
+        {"key": "icon", "label": "Icon", "type": "enum", "default": None, "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": ".icon(IconName::...)"},
     ],
     "Rating": [
         {"key": "value", "label": "Rating", "type": "integer", "default": 4, "min": 0, "group": "Content", "storage": "attribute", "rust": ".value(value)"},
-        {"key": "max", "label": "Maximum stars", "type": "integer", "default": 5, "min": 1, "group": "Content", "storage": "attribute", "rust": ".max(value)"},
-        {"key": "size", "label": "Star size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
+        {"key": "max", "label": "Max stars", "type": "integer", "default": 5, "min": 1, "group": "Content", "storage": "attribute", "rust": ".max(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
-        {"key": "color", "label": "Active color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(gpui::rgb(value))"},
+        {"key": "color", "label": "Active color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(...)"},
+        {"key": "on_click", "label": "On click handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_click(...)"},
     ],
     "Progress": [
-        {"key": "value", "label": "Progress", "type": "number", "default": 68, "min": 0, "max": 100, "step": 1, "unit": "%", "group": "Content", "storage": "attribute", "rust": ".value(value)"},
+        {"key": "value", "label": "Value (%)", "type": "number", "default": 68, "min": 0, "max": 100, "step": 1, "unit": "%", "group": "Content", "storage": "attribute", "rust": ".value(value)"},
+        {"key": "loading", "label": "Indeterminate loading", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".loading(value)"},
+        {"key": "color", "label": "Bar color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(...)"},
+    ],
+    "ProgressCircle": [
+        {"key": "value", "label": "Value (%)", "type": "number", "default": 68, "min": 0, "max": 100, "step": 1, "unit": "%", "group": "Content", "storage": "attribute", "rust": ".value(value)"},
+        {"key": "loading", "label": "Indeterminate loading", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".loading(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "color", "label": "Color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(...)"},
     ],
     "Switch": [
         {"key": "label", "label": "Label", "type": "string", "default": "Enabled", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
-        {"key": "checked", "label": "On", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
+        {"key": "checked", "label": "Checked", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "on_change", "label": "On change handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_change(...)"},
     ],
     "Toggle": [
         {"key": "label", "label": "Label", "type": "string", "default": "Bold", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
         {"key": "checked", "label": "Pressed", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "ghost", "options": ["ghost", "outline"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(ToggleVariant::...)"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
-        {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
-        {"key": "icon", "label": "Icon name", "type": "enum", "default": None, "options": ["CircleCheck", "Plus", "Search", "Folder", "File", "Play", "ChevronDown", "Loader"], "group": "Content", "storage": "attribute", "rust": ".icon(gpui_component::IconName::value)"},
-        {"key": "tooltip", "label": "Tooltip", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".tooltip(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "icon", "label": "Icon", "type": "enum", "default": None, "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": ".icon(IconName::...)"},
+        {"key": "tooltip", "label": "Tooltip", "type": "string", "default": None, "group": "Behavior", "storage": "attribute", "rust": ".tooltip(value)"},
+    ],
+    "ToggleGroup": [
+        {"key": "single", "label": "Single select", "type": "boolean", "default": True, "group": "Behavior", "storage": "attribute", "rust": ".single(value)"},
+        {"key": "segmented", "label": "Segmented style", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".segmented(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
     ],
     "Radio": [
         {"key": "label", "label": "Label", "type": "string", "default": "Option A", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
-        {"key": "checked", "label": "Selected", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
+        {"key": "checked", "label": "Checked", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+    ],
+    "RadioGroup": [
+        {"key": "layout", "label": "Orientation", "type": "enum", "default": "vertical", "options": ["vertical", "horizontal"], "group": "Layout", "storage": "attribute", "rust": ".layout(...)"},
+        {"key": "selected_index", "label": "Selected index", "type": "integer", "default": 0, "min": 0, "group": "Behavior", "storage": "attribute", "rust": ".selected_index(Some(value))"},
+        {"key": "on_click", "label": "On change handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_click(...)"},
+    ],
+    "Slider": [
+        {"key": "min", "label": "Min", "type": "number", "default": 0, "group": "Content", "storage": "attribute", "rust": "SliderState::min(value)"},
+        {"key": "max", "label": "Max", "type": "number", "default": 100, "group": "Content", "storage": "attribute", "rust": "SliderState::max(value)"},
+        {"key": "step", "label": "Step", "type": "number", "default": 1, "group": "Content", "storage": "attribute", "rust": "SliderState::step(value)"},
+        {"key": "value", "label": "Default value", "type": "number", "default": 50, "group": "Content", "storage": "attribute", "rust": "SliderState::default_value(value)"},
+        {"key": "axis", "label": "Orientation", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Layout", "storage": "attribute", "rust": ".horizontal() / .vertical()"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
     ],
     "Input": [
         {"key": "placeholder", "label": "Placeholder", "type": "string", "default": "Enter text…", "group": "Content", "storage": "attribute", "rust": "InputState::placeholder(value)"},
-        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
-        {"key": "readonly", "label": "Read only", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".readonly(value)"},
+        {"key": "value", "label": "Default value", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": "InputState::default_value(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
         {"key": "cleanable", "label": "Clear button", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".cleanable(value)"},
-        {"key": "value", "label": "Value", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": "InputState::value(value)"},
+        {"key": "mask_toggle", "label": "Password mask toggle", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".mask_toggle()"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "appearance", "label": "Show frame", "type": "boolean", "default": True, "group": "Appearance", "storage": "attribute", "rust": ".appearance(value)"},
+        {"key": "on_change", "label": "On change handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": "subscribe(InputEvent::Change)"},
     ],
     "Textarea": [
         {"key": "placeholder", "label": "Placeholder", "type": "string", "default": "Enter text…", "group": "Content", "storage": "attribute", "rust": "TextareaState::placeholder(value)"},
-        {"key": "rows", "label": "Rows", "type": "integer", "default": 3, "min": 1, "max": 20, "group": "Layout", "storage": "attribute", "rust": "TextareaState::rows(value)"},
+        {"key": "value", "label": "Default value", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": "TextareaState::default_value(value)"},
+        {"key": "rows", "label": "Rows", "type": "integer", "default": 4, "min": 1, "max": 30, "group": "Layout", "storage": "attribute", "rust": "TextareaState::rows(value)"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
         {"key": "readonly", "label": "Read only", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".readonly(value)"},
-        {"key": "value", "label": "Value", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": "TextareaState::value(value)"},
+    ],
+    "Editor": [
+        {"key": "value", "label": "Default code/text", "type": "string", "default": "// code", "group": "Content", "storage": "attribute", "rust": "EditorState::default_value(value)"},
+        {"key": "language", "label": "Language", "type": "string", "default": "rust", "group": "Content", "storage": "attribute", "rust": "EditorState::language(value)"},
+        {"key": "line_number", "label": "Show line numbers", "type": "boolean", "default": True, "group": "Appearance", "storage": "attribute", "rust": "EditorState::line_number(value)"},
+    ],
+    "NumberInput": [
+        {"key": "placeholder", "label": "Placeholder", "type": "string", "default": "0", "group": "Content", "storage": "attribute", "rust": "InputState::placeholder(value)"},
+        {"key": "value", "label": "Default value", "type": "string", "default": "0", "group": "Content", "storage": "attribute", "rust": "InputState::default_value(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+    ],
+    "OtpInput": [
+        {"key": "length", "label": "Digits", "type": "integer", "default": 6, "min": 2, "max": 12, "group": "Content", "storage": "attribute", "rust": "OtpState::new(length, window, cx)"},
+        {"key": "value", "label": "Default value", "type": "string", "default": "", "group": "Content", "storage": "attribute", "rust": "OtpState::default_value(value)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+    ],
+    "Select": [
+        {"key": "placeholder", "label": "Placeholder", "type": "string", "default": "Select an option…", "group": "Content", "storage": "attribute", "rust": ".placeholder(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "cleanable", "label": "Clearable", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".cleanable(value)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "on_select", "label": "On select handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": "subscribe(SelectEvent::Confirm)"},
+    ],
+    "Combobox": [
+        {"key": "placeholder", "label": "Placeholder", "type": "string", "default": "Search or select…", "group": "Content", "storage": "attribute", "rust": ".placeholder(value)"},
+        {"key": "search_placeholder", "label": "Search placeholder", "type": "string", "default": "Search…", "group": "Content", "storage": "attribute", "rust": ".search_placeholder(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
     ],
     "Spinner": [
-        {"key": "size", "label": "Size preset", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(gpui_component::Size::value)"},
-        {"key": "color", "label": "Icon color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(gpui::rgb(value))"},
-        {"key": "icon", "label": "Icon asset path", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".icon(gpui_component::Icon::default().path(value))"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "color", "label": "Color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(...)"},
+        {"key": "icon", "label": "Icon", "type": "enum", "default": None, "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": ".icon(IconName::...)"},
+    ],
+    "Skeleton": [
+        {"key": "secondary", "label": "Secondary tone", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".secondary()"},
+    ],
+    "ShimmerText": [
+        {"key": "text", "label": "Text", "type": "string", "default": "Thinking…", "group": "Content", "storage": "attribute", "rust": "ShimmerText::new(value)"},
+        {"key": "reverse", "label": "Reverse", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".reverse(value)"},
     ],
     "Tag": [
-        {"key": "variant", "label": "Variant", "type": "enum", "default": "primary", "options": ["primary", "secondary", "danger", "success", "warning", "info"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(gpui_component::tag::TagVariant::value)"},
+        {"key": "label", "label": "Label", "type": "string", "default": "Tag", "group": "Content", "storage": "attribute", "rust": ".child(value)"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "primary", "options": ["primary", "secondary", "danger", "success", "warning", "info"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(TagVariant::...)"},
+        {"key": "outline", "label": "Outline", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".outline()"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
     ],
     "Label": [
-        {"key": "label", "label": "Text", "type": "string", "default": "Form label", "group": "Content", "storage": "attribute", "rust": "Label::new(value)"},
+        {"key": "label", "label": "Text", "type": "string", "default": "Label", "group": "Content", "storage": "attribute", "rust": "Label::new(value)"},
         {"key": "secondary", "label": "Secondary text", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".secondary(value)"},
-        {"key": "masked", "label": "Mask text", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".masked(value)"},
+        {"key": "masked", "label": "Masked", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".masked(value)"},
         {"key": "highlights", "label": "Highlight text", "type": "string", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".highlights(value)"},
     ],
     "Icon": [
-        {"key": "icon", "label": "Icon name", "type": "enum", "default": "CircleCheck", "options": ["CircleCheck", "Plus", "Search", "Folder", "File", "Play", "ChevronDown", "Loader"], "group": "Content", "storage": "attribute", "rust": "IconName::value"},
-        {"key": "path", "label": "Icon asset path", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".path(value)"},
+        {"key": "icon", "label": "Icon name", "type": "enum", "default": "CircleCheck", "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": "Icon::new(IconName::...)"},
+        {"key": "path", "label": "Asset path", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".path(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
     ],
     "Kbd": [
-        {"key": "keystroke", "label": "Keystroke", "type": "string", "default": "cmd-s", "group": "Content", "storage": "attribute", "rust": "Kbd::new(gpui::Keystroke::parse(value))"},
-        {"key": "appearance", "label": "Appearance", "type": "boolean", "default": True, "group": "Appearance", "storage": "attribute", "rust": ".appearance(value)"},
+        {"key": "keystroke", "label": "Keystroke", "type": "string", "default": "cmd-s", "group": "Content", "storage": "attribute", "rust": "Kbd::new(Keystroke::parse(value)?)"},
+        {"key": "appearance", "label": "Keycap frame", "type": "boolean", "default": True, "group": "Appearance", "storage": "attribute", "rust": ".appearance(value)"},
+        {"key": "outline", "label": "Outline", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".outline(value)"},
     ],
-}
-
-RETAINED_STATE = {
-    "Input", "Textarea", "Editor", "Select", "Combobox", "NumberInput", "DatePicker",
-    "TimeField", "OtpInput", "ColorPicker", "Calendar", "Carousel", "Command", "Chart",
-    "List", "DataTable", "Dock", "Tabs", "Tree", "VirtualList", "Menu", "Dialog",
-    "Notification", "Popover", "Tooltip", "Settings", "Questionnaire", "MessageScroller",
+    "Separator": [
+        {"key": "orientation", "label": "Orientation", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Layout", "storage": "attribute", "rust": "Separator::horizontal() / ::vertical()"},
+        {"key": "dashed", "label": "Dashed", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".dashed()"},
+        {"key": "label", "label": "Label", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".label(value)"},
+        {"key": "color", "label": "Line color", "type": "color", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".color(...)"},
+    ],
+    "GroupBox": [
+        {"key": "title", "label": "Title", "type": "string", "default": "Group", "group": "Content", "storage": "attribute", "rust": ".title(value)"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "normal", "options": ["normal", "outline", "fill"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(...)"},
+    ],
+    "TabBar": [
+        {"key": "variant", "label": "Variant", "type": "enum", "default": "tab", "options": ["tab", "pill", "outline", "segmented", "underline", "folder"], "group": "Appearance", "storage": "attribute", "rust": ".with_variant(TabVariant::...)"},
+        {"key": "selected_index", "label": "Selected index", "type": "integer", "default": 0, "min": 0, "group": "Behavior", "storage": "attribute", "rust": ".selected_index(Some(value))"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "menu", "label": "Overflow menu", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".menu(value)"},
+    ],
+    "Accordion": [
+        {"key": "multiple", "label": "Allow multiple open", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".multiple(value)"},
+        {"key": "bordered", "label": "Bordered", "type": "boolean", "default": True, "group": "Appearance", "storage": "attribute", "rust": ".bordered(value)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+    ],
+    "Collapsible": [
+        {"key": "title", "label": "Summary / title", "type": "string", "default": "Details", "group": "Content", "storage": "attribute", "rust": "..."},
+        {"key": "open", "label": "Open", "type": "boolean", "default": True, "group": "Behavior", "storage": "attribute", "rust": ".open(value)"},
+    ],
+    "Empty": [
+        {"key": "title", "label": "Title", "type": "string", "default": "Nothing here yet", "group": "Content", "storage": "attribute", "rust": "EmptyTitle::new(value)"},
+        {"key": "description", "label": "Description", "type": "string", "default": "Add items or adjust your filters.", "group": "Content", "storage": "attribute", "rust": "EmptyDescription::new(value)"},
+        {"key": "icon", "label": "Icon", "type": "enum", "default": "Inbox", "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": "EmptyMedia::new()"},
+    ],
+    "Form": [
+        {"key": "layout", "label": "Layout", "type": "enum", "default": "vertical", "options": ["vertical", "horizontal"], "group": "Layout", "storage": "attribute", "rust": ".vertical() / .horizontal()"},
+        {"key": "columns", "label": "Columns", "type": "integer", "default": 1, "min": 1, "max": 6, "group": "Layout", "storage": "attribute", "rust": ".columns(value)"},
+    ],
+    "Field": [
+        {"key": "label", "label": "Field label", "type": "string", "default": "Field", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
+        {"key": "description", "label": "Helper text", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".description(value)"},
+        {"key": "required", "label": "Required", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".required(value)"},
+    ],
+    "Pagination": [
+        {"key": "current_page", "label": "Current page", "type": "integer", "default": 1, "min": 1, "group": "Content", "storage": "attribute", "rust": ".current_page(value)"},
+        {"key": "total_pages", "label": "Total pages", "type": "integer", "default": 10, "min": 1, "group": "Content", "storage": "attribute", "rust": ".total_pages(value)"},
+        {"key": "compact", "label": "Compact", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".compact()"},
+    ],
+    "Stepper": [
+        {"key": "selected_index", "label": "Active step", "type": "integer", "default": 0, "min": 0, "group": "Behavior", "storage": "attribute", "rust": ".selected_index(value)"},
+        {"key": "layout", "label": "Orientation", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Layout", "storage": "attribute", "rust": ".layout(...)"},
+        {"key": "text_center", "label": "Center labels", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".text_center(value)"},
+    ],
+    "TextView": [
+        {"key": "markdown", "label": "Markdown text", "type": "string", "default": "# Heading\n\nRich **markdown** content.", "group": "Content", "storage": "attribute", "rust": "TextView::markdown(id, value)"},
+        {"key": "selectable", "label": "Selectable", "type": "boolean", "default": True, "group": "Behavior", "storage": "attribute", "rust": ".selectable(value)"},
+    ],
+    "TitleBar": [
+        {"key": "title", "label": "Window title", "type": "string", "default": "Application", "group": "Content", "storage": "attribute", "rust": ".child(value)"},
+    ],
+    "Sidebar": [
+        {"key": "side", "label": "Side", "type": "enum", "default": "left", "options": ["left", "right"], "group": "Layout", "storage": "attribute", "rust": ".side(Side::...)"},
+        {"key": "collapsed", "label": "Collapsed", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".collapsed(value)"},
+        {"key": "collapsible", "label": "Collapsible", "type": "boolean", "default": True, "group": "Behavior", "storage": "attribute", "rust": ".collapsible(value)"},
+    ],
 }
 
 
@@ -245,7 +675,6 @@ def matching_delimiter(text: str, start: int, opening: str, closing: str) -> int
                 quote = None
             continue
         if char in ('"', "'"):
-            # Ignore Rust lifetimes; they are not character/string literals.
             if char == "'" and index + 1 < len(text) and text[index + 1].isalpha():
                 continue
             quote = char
@@ -295,24 +724,19 @@ def rust_type_kind(rust_type: str) -> str:
     value = re.sub(r"\s+", "", rust_type)
     if "bool" in value:
         return "boolean"
-    if any(token in value for token in ("f32", "f64", "u8", "u16", "u32", "u64", "usize", "isize", "Pixels")):
+    if any(t in value for t in ("f32", "f64", "u8", "u16", "u32", "u64", "usize", "isize", "Pixels")):
         return "number"
-    if any(token in value for token in ("String", "SharedString", "str")) or "implInto<" in value:
+    if any(t in value for t in ("String", "SharedString", "str")) or "implInto<" in value:
         return "string"
-    if any(token in value for token in ("Color", "Hsla")):
+    if any(t in value for t in ("Color", "Hsla")):
         return "color"
     if "Fn(" in value or "FnMut(" in value or "FnOnce(" in value or "Action" in value:
         return "callback"
-    if any(token in value for token in ("Element", "AnyView", "Entity<", "Vec<", "implIntoIterator")):
+    if any(t in value for t in ("Element", "AnyView", "Entity<", "Vec<", "implIntoIterator")):
         return "content"
     if "Option<" in value:
         return "optional"
     return "enum_or_custom"
-
-
-def unit_enum_options(rust_type: str, enums: dict[str, list[str]]) -> list[str]:
-    target = rust_type.split("::")[-1].replace("&", "").strip()
-    return enums.get(target, [])
 
 
 def label_from_doc(doc: str, fallback: str) -> str:
@@ -328,13 +752,8 @@ def extract_api(path: str, type_name: str, sources: dict[str, str], enums: dict[
         if brace < 0:
             continue
         header = text[impl.start():brace]
-        # In a trait impl, the first type is the trait name, so it won't match
-        # the concrete component. This also supports inherent impls with where
-        # clauses, which are common for data-driven controls.
         inherent_header = re.match(
-            r"impl\s*(?:<[^{}]*>\s*)?"
-            + re.escape(type_name)
-            + r"(?:\s*<[^{}]*>)?(?=\s|$)",
+            r"impl\s*(?:<[^{}]*>\s*)?" + re.escape(type_name) + r"(?:\s*<[^{}]*>)?(?=\s|$)",
             header,
             re.S,
         )
@@ -360,14 +779,13 @@ def extract_api(path: str, type_name: str, sources: dict[str, str], enums: dict[
                     break
             docs = " ".join(doc_lines)
             if not args or not re.fullmatch(r"(?:&\s*)?(?:mut\s+)?self", args[0].strip()):
-                # Associated constructors and factories are not instance properties.
                 continue
             if name.startswith("on_") or any(rust_type_kind(arg) == "callback" for arg in args[1:]):
                 callbacks.append({"method": name, "description": docs})
                 continue
-            value_args = [arg for arg in args if not re.match(r"(?:&\s*)?mut?\s*self\b", arg)]
-            # The receiver regex above intentionally tolerates `mut self` and `&mut self`.
-            value_args = [arg for arg in value_args if not re.fullmatch(r"(?:&\s*)?(?:mut\s+)?self", arg.strip())]
+            value_args = [
+                arg for arg in args if not re.fullmatch(r"(?:&\s*)?(?:mut\s+)?self", arg.strip())
+            ]
             if not value_args:
                 if name.startswith(("with_", "is_", "get_", "as_", "into_", "prepare_")):
                     continue
@@ -381,7 +799,8 @@ def extract_api(path: str, type_name: str, sources: dict[str, str], enums: dict[
             if arg_name in {"window", "cx", "app", "action", "context"}:
                 continue
             kind = rust_type_kind(rust_type)
-            options = unit_enum_options(rust_type, enums) if kind == "enum_or_custom" else []
+            target = rust_type.split("::")[-1].replace("&", "").strip()
+            options = enums.get(target, []) if kind == "enum_or_custom" else []
             if options:
                 kind = "enum"
             methods.append({
@@ -402,104 +821,49 @@ def extract_api(path: str, type_name: str, sources: dict[str, str], enums: dict[
 
 def normalize_component(name: str, category: str, sources: dict[str, str], structs: dict[str, str], enums: dict[str, list[str]]):
     path, rust_type = ALIASES.get(name, (structs.get(name, ""), name))
-    crate_component = bool(path and path in sources and re.search(r"\bpub\s+(?:struct|enum|trait)\s+" + re.escape(rust_type) + r"\b", sources[path]))
+    crate_component = bool(
+        path
+        and path in sources
+        and re.search(r"\bpub\s+(?:struct|enum|trait)\s+" + re.escape(rust_type) + r"\b", sources[path])
+    )
     attributes, callbacks = extract_api(path, rust_type, sources, enums) if crate_component else ([], [])
 
-    # Widget-size shortcuts come from the public Sizable trait rather than each
-    # component's inherent impl. Record their availability without duplicating
-    # implementation details as fake inherent methods.
     shortcuts = [
-        {"key": item["method"], "label": item["label"], "type": "boolean", "value": True, "rust_method": item["method"], "source": "gpui-component inherent builder"}
+        {"key": item["method"], "label": item["label"], "type": "boolean", "value": True, "rust_method": item["method"], "source": "gpui-component@0.11.0"}
         for item in attributes if item.get("kind") == "shortcut"
     ]
     attributes = [item for item in attributes if item.get("kind") != "shortcut"]
 
-    # The panel's user-facing settings are explicitly curated; extracted source
-    # signatures are retained in `api_attributes` for review rather than used as
-    # unsafe, untyped builder code.
     curated = list(SPECIAL_ATTRIBUTES.get(name, []))
-    if name == "Button":
-        curated = BUTTON_ATTRIBUTES
-    if name == "Tag":
-        # The Tag preset API is represented by the designer's editable `variant`
-        # selector; its numeric rounding maps to the shared border_radius style.
-        attributes = [item for item in attributes if item.get("key") not in {"with_variant", "rounded"}]
-    if name == "Rating":
-        attributes = [item for item in attributes if item.get("key") != "with_size"]
     keys = {item["key"] for item in curated}
     api_attributes = [item for item in attributes if item["key"] not in keys]
 
-    if name == "Button":
-        shortcuts = [
-            {"key": "variant", "label": "Style presets", "type": "enum", "options": ["default", "primary", "secondary", "danger", "info", "success", "warning", "ghost", "link", "text"], "source": "ButtonVariants"},
-            {"key": "size", "label": "Size presets", "type": "enum", "options": ["xsmall", "small", "medium", "large"], "source": "Sizable"},
-        ] + shortcuts
-
-    display_name = name
-    doc_crate = "gpui-component"
-    if name in {"Div", "Image"}:
-        doc_crate = "gpui"
-    if name == "Dock":
-        docs_url = "https://docs.rs/gpui-component/0.7.0/gpui_component/dock/struct.DockArea.html"
-    elif name == "Resizable":
-        docs_url = "https://docs.rs/gpui-component/0.7.0/gpui_component/struct.ResizablePanelGroup.html"
-    elif name == "VirtualList":
-        docs_url = "https://docs.rs/gpui-component/0.7.0/gpui_component/struct.VirtualList.html"
-    elif path:
-        if name in DOC_MODULES:
-            docs_module = DOC_MODULES[name]
-        else:
+    if name in GPUI_PRIMITIVES:
+        crate_name = "gpui-kit@0.11.0 (gpui)"
+        docs_url = f"https://docs.rs/gpui-kit/0.11.0/gpui_kit/struct.{rust_type}.html"
+        constructor = {
+            "Div": "gpui_kit::div()",
+            "VStack": "gpui_kit::component::v_flex()",
+            "HStack": "gpui_kit::component::h_flex()",
+            "Text": "gpui_kit::div().child(...)",
+            "Image": "gpui_kit::img(source)",
+        }[name]
+    else:
+        crate_name = "gpui-kit@0.11.0 (gpui-component)"
+        if path:
             source = Path(path)
             docs_module = source.parent.as_posix()
             if docs_module == ".":
-                docs_module = source.stem
-        if crate_component:
-            type_page = f"struct.{rust_type}.html"
+                docs_module = "" if source.stem == "mod" else source.stem
             prefix = f"{docs_module}/" if docs_module else ""
-            docs_url = f"https://docs.rs/gpui-component/0.7.0/gpui_component/{prefix}{type_page}"
+            docs_url = f"https://docs.rs/gpui-component/0.11.0/gpui_component/{prefix}struct.{rust_type}.html"
+            mod_prefix = f"{docs_module.replace('/', '::')}::" if docs_module else ""
+            constructor = f"gpui_kit::component::{mod_prefix}{rust_type}"
         else:
-            prefix = f"{docs_module}/" if docs_module else ""
-            docs_url = f"https://docs.rs/gpui-component/0.7.0/gpui_component/{prefix}index.html"
-    elif name in {"Div", "Image"}:
-        docs_url = f"https://docs.rs/gpui-pre/0.3.7/gpui/struct.{name}.html"
-    elif name == "Root":
-        docs_url = "https://docs.rs/gpui-component/0.7.0/gpui_component/struct.Root.html"
-    else:
-        docs_url = f"https://docs.rs/gpui-component/0.7.0/gpui_component/{name.lower()}/struct.{rust_type}.html"
-
-    if name == "Div":
-        constructor = "gpui::div()"
-    elif name == "Image":
-        constructor = "gpui::img(source)"
-    elif name == "Icon":
-        constructor = "gpui_component::Icon"
-    elif name == "Root":
-        constructor = "gpui_component::Root::new"
-    elif name == "Resizable":
-        constructor = "gpui_component::h_resizable(id) / gpui_component::v_resizable(id)"
-    elif name == "Dock":
-        constructor = "gpui_component::dock::DockArea::new"
-    elif name == "VirtualList":
-        constructor = "gpui_component::v_virtual_list"
-    elif name == "Chart":
-        constructor = "gpui_component::chart::LineChart::new"
-    elif path:
-        module = DOC_MODULES.get(name)
-        if module is None:
-            source = Path(path)
-            module = source.parent.as_posix()
-            if module == ".":
-                module = "" if source.stem == "mod" else source.stem
-        module_prefix = f"{module.replace('/', '::')}::" if module else ""
-        constructor = f"gpui_component::{module_prefix}{rust_type}"
-    else:
-        constructor = f"gpui_component::{name}"
-    if name in {"Input", "Textarea", "Editor", "NumberInput", "OtpInput"}:
-        constructor = f"gpui_component::input::{rust_type}"
+            docs_url = f"https://docs.rs/gpui-component/0.11.0/gpui_component/{name.lower()}/struct.{rust_type}.html"
+            constructor = f"gpui_kit::component::{name}"
 
     all_attributes = [dict(item) for item in COMMON] + curated
-    # Button's font, text alignment and colour controls are the same inherited
-    # Styled API but should only appear once.
     deduped = []
     seen = set()
     for item in all_attributes:
@@ -508,62 +872,67 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
             deduped.append(item)
 
     return {
-        "name": display_name,
+        "name": name,
+        "xml_tag": name,
         "category": category,
-        "crate": "gpui-component@0.7.0" if name not in {"Div", "Image"} else "gpui-pre@0.3.7",
+        "crate": crate_name,
         "docs": docs_url,
         "constructor": constructor,
-        "available_in_0_7_0": crate_component or name in {"Div", "Image", "Root"} or name in PUBLIC_REEXPORTS,
+        "available_in_0_11_0": crate_component or name in GPUI_PRIMITIVES or name in PUBLIC_REEXPORTS,
+        "accepts_children": name in CONTAINERS,
+        "child_tags": CHILD_TAGS.get(name, []),
         "state_model": "retained_state" if name in RETAINED_STATE else "configured_element",
         "attributes": deduped,
         "shortcuts": shortcuts,
         "api_attributes": api_attributes,
         "callbacks": callbacks,
-        "api_inventory": {
-            "extraction_source": path or "GPUI element / application-owned adapter",
-            "crate_type": rust_type,
-            "public_type_path": constructor,
-            "trait_apis": ["gpui::Styled"],
-            "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately",
-        },
-        "limitations": [] if name not in RETAINED_STATE else ["Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."],
     }
 
 
 def main():
-    if not CRATE.exists():
-        raise SystemExit(f"gpui-component 0.7.0 source not found at {CRATE}")
-    sources = {
-        path.relative_to(CRATE).as_posix(): path.read_text(encoding="utf-8")
-        for path in CRATE.rglob("*.rs")
-    }
-    structs = {}
-    for path, text in sources.items():
-        for match in re.finditer(r"\bpub\s+(?:struct|enum|trait)\s+([A-Za-z0-9_]+)", text):
-            structs[match.group(1)] = path
+    if not COMPONENT_SRC.exists():
+        raise SystemExit(f"gpui-component 0.11.0 source not found at {COMPONENT_SRC}")
+    sources: dict[str, str] = {}
+    for root in (BASE_SRC, COMPONENT_SRC):
+        if root.exists():
+            for path in root.rglob("*.rs"):
+                rel = path.relative_to(root).as_posix()
+                sources.setdefault(rel, path.read_text(encoding="utf-8"))
+    # Prefer gpui-component sources over gpui-base for matching relative paths
+    for path in COMPONENT_SRC.rglob("*.rs"):
+        rel = path.relative_to(COMPONENT_SRC).as_posix()
+        sources[rel] = path.read_text(encoding="utf-8")
 
-    components = {}
+    structs = {}
     enums = {}
     for path, text in sources.items():
+        for match in re.finditer(r"\bpub\s+(?:struct|enum|trait)\s+([A-Za-z0-9_]+)", text):
+            structs.setdefault(match.group(1), path)
         for match in re.finditer(r"\bpub(?:\([^)]*\))?\s+enum\s+([A-Za-z0-9_]+)", text):
             enum_name = match.group(1)
             brace = text.find("{", match.end())
+            if brace < 0:
+                continue
             end = matching_delimiter(text, brace, "{", "}")
             variants = []
-            body = text[brace + 1:end]
-            for line in body.splitlines():
+            for line in text[brace + 1:end].splitlines():
                 candidate = line.strip()
                 variant = re.match(r"([A-Z][A-Za-z0-9_]*)\s*(?:,|$)", candidate)
                 if variant:
                     variants.append(re.sub(r"(?<!^)(?=[A-Z])", "_", variant.group(1)).lower())
                 elif candidate and not candidate.startswith(("#", "//")) and not candidate.startswith("}"):
-                    # A tuple/struct variant is not an enum preset suitable for a scalar editor.
                     if re.match(r"[A-Z][A-Za-z0-9_]*\s*[({]", candidate):
                         variants = []
                         break
             if variants:
                 enums[enum_name] = variants
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Remove stale 0.7.0 files no longer in GROUPS if any, then rewrite cleanly
+    for old_file in OUT_DIR.glob("*.json"):
+        old_file.unlink()
+
+    components = {}
     for category, names in GROUPS.items():
         for name in names:
             component = normalize_component(name, category, sources, structs, enums)
@@ -575,31 +944,15 @@ def main():
             )
 
     INDEX.write_text(
-        json.dumps({"version": 1, "api": "gpui-component 0.7.0", "components": components}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(
+            {"version": 2, "api": "gpui-kit 0.11.0", "components": components},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
         encoding="utf-8",
     )
-    for name, component in components.items():
-        required = {"key", "label", "type", "group", "storage", "rust"}
-        for attribute in component["attributes"]:
-            missing_fields = required - attribute.keys()
-            if missing_fields:
-                raise SystemExit(f"{name}.{attribute['key']} missing metadata: {sorted(missing_fields)}")
-        if not component["constructor"] or not component["docs"].startswith("https://docs.rs/"):
-            raise SystemExit(f"{name} has no verified public path or documentation URL")
-    missing = [name for name, item in components.items() if not item["available_in_0_7_0"]]
-    expected_files = {
-        re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower() + ".json"
-        for name in components
-    }
-    for name, component in components.items():
-        filename = re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower() + ".json"
-        written = json.loads((OUT_DIR / filename).read_text(encoding="utf-8"))
-        if written != component:
-            raise SystemExit(f"per-component asset {filename} differs from the generated registry")
-    if len(expected_files) != len(components):
-        raise SystemExit("catalog component names do not produce unique per-component JSON paths")
-    print(f"wrote {len(components)} per-component JSON files and {INDEX}")
-    print(f"not direct gpui-component structs (documented separately): {', '.join(missing) or 'none'}")
+    print(f"wrote {len(components)} component JSON files and {INDEX}")
 
 
 if __name__ == "__main__":

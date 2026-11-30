@@ -1,1 +1,91 @@
-"# KitDesigner" 
+# Kit Designer
+
+GXML runtime render engine and SceneBuilder-style visual UI designer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.11.0**.
+
+## Workspace Crates
+
+- [`crates/gxml-render`](crates/gxml-render/Cargo.toml) (`gxml_render`) — Standalone GXML (GPUI Markup XML) parser, serializer, retained `gpui_component` state store, controller/event dispatcher, and live `gpui-kit 0.11.0` widget renderer covering all **91** components in `assets/components/`. Designed to be embedded in any GPUI application without pulling in designer tooling.
+- [`crates/kit-designer`](crates/kit-designer/Cargo.toml) (`kit_designer`) — Desktop visual UI studio with a searchable component palette, interactive outline hierarchy tree, drag-and-drop and canvas resize handles, Design / Live Preview / Split / XML Source modes, a multi-tab Inspector (`Props`, `Layout`, `Style`, `Docs`), Undo/Redo, sample templates, and Light/Dark theme switching.
+
+## Embedding `gxml-render` in Your App
+
+```rust
+use gxml_render::GxmlView;
+use gpui_kit::{AppContext as _, WindowOptions, application, init, open_window};
+
+fn main() {
+    let xml = r#"
+<Gxml version="1">
+  <VStack w="full" h="full" p="24" gap="12" bg="$background">
+    <Input id="email_input" placeholder="you@example.com" />
+    <Button id="submit_btn" variant="primary" label="Sign In" on_click="handle_sign_in" />
+  </VStack>
+</Gxml>
+"#;
+
+    application()
+        .with_assets(gpui_kit::assets::AllAssets)
+        .run(move |cx| {
+            init(cx);
+            let _ = open_window(WindowOptions::default(), cx, |_, cx| {
+                let view = GxmlView::from_str(xml)
+                    .expect("valid GXML")
+                    .on_action("handle_sign_in", |event, _window, _cx| {
+                        let email = event.attr("email_input", "value").unwrap_or("");
+                        println!("Sign in requested for {email}");
+                        event.set_attr("submit_btn", "label", "Signing in...");
+                    });
+                cx.new(|_| view)
+            });
+        });
+}
+```
+
+You can also embed `GxmlRuntime` directly inside an existing GPUI view, implement `GxmlController` for centralized event handling (`Click`, `Bool`, `Text`, `Index`, `Slider`, `Select`), or register custom widget tags via `GxmlRuntime::register_widget`.
+
+## Running the Visual Designer
+
+```sh
+cargo run -p kit-designer
+# Or open an existing .gxml file directly:
+cargo run -p kit-designer -- samples/dashboard.gxml
+```
+
+> Note: [`rust-toolchain.toml`](rust-toolchain.toml) pins Rust `1.100.0` via `rustup`. If a standalone `cargo` (such as Homebrew's `/opt/homebrew/bin/cargo`) precedes rustup shims in your `PATH`, put rustup's `bin` directory first (`export PATH="/opt/homebrew/opt/rustup/bin:$PATH"`) or run via `rustup run 1.100.0 cargo ...`.
+
+## Standalone Example Project
+
+See [`examples/counter_app`](examples/counter_app/Cargo.toml) for a complete standalone Cargo binary project that embeds `gxml-render` and binds interactive `GxmlController` events to [`ui/counter.gxml`](examples/counter_app/ui/counter.gxml):
+
+```sh
+cargo run --manifest-path examples/counter_app/Cargo.toml
+```
+
+## Sample GXML Layouts
+
+- [`samples/login_form.gxml`](samples/login_form.gxml)
+- [`samples/dashboard.gxml`](samples/dashboard.gxml)
+- [`samples/settings_panel.gxml`](samples/settings_panel.gxml)
+- [`samples/ide_workbench.gxml`](samples/ide_workbench.gxml)
+- [`samples/ai_chat_workspace.gxml`](samples/ai_chat_workspace.gxml)
+- [`samples/onboarding_wizard.gxml`](samples/onboarding_wizard.gxml)
+- [`samples/project_kanban_grid.gxml`](samples/project_kanban_grid.gxml)
+- [`samples/ecommerce_catalog.gxml`](samples/ecommerce_catalog.gxml)
+- [`samples/crm_directory.gxml`](samples/crm_directory.gxml)
+- [`samples/analytics_suite.gxml`](samples/analytics_suite.gxml)
+
+## Component Specs & Assets
+
+Component schemas and `gpui-kit 0.11.0` documentation metadata live in [`assets/component-properties.json`](assets/component-properties.json) and [`assets/components/`](assets/components). Regenerate them from the installed Cargo registry crates with:
+
+```sh
+python3 tools/generate_component_specs.py
+```
+
+## Testing
+
+```sh
+cargo test --workspace
+```
+
+See [docs/CHANGELOG.md](docs/CHANGELOG.md) for the full release history and recent changes.

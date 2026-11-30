@@ -1,71 +1,72 @@
 {
   "name": "Chart",
+  "xml_tag": "Chart",
   "category": "Advanced",
-  "crate": "gpui-component@0.7.0",
-  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/chart/struct.LineChart.html",
-  "constructor": "gpui_component::chart::LineChart::new",
-  "available_in_0_7_0": true,
-  "state_model": "retained_state",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.LineChart.html",
+  "constructor": "gpui_kit::component::chart::LineChart",
+  "available_in_0_11_0": true,
+  "accepts_children": false,
+  "child_tags": [],
+  "state_model": "configured_element",
   "attributes": [
     {
       "key": "width",
       "label": "Width",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.width",
-      "rust": ".w(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".w(...)"
     },
     {
       "key": "height",
       "label": "Height",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.height",
-      "rust": ".h(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".h(...)"
     },
     {
       "key": "min_width",
-      "label": "Minimum width",
+      "label": "Min width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_w(gpui::px(value))"
+      "rust": ".min_w(px(value))"
     },
     {
       "key": "max_width",
-      "label": "Maximum width",
+      "label": "Max width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_w(gpui::px(value))"
+      "rust": ".max_w(px(value))"
     },
     {
       "key": "min_height",
-      "label": "Minimum height",
+      "label": "Min height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_h(gpui::px(value))"
+      "rust": ".min_h(px(value))"
     },
     {
       "key": "max_height",
-      "label": "Maximum height",
+      "label": "Max height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_h(gpui::px(value))"
+      "rust": ".max_h(px(value))"
     },
     {
       "key": "padding",
@@ -74,8 +75,8 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.padding",
-      "rust": ".p(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".p(px(value))"
     },
     {
       "key": "margin",
@@ -84,8 +85,71 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.margin",
-      "rust": ".m(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
     },
     {
       "key": "font_size",
@@ -95,7 +159,7 @@
       "unit": "px",
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_size(gpui::px(value))"
+      "rust": ".text_size(px(value))"
     },
     {
       "key": "font_family",
@@ -110,13 +174,13 @@
       "key": "font_weight",
       "label": "Font weight",
       "type": "number",
-      "default": 400,
+      "default": null,
       "min": 100,
       "max": 900,
       "step": 100,
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".font_weight(gpui::FontWeight(value))"
+      "rust": ".font_weight(FontWeight(value))"
     },
     {
       "key": "font_style",
@@ -132,16 +196,6 @@
       "rust": ".italic() / .not_italic()"
     },
     {
-      "key": "line_height",
-      "label": "Line height",
-      "type": "number",
-      "default": null,
-      "unit": "px",
-      "group": "Typography",
-      "storage": "attribute",
-      "rust": ".line_height(gpui::px(value))"
-    },
-    {
       "key": "text_decoration",
       "label": "Text decoration",
       "type": "enum",
@@ -153,7 +207,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": "Styled text decoration methods"
+      "rust": ".underline() / .line_through()"
     },
     {
       "key": "text_align",
@@ -167,7 +221,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_align(gpui::TextAlign::value)"
+      "rust": ".text_align(...)"
     },
     {
       "key": "text_color",
@@ -175,17 +229,17 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.text_color",
-      "rust": ".text_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".text_color(color)"
     },
     {
       "key": "bg_color",
-      "label": "Background color",
+      "label": "Background",
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.bg_color",
-      "rust": ".bg(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".bg(color)"
     },
     {
       "key": "border_width",
@@ -194,8 +248,8 @@
       "default": null,
       "unit": "px",
       "group": "Style",
-      "storage": "node.border_width",
-      "rust": ".border(value)"
+      "storage": "attribute",
+      "rust": ".border(px(value))"
     },
     {
       "key": "border_color",
@@ -203,18 +257,45 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.border_color",
-      "rust": ".border_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".border_color(color)"
     },
     {
       "key": "border_radius",
-      "label": "Corner radius",
+      "label": "Border radius",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Style",
       "storage": "attribute",
-      "rust": ".rounded(gpui::px(value))"
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
     }
   ],
   "shortcuts": [
@@ -224,7 +305,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "natural",
-      "source": "gpui-component inherent builder"
+      "source": "gpui-component@0.11.0"
     },
     {
       "key": "linear",
@@ -232,7 +313,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "linear",
-      "source": "gpui-component inherent builder"
+      "source": "gpui-component@0.11.0"
     },
     {
       "key": "step_after",
@@ -240,7 +321,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "step_after",
-      "source": "gpui-component inherent builder"
+      "source": "gpui-component@0.11.0"
     },
     {
       "key": "dot",
@@ -248,7 +329,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "dot",
-      "source": "gpui-component inherent builder"
+      "source": "gpui-component@0.11.0"
     }
   ],
   "api_attributes": [
@@ -275,7 +356,33 @@
       "storage": "attribute",
       "rust_method": "interactive",
       "rust_type": "bool",
-      "description": "Turn this chart's interactive layer on or off. On by default.  The layer is the hitbox under the cursor and what it drives: a crosshair and a dot mark the hovered point, and a tooltip shows its value. Turn it off for a chart that only decorates, or one an element above it wants the cursor for: without a hitbox it neither answers the mouse nor takes the hover from what sits over it. A chart that is off also drops its path cache, which is keyed on the same id.",
+      "description": "Turn this chart's interactive layer on or off. On by default.  The layer is the hitbox under the cursor and what it drives: a crosshair and a dot mark the hovered point, and a tooltip shows its value. Turn it off for a chart that only decorates, or one an element above it wants the cursor for: without a hitbox it neither answers the mouse nor takes the hover from what sits over it.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appear",
+      "label": "Draw the data in the first time this chart is painted",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appear",
+      "rust_type": "bool",
+      "description": "Draw the data in the first time this chart is painted. On by default.  The theme sets how long it takes, and the system's reduced-motion setting skips it. Turn it off for a chart that is painted again and again as it scrolls in and out of view, such as one in each row of a long list, where it would draw in every time.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appear_key",
+      "label": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appear_key",
+      "rust_type": "impl Hash",
+      "description": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows.  Without one the data draws in once, and later data paints in place.",
       "editor": "readonly"
     },
     {
@@ -424,9 +531,12 @@
     {
       "key": "y_axis_label_placement",
       "label": "Set where the y-axis tick labels sit: in a gutter left of the plot, or inside it beside their grid lines",
-      "type": "enum_or_custom",
+      "type": "enum",
       "default": null,
-      "options": [],
+      "options": [
+        "outside",
+        "inside"
+      ],
       "group": "Component",
       "storage": "attribute",
       "rust_method": "y_axis_label_placement",
@@ -539,17 +649,5 @@
       "method": "y",
       "description": ""
     }
-  ],
-  "api_inventory": {
-    "extraction_source": "chart/line_chart.rs",
-    "crate_type": "LineChart",
-    "public_type_path": "gpui_component::chart::LineChart::new",
-    "trait_apis": [
-      "gpui::Styled"
-    ],
-    "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
-  },
-  "limitations": [
-    "Interactive state must be initialized by the generated Design view; callbacks are application behavior, not static design properties."
   ]
 }

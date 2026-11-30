@@ -1,71 +1,74 @@
 {
   "name": "Stepper",
-  "category": "Basic",
-  "crate": "gpui-component@0.7.0",
-  "docs": "https://docs.rs/gpui-component/0.7.0/gpui_component/stepper/struct.Stepper.html",
-  "constructor": "gpui_component::stepper::Stepper",
-  "available_in_0_7_0": true,
+  "xml_tag": "Stepper",
+  "category": "Navigation",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/stepper/struct.Stepper.html",
+  "constructor": "gpui_kit::component::stepper::Stepper",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [
+    "StepperItem"
+  ],
   "state_model": "configured_element",
   "attributes": [
     {
       "key": "width",
       "label": "Width",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.width",
-      "rust": ".w(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".w(...)"
     },
     {
       "key": "height",
       "label": "Height",
-      "type": "number",
+      "type": "string",
       "default": null,
-      "unit": "px",
       "group": "Layout",
-      "storage": "node.height",
-      "rust": ".h(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".h(...)"
     },
     {
       "key": "min_width",
-      "label": "Minimum width",
+      "label": "Min width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_w(gpui::px(value))"
+      "rust": ".min_w(px(value))"
     },
     {
       "key": "max_width",
-      "label": "Maximum width",
+      "label": "Max width",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_w(gpui::px(value))"
+      "rust": ".max_w(px(value))"
     },
     {
       "key": "min_height",
-      "label": "Minimum height",
+      "label": "Min height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".min_h(gpui::px(value))"
+      "rust": ".min_h(px(value))"
     },
     {
       "key": "max_height",
-      "label": "Maximum height",
+      "label": "Max height",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Layout",
       "storage": "attribute",
-      "rust": ".max_h(gpui::px(value))"
+      "rust": ".max_h(px(value))"
     },
     {
       "key": "padding",
@@ -74,8 +77,8 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.padding",
-      "rust": ".p(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".p(px(value))"
     },
     {
       "key": "margin",
@@ -84,8 +87,71 @@
       "default": null,
       "unit": "px",
       "group": "Layout",
-      "storage": "node.margin",
-      "rust": ".m(gpui::px(value))"
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
     },
     {
       "key": "font_size",
@@ -95,7 +161,7 @@
       "unit": "px",
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_size(gpui::px(value))"
+      "rust": ".text_size(px(value))"
     },
     {
       "key": "font_family",
@@ -110,13 +176,13 @@
       "key": "font_weight",
       "label": "Font weight",
       "type": "number",
-      "default": 400,
+      "default": null,
       "min": 100,
       "max": 900,
       "step": 100,
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".font_weight(gpui::FontWeight(value))"
+      "rust": ".font_weight(FontWeight(value))"
     },
     {
       "key": "font_style",
@@ -132,16 +198,6 @@
       "rust": ".italic() / .not_italic()"
     },
     {
-      "key": "line_height",
-      "label": "Line height",
-      "type": "number",
-      "default": null,
-      "unit": "px",
-      "group": "Typography",
-      "storage": "attribute",
-      "rust": ".line_height(gpui::px(value))"
-    },
-    {
       "key": "text_decoration",
       "label": "Text decoration",
       "type": "enum",
@@ -153,7 +209,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": "Styled text decoration methods"
+      "rust": ".underline() / .line_through()"
     },
     {
       "key": "text_align",
@@ -167,7 +223,7 @@
       ],
       "group": "Typography",
       "storage": "attribute",
-      "rust": ".text_align(gpui::TextAlign::value)"
+      "rust": ".text_align(...)"
     },
     {
       "key": "text_color",
@@ -175,17 +231,17 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.text_color",
-      "rust": ".text_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".text_color(color)"
     },
     {
       "key": "bg_color",
-      "label": "Background color",
+      "label": "Background",
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.bg_color",
-      "rust": ".bg(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".bg(color)"
     },
     {
       "key": "border_width",
@@ -194,8 +250,8 @@
       "default": null,
       "unit": "px",
       "group": "Style",
-      "storage": "node.border_width",
-      "rust": ".border(value)"
+      "storage": "attribute",
+      "rust": ".border(px(value))"
     },
     {
       "key": "border_color",
@@ -203,18 +259,77 @@
       "type": "color",
       "default": null,
       "group": "Style",
-      "storage": "node.border_color",
-      "rust": ".border_color(gpui::rgb(value))"
+      "storage": "attribute",
+      "rust": ".border_color(color)"
     },
     {
       "key": "border_radius",
-      "label": "Corner radius",
+      "label": "Border radius",
       "type": "number",
       "default": null,
       "unit": "px",
       "group": "Style",
       "storage": "attribute",
-      "rust": ".rounded(gpui::px(value))"
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    },
+    {
+      "key": "selected_index",
+      "label": "Active step",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".selected_index(value)"
+    },
+    {
+      "key": "layout",
+      "label": "Orientation",
+      "type": "enum",
+      "default": "horizontal",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".layout(...)"
+    },
+    {
+      "key": "text_center",
+      "label": "Center labels",
+      "type": "boolean",
+      "default": false,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".text_center(value)"
     }
   ],
   "shortcuts": [
@@ -224,49 +339,10 @@
       "type": "boolean",
       "value": true,
       "rust_method": "vertical",
-      "source": "gpui-component inherent builder"
+      "source": "gpui-component@0.11.0"
     }
   ],
   "api_attributes": [
-    {
-      "key": "text_center",
-      "label": "Set whether to center the text within each stepper item",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "text_center",
-      "rust_type": "bool",
-      "description": "Set whether to center the text within each stepper item.",
-      "editor": "readonly"
-    },
-    {
-      "key": "layout",
-      "label": "Set the layout of the stepper, default is horizontal",
-      "type": "enum_or_custom",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "layout",
-      "rust_type": "Axis",
-      "description": "Set the layout of the stepper, default is horizontal.",
-      "editor": "readonly"
-    },
-    {
-      "key": "selected_index",
-      "label": "Sets the selected index of the stepper, default is 0",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "selected_index",
-      "rust_type": "usize",
-      "description": "Sets the selected index of the stepper, default is 0.",
-      "editor": "readonly"
-    },
     {
       "key": "item",
       "label": "Adds a stepper item to the stepper",
@@ -312,15 +388,5 @@
       "method": "on_click",
       "description": "Add an on_click handler for when a step is clicked.  The first parameter is the `step` of currently clicked item."
     }
-  ],
-  "api_inventory": {
-    "extraction_source": "stepper/stepper.rs",
-    "crate_type": "Stepper",
-    "public_type_path": "gpui_component::stepper::Stepper",
-    "trait_apis": [
-      "gpui::Styled"
-    ],
-    "scope": "designer-supported gpui::Styled subset is editable in attributes; extracted component-specific builders are listed separately"
-  },
-  "limitations": []
+  ]
 }

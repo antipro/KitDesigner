@@ -1,0 +1,96 @@
+<Gxml version="1" controller="AiChatController">
+  <HStack id="root" w="full" h="full" bg="$background">
+    <Sidebar id="chat_sidebar" w="240" h="full" side="left">
+      <SidebarHeader>
+        <HStack w="full" justify="between" items="center">
+          <HStack gap="6" items="center">
+            <Icon icon="Bot" size="small" color="$violet" />
+            <Label label="Antigravity Chat" font_weight="700" />
+          </HStack>
+          <Button id="new_thread_btn" variant="info" size="xsmall" icon="Plus" label="New" on_click="new_thread" />
+        </HStack>
+      </SidebarHeader>
+      <SidebarGroup label="Recent Sessions">
+        <SidebarMenu>
+          <SidebarMenuItem label="GXML Component Architecture" icon="BookOpen" active="true" />
+          <SidebarMenuItem label="Theme Token Audit" icon="Palette" />
+          <SidebarMenuItem label="Release Notes Draft" icon="FileText" />
+        </SidebarMenu>
+      </SidebarGroup>
+      <SidebarFooter>
+        <HStack gap="8" items="center">
+          <Avatar name="Alex Rivera" size="small" />
+          <VStack gap="2">
+            <Label label="Alex Rivera" text_size="12" font_weight="600" />
+            <Tag label="Pro Plan" variant="info" size="xsmall" />
+          </VStack>
+        </HStack>
+      </SidebarFooter>
+    </Sidebar>
+
+    <VStack id="chat_main" flex_1="true" h="full" p="16" gap="12">
+      <HStack w="full" justify="between" items="center" px="12" py="8" rounded="md" bg="$indigo_tint" border_width="1" border_color="$indigo_border">
+        <VStack gap="2">
+          <HStack gap="8" items="center">
+            <Label label="GXML Component Architecture" text_size="16" font_weight="700" />
+            <Tag label="Live Connected" variant="success" size="xsmall" />
+          </HStack>
+          <Label label="Workspace-connected assistant with live file diffs" text_color="$muted_foreground" text_size="12" />
+        </VStack>
+        <HStack gap="8" items="center">
+          <Select id="model_picker" value="pro" w="150" size="small">
+            <Item value="pro" label="Gemini Pro" />
+            <Item value="flash" label="Gemini Flash" />
+          </Select>
+          <Switch id="stream_switch" label="Stream" checked="true" />
+        </HStack>
+      </HStack>
+
+      <Separator />
+
+      <Scrollable id="chat_stream" w="full" flex_1="true" axis="vertical">
+        <VStack w="full" gap="12" p="4">
+          <Message author="Alex Rivera" alignment="end">
+            <Bubble variant="tinted" alignment="end" text="Can you review samples/dashboard.gxml and suggest layout improvements?" />
+          </Message>
+
+          <Message author="Assistant" alignment="start">
+            <Marker text="Inspected 3 workspace files" icon="CircleCheck" />
+            <Bubble variant="outline" alignment="start" bg="$sky_tint" border_width="1" border_color="$sky_border">
+              <VStack gap="8">
+                <HStack gap="6" items="center">
+                  <Tag label="2 Improvements" variant="info" size="xsmall" />
+                  <Tag label="Validated" variant="success" size="xsmall" />
+                </HStack>
+                <Text>I analyzed the dashboard hierarchy and extracted two reusable responsive panels with theme tokens.</Text>
+                <Attachment title="dashboard.gxml" description="3.4 KB · GXML layout" status="complete" />
+                <Attachment title="component-properties.json" description="Syncing metadata..." status="uploading" />
+              </VStack>
+            </Bubble>
+          </Message>
+
+          <HStack gap="8" items="center">
+            <Spinner size="xsmall" color="$violet" />
+            <ShimmerText text="Generating verification test suite..." text_color="$indigo" />
+          </HStack>
+        </VStack>
+      </Scrollable>
+
+      <GroupBox variant="outline" w="full" border_color="$indigo_border">
+        <VStack w="full" gap="8">
+          <Textarea id="prompt_box" placeholder="Ask a follow-up or describe a UI layout..." h="76" w="full" />
+          <HStack w="full" justify="between" items="center">
+            <HStack gap="6" items="center">
+              <ButtonGroup size="xsmall" outline="true">
+                <Button id="attach_btn" icon="File" color="$sky" label="Attach" on_click="attach_file" />
+                <Button id="context_btn" icon="SquareTerminal" color="$violet" label="@Workspace" on_click="add_context" />
+              </ButtonGroup>
+              <Kbd keystroke="cmd-enter" />
+            </HStack>
+            <Button id="send_btn" variant="info" size="small" icon="ArrowRight" label="Send" on_click="send_prompt" />
+          </HStack>
+        </VStack>
+      </GroupBox>
+    </VStack>
+  </HStack>
+</Gxml>

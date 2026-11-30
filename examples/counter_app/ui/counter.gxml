@@ -1,0 +1,29 @@
+<Gxml version="1" controller="CounterController">
+  <VStack id="root" w="full" h="full" p="28" gap="18" justify="center" items="center" bg="$background">
+    <GroupBox id="counter_card" title="GXML Counter Example" w="420px">
+      <VStack gap="14" w="full">
+        <HStack w="full" justify="between" items="center">
+          <Label label="Current Value" text_color="$muted_foreground" />
+          <Label id="count_label" label="0" text_size="28" font_weight="700" />
+        </HStack>
+
+        <Progress id="goal_progress" value="0" w="full" />
+
+        <HStack w="full" gap="8" justify="center">
+          <Button id="dec_btn" variant="outline" label="-1" on_click="decrement" />
+          <Button id="reset_btn" variant="ghost" label="Reset" on_click="reset" />
+          <Button id="inc_btn" variant="primary" label="+1" icon="Plus" on_click="increment" />
+        </HStack>
+
+        <Separator />
+
+        <Input id="note_input" placeholder="Add a milestone label..." w="full" on_change="note_changed" />
+
+        <HStack w="full" justify="between" items="center">
+          <Switch id="double_step" label="Double step (+2)" checked="false" on_change="toggle_step" />
+          <Label id="status_label" label="Step: 1" text_color="$muted_foreground" text_size="12" />
+        </HStack>
+      </VStack>
+    </GroupBox>
+  </VStack>
+</Gxml>

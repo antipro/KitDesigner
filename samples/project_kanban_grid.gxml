@@ -1,0 +1,93 @@
+<Gxml version="1" controller="KanbanController">
+  <VStack id="root" w="full" h="full" p="20" gap="16" bg="$background">
+    <HStack w="full" justify="between" items="center">
+      <VStack gap="2">
+        <HStack gap="8" items="center">
+          <Label label="Q4 Design System Sprint" text_size="20" font_weight="700" />
+          <Tag label="Active" variant="success" />
+        </HStack>
+        <Label label="14 issues tracked across 3 workflow stages" text_color="$muted_foreground" text_size="12" />
+      </VStack>
+      <HStack gap="12" items="center">
+        <AvatarGroup size="small" />
+        <HoverCard trigger="@design-team" content="6 active contributors online across Core UI and Render Engine." />
+        <Popover trigger="Sprint Info" arrow="true">
+          <VStack gap="4" p="4">
+            <Label label="Sprint 24 ends Dec 12" font_weight="600" />
+            <Label label="Velocity target: 42 pts" text_size="12" text_color="$muted_foreground" />
+          </VStack>
+        </Popover>
+        <Button id="new_issue_btn" variant="info" size="small" icon="Plus" label="New Issue" on_click="create_issue" />
+      </HStack>
+    </HStack>
+
+    <GridLayout id="kanban_grid" columns="3" w="full" flex_1="true" gap="14" draggable="false" resizable="false">
+      <GridItem id="col_backlog" col="0" row="0" col_span="1" row_span="10">
+        <GroupBox title="Backlog (4)" w="full" h="full" bg="$amber_tint" border_width="1" border_color="$amber_border">
+          <VStack gap="10" w="full">
+            <GroupBox variant="outline" w="full" bg="$card">
+              <VStack gap="6" w="full">
+                <HStack justify="between" items="center" w="full">
+                  <Tag label="KIT-108" variant="info" size="xsmall" />
+                  <Tag label="P2" variant="warning" size="xsmall" />
+                </HStack>
+                <Label label="Add snap guides for canvas align" font_weight="600" />
+                <Progress value="20" color="$amber" w="full" />
+              </VStack>
+            </GroupBox>
+            <Collapsible title="Archived Backlog (2)" open="false" w="full">
+              <VStack gap="4" w="full">
+                <Label label="• KIT-091 Legacy parser cleanup" text_size="12" text_color="$muted_foreground" />
+                <Label label="• KIT-094 Icon registry cache" text_size="12" text_color="$muted_foreground" />
+              </VStack>
+            </Collapsible>
+          </VStack>
+        </GroupBox>
+      </GridItem>
+
+      <GridItem id="col_progress" col="1" row="0" col_span="1" row_span="10">
+        <GroupBox title="In Progress (3)" w="full" h="full" bg="$blue_tint" border_width="1" border_color="$blue_border">
+          <VStack gap="10" w="full">
+            <GroupBox variant="outline" w="full" bg="$card">
+              <VStack gap="6" w="full">
+                <HStack justify="between" items="center" w="full">
+                  <Tag label="KIT-112" variant="info" size="xsmall" />
+                  <ProgressCircle value="68" size="small" color="$blue" />
+                </HStack>
+                <Label label="ColorPicker pane inspector integration" font_weight="600" />
+                <Progress value="68" color="$blue" w="full" />
+              </VStack>
+            </GroupBox>
+            <GroupBox variant="outline" w="full" bg="$card">
+              <VStack gap="6" w="full">
+                <HStack justify="between" items="center" w="full">
+                  <Tag label="KIT-115" variant="warning" size="xsmall" />
+                  <Avatar name="Maya Lin" size="xsmall" />
+                </HStack>
+                <Label label="Unit selector for Layout dimensions" font_weight="600" />
+                <Progress value="85" color="$indigo" w="full" />
+              </VStack>
+            </GroupBox>
+          </VStack>
+        </GroupBox>
+      </GridItem>
+
+      <GridItem id="col_review" col="2" row="0" col_span="1" row_span="10">
+        <GroupBox title="Ready for Review (2)" w="full" h="full" bg="$emerald_tint" border_width="1" border_color="$emerald_border">
+          <VStack gap="10" w="full">
+            <GroupBox variant="outline" w="full" bg="$card">
+              <VStack gap="6" w="full">
+                <HStack justify="between" items="center" w="full">
+                  <Tag label="KIT-119" variant="success" size="xsmall" />
+                  <Tag label="CI Green" variant="success" size="xsmall" />
+                </HStack>
+                <Label label="21 headless GPUI UI regression tests" font_weight="600" />
+                <Progress value="100" color="$emerald" w="full" />
+              </VStack>
+            </GroupBox>
+          </VStack>
+        </GroupBox>
+      </GridItem>
+    </GridLayout>
+  </VStack>
+</Gxml>

@@ -1,0 +1,515 @@
+{
+  "name": "TabBar",
+  "xml_tag": "TabBar",
+  "category": "Navigation",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/tab/struct.TabBar.html",
+  "constructor": "gpui_kit::component::tab::TabBar",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [
+    "Tab"
+  ],
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".w(...)"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".h(...)"
+    },
+    {
+      "key": "min_width",
+      "label": "Min width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Max width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Min height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Max height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".p(px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": null,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".underline() / .line_through()"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(...)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".text_color(color)"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".bg(color)"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border(px(value))"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border_color(color)"
+    },
+    {
+      "key": "border_radius",
+      "label": "Border radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    },
+    {
+      "key": "variant",
+      "label": "Variant",
+      "type": "enum",
+      "default": "tab",
+      "options": [
+        "tab",
+        "pill",
+        "outline",
+        "segmented",
+        "underline",
+        "folder"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_variant(TabVariant::...)"
+    },
+    {
+      "key": "selected_index",
+      "label": "Selected index",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".selected_index(Some(value))"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_size(...)"
+    },
+    {
+      "key": "menu",
+      "label": "Overflow menu",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".menu(value)"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "pill",
+      "label": "Set the Tab variant to Pill, all children will inherit the variant",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "pill",
+      "source": "gpui-component@0.11.0"
+    },
+    {
+      "key": "outline",
+      "label": "Set the Tab variant to Outline, all children will inherit the variant",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "outline",
+      "source": "gpui-component@0.11.0"
+    },
+    {
+      "key": "segmented",
+      "label": "Set the Tab variant to Segmented, all children will inherit the variant",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "segmented",
+      "source": "gpui-component@0.11.0"
+    },
+    {
+      "key": "underline",
+      "label": "Set the Tab variant to Underline, all children will inherit the variant",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "underline",
+      "source": "gpui-component@0.11.0"
+    },
+    {
+      "key": "folder",
+      "label": "Set the Tab variant to Folder, all children will inherit the variant",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "folder",
+      "source": "gpui-component@0.11.0"
+    }
+  ],
+  "api_attributes": [
+    {
+      "key": "with_variant",
+      "label": "Set the Tab variant, all children will inherit the variant",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "tab",
+        "outline",
+        "pill",
+        "segmented",
+        "underline",
+        "folder"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_variant",
+      "rust_type": "TabVariant",
+      "description": "Set the Tab variant, all children will inherit the variant.",
+      "editor": "readonly"
+    },
+    {
+      "key": "max_width",
+      "label": "Set the maximum width of each tab",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max_width",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Set the maximum width of each tab. Labels longer than this width are truncated with an ellipsis. Does not apply to icon-only tabs. The overflow menu still shows the full label.",
+      "editor": "readonly"
+    },
+    {
+      "key": "track_scroll",
+      "label": "Track the scroll of the TabBar",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "track_scroll",
+      "rust_type": "&ScrollHandle",
+      "description": "Track the scroll of the TabBar.  Clicking a tab scrolls it into view along with part of the next tab, but changing the selection, the tabs or the layout does not. Use the tracked [`ScrollHandle`] to request an explicit reveal when needed.",
+      "editor": "readonly"
+    },
+    {
+      "key": "prefix",
+      "label": "Set the prefix element of the TabBar",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "prefix",
+      "rust_type": "impl IntoElement",
+      "description": "Set the prefix element of the TabBar",
+      "editor": "readonly"
+    },
+    {
+      "key": "suffix",
+      "label": "Set the suffix element of the TabBar",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "suffix",
+      "rust_type": "impl IntoElement",
+      "description": "Set the suffix element of the TabBar",
+      "editor": "readonly"
+    },
+    {
+      "key": "children",
+      "label": "Add children of the TabBar, all children will inherit the variant",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "children",
+      "rust_type": "impl IntoIterator<Item = impl Into<Tab>>",
+      "description": "Add children of the TabBar, all children will inherit the variant.",
+      "editor": "readonly"
+    },
+    {
+      "key": "child",
+      "label": "Add child of the TabBar, tab will inherit the variant",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "child",
+      "rust_type": "impl Into<Tab>",
+      "description": "Add child of the TabBar, tab will inherit the variant.",
+      "editor": "readonly"
+    },
+    {
+      "key": "last_empty_space",
+      "label": "Set the last empty space element of the TabBar",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "last_empty_space",
+      "rust_type": "impl IntoElement",
+      "description": "Set the last empty space element of the TabBar.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "on_click",
+      "description": "Set the on_click callback of the TabBar, the first parameter is the index of the clicked tab.  When this is set, the children's on_click will be ignored."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+<Gxml version="1" controller="DashboardController">
+  <VStack id="root" w="full" h="full" p="20" gap="16" bg="$background">
+    <HStack id="topbar" w="full" justify="between" items="center">
+      <VStack gap="4">
+        <Breadcrumb>
+          <BreadcrumbItem label="Workspace" />
+          <BreadcrumbItem label="Analytics" />
+          <BreadcrumbItem label="Overview" />
+        </Breadcrumb>
+        <Label id="heading" label="System Telemetry" text_size="20" font_weight="700" />
+      </VStack>
+      <HStack gap="8" items="center">
+        <Tag label="Healthy" variant="success" />
+        <Tag label="US-East" variant="info" outline="true" />
+        <Button id="refresh_btn" variant="info" label="Refresh" icon="RefreshCw" on_click="refresh_metrics" />
+      </HStack>
+    </HStack>
+
+    <HStack id="kpi_row" w="full" gap="12">
+      <GroupBox title="Active Users" flex_1="true" bg="$blue_tint" border_width="1" border_color="$blue_border">
+        <VStack gap="8">
+          <HStack w="full" justify="between" items="center">
+            <Label label="12,840" text_size="24" font_weight="700" text_color="$blue" />
+            <Tag label="+14%" variant="info" size="xsmall" />
+          </HStack>
+          <Progress value="78" color="$blue" />
+        </VStack>
+      </GroupBox>
+      <GroupBox title="CPU Load" flex_1="true" bg="$amber_tint" border_width="1" border_color="$amber_border">
+        <VStack gap="8">
+          <HStack w="full" justify="between" items="center">
+            <Label label="42%" text_size="24" font_weight="700" text_color="$amber" />
+            <Tag label="Nominal" variant="warning" size="xsmall" />
+          </HStack>
+          <Progress value="42" color="$amber" />
+        </VStack>
+      </GroupBox>
+      <GroupBox title="Uptime SLA" flex_1="true" bg="$emerald_tint" border_width="1" border_color="$emerald_border">
+        <HStack gap="12" items="center">
+          <ProgressCircle value="99" size="large" color="$emerald" />
+          <VStack gap="2">
+            <Label label="99.98%" text_size="18" font_weight="700" text_color="$emerald" />
+            <Tag label="30d Target" variant="success" size="xsmall" />
+          </VStack>
+        </HStack>
+      </GroupBox>
+    </HStack>
+
+    <TabBar id="main_tabs" variant="underline" selected_index="0">
+      <Tab label="Traffic">
+        <HStack gap="12" w="full" pt="8">
+          <GroupBox title="Weekly Requests" flex_1="true">
+            <Chart kind="area" color="$indigo" w="full" h="200">
+              <Point x="Mon" y="34" />
+              <Point x="Tue" y="58" />
+              <Point x="Wed" y="72" />
+              <Point x="Thu" y="61" />
+              <Point x="Fri" y="94" />
+            </Chart>
+          </GroupBox>
+          <GroupBox title="Service Nodes" w="360">
+            <DataTable w="full" h="200">
+              <Column key="node" title="Node" width="140" sortable="true" />
+              <Column key="region" title="Region" width="100" />
+              <Column key="status" title="Status" width="90" />
+              <Row node="api-01" region="us-east" status="Online" />
+              <Row node="api-02" region="eu-west" status="Online" />
+              <Row node="worker-07" region="ap-south" status="Syncing" />
+            </DataTable>
+          </GroupBox>
+        </HStack>
+      </Tab>
+      <Tab label="Alerts">
+        <VStack gap="8" pt="8">
+          <Alert variant="info" title="Auto-scaling enabled" message="Cluster capacity scales automatically above 75% load." />
+          <Alert variant="warning" title="Scheduled maintenance" message="Database replica upgrade scheduled for Sunday 02:00 UTC." />
+        </VStack>
+      </Tab>
+    </TabBar>
+  </VStack>
+</Gxml>
