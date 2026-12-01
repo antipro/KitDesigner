@@ -43,7 +43,8 @@ use gpui_kit::assets::IconName as AssetIconName;
 use gpui_kit::{
     Anchor, AnyElement, AppContext as _, Bounds, Context, Entity, FocusHandle, Focusable,
     InteractiveElement as _, IntoElement, KeyBinding, MouseButton, MouseMoveEvent, MouseUpEvent,
-    ParentElement as _, Pixels, Point, Render, Styled as _, Subscription, Window, actions, div, px,
+    ParentElement as _, Pixels, Point, Render, ScrollHandle, Styled as _, Subscription, Window,
+    actions, div, px,
 };
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
@@ -141,6 +142,8 @@ pub struct Workbench {
     pub viewport: ViewportPreset,
     pub inspector_tab: InspectorTab,
     pub collapsed_categories: HashSet<String>,
+    pub collapsed_outline_nodes: HashSet<u64>,
+    pub outline_scroll_handle: ScrollHandle,
     pub palette_filter: Entity<InputState>,
     _palette_sub: Subscription,
     pub xml_editor: Entity<EditorState>,
@@ -210,6 +213,7 @@ impl Workbench {
                 state.force_close || !state.history.is_dirty(&state.runtime.document)
             };
             if should_close_now {
+                cx.quit();
                 return true;
             }
             wb.update(cx, |this, cx| {
@@ -228,6 +232,8 @@ impl Workbench {
             viewport: ViewportPreset::Responsive,
             inspector_tab: InspectorTab::Properties,
             collapsed_categories: HashSet::new(),
+            collapsed_outline_nodes: HashSet::new(),
+            outline_scroll_handle: ScrollHandle::new(),
             palette_filter,
             _palette_sub: palette_sub,
             xml_editor,
@@ -277,9 +283,26 @@ impl Workbench {
 
     pub fn select_uid(&mut self, uid: u64, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus_handle, cx);
+        let mut changed = false;
+        let crumbs = crate::document::breadcrumbs_for_uid(&self.runtime.document.root, uid);
+        for (ancestor_uid, _) in crumbs {
+            if ancestor_uid != uid && self.collapsed_outline_nodes.remove(&ancestor_uid) {
+                changed = true;
+            }
+        }
         if self.selected_uid != uid {
             self.selected_uid = uid;
             self.clear_inspector_caches();
+            changed = true;
+        }
+        let rows = crate::document::build_outline_with_collapsed(
+            &self.runtime.document.root,
+            &self.collapsed_outline_nodes,
+        );
+        if let Some(ix) = rows.iter().position(|r| r.uid == uid) {
+            self.outline_scroll_handle.scroll_to_item(ix);
+        }
+        if changed {
             cx.notify();
         }
     }
@@ -298,6 +321,13 @@ impl Workbench {
     pub fn toggle_outline_collapsed(&mut self, cx: &mut Context<Self>) {
         self.outline_collapsed = !self.outline_collapsed;
         self.save_config_if_enabled(cx);
+        cx.notify();
+    }
+
+    pub fn toggle_outline_node_collapsed(&mut self, uid: u64, cx: &mut Context<Self>) {
+        if !self.collapsed_outline_nodes.remove(&uid) {
+            self.collapsed_outline_nodes.insert(uid);
+        }
         cx.notify();
     }
 
@@ -1488,6 +1518,7 @@ impl Workbench {
             PendingDiscardAction::CloseWindow => {
                 self.force_close = true;
                 window.remove_window();
+                cx.quit();
             }
         }
     }
@@ -2272,6 +2303,8 @@ impl Render for Workbench {
             self.selected_uid,
             &self.focus_handle,
             self.outline_collapsed,
+            &self.collapsed_outline_nodes,
+            &self.outline_scroll_handle,
             cx,
         );
 

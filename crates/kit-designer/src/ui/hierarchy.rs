@@ -2,7 +2,8 @@ use crate::catalog::component_icon;
 use crate::decorator::{
     DeleteNodeAction, DraggedItem, DuplicateNodeAction, MoveSiblingAction, populate_context_menu,
 };
-use crate::document::{DropPosition, OutlineRow, build_outline};
+use crate::document::{DropPosition, OutlineRow, build_outline_with_collapsed};
+use std::collections::HashSet;
 use crate::i18n::tr;
 use crate::ui::workbench::Workbench;
 use gxml_render::GxmlDocument;
@@ -14,8 +15,8 @@ use gpui_kit::component::{
 };
 use gpui_kit::{
     AnyElement, AppContext as _, Context, FocusHandle, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    ParentElement as _, Render, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window,
+    div, prelude::FluentBuilder as _, px,
 };
 
 struct OutlineDragBadge {
@@ -42,6 +43,8 @@ pub fn render_hierarchy(
     selected_uid: u64,
     action_context: &FocusHandle,
     panel_collapsed: bool,
+    collapsed_nodes: &HashSet<u64>,
+    scroll_handle: &ScrollHandle,
     cx: &mut Context<Workbench>,
 ) -> AnyElement {
     let header_bar = h_flex()
@@ -85,16 +88,39 @@ pub fn render_hierarchy(
             .into_any_element();
     }
 
-    let rows: Vec<OutlineRow> = build_outline(&doc.root);
+    let rows: Vec<OutlineRow> = build_outline_with_collapsed(&doc.root, collapsed_nodes);
     let root_uid = doc.root.uid;
 
-    let mut list = v_flex().gap_0p5();
+    let mut list = v_flex()
+        .id("hierarchy-scroll")
+        .flex_1()
+        .min_h_0()
+        .gap_0p5()
+        .track_scroll(scroll_handle);
     for row in rows {
         let uid = row.uid;
         let selected = uid == selected_uid;
         let is_root = uid == root_uid;
-        let indent = px(row.depth as f32 * 12.0 + 6.0);
+        let is_collapsed = collapsed_nodes.contains(&uid);
+        let indent = px(row.depth as f32 * 12.0 + 4.0);
         let drag_title = row.title.clone();
+
+        let toggle_el: AnyElement = if row.has_children {
+            Button::new(format!("outline-toggle-{uid}"))
+                .ghost()
+                .xsmall()
+                .icon(if is_collapsed {
+                    IconName::ChevronRight
+                } else {
+                    IconName::ChevronDown
+                })
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.toggle_outline_node_collapsed(uid, cx);
+                }))
+                .into_any_element()
+        } else {
+            div().w(px(18.)).flex_none().into_any_element()
+        };
 
         let mut item = h_flex()
             .id(format!("outline-row-{uid}"))
@@ -107,7 +133,11 @@ pub fn render_hierarchy(
             .items_center()
             .rounded(cx.theme().radius)
             .cursor_pointer()
-            .when(selected, |s| s.bg(cx.theme().list_active))
+            .when(selected, |s| {
+                s.bg(cx.theme().list_active)
+                    .border_l_2()
+                    .border_color(cx.theme().primary)
+            })
             .when(!selected, |s| s.hover(|h| h.bg(cx.theme().list_hover)))
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.select_uid(uid, window, cx);
@@ -119,9 +149,10 @@ pub fn render_hierarchy(
             }))
             .child(
                 h_flex()
-                    .gap_1p5()
+                    .gap_1()
                     .items_center()
                     .min_w_0()
+                    .child(toggle_el)
                     .child(
                         Icon::new(component_icon(&row.tag))
                             .xsmall()
@@ -206,13 +237,6 @@ pub fn render_hierarchy(
         .gap_2()
         .p_2()
         .child(header_bar)
-        .child(
-            v_flex()
-                .id("hierarchy-scroll")
-                .flex_1()
-                .min_h_0()
-                .child(list)
-                .overflow_y_scrollbar(),
-        )
+        .child(list.overflow_y_scrollbar())
         .into_any_element()
 }

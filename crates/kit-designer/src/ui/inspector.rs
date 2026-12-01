@@ -339,30 +339,49 @@ fn build_properties_tab(
                 };
                 let val = child.attr(attr_key).unwrap_or(&child.tag);
                 let input = wb.ensure_attr_input(c_uid, attr_key, val, &child.tag, window, cx);
+                let mut row = h_flex()
+                    .w_full()
+                    .gap_1()
+                    .items_center()
+                    .child(
+                        Button::new(format!("child-sel-{c_uid}"))
+                            .ghost()
+                            .xsmall()
+                            .label(format!("#{}", idx + 1))
+                            .tooltip("Select child")
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.select_uid(c_uid, window, cx);
+                            })),
+                    )
+                    .child(div().flex_1().child(Input::new(&input).xsmall()));
+                if child.tag.eq_ignore_ascii_case("AccordionItem") {
+                    let open_checked = child.attr_bool(&["open"]).unwrap_or(idx == 0);
+                    row = row.child(
+                        Switch::new(format!("child-open-{c_uid}"))
+                            .checked(open_checked)
+                            .xsmall()
+                            .on_click(cx.listener(move |this, next, window, cx| {
+                                this.set_node_attr(
+                                    c_uid,
+                                    "open",
+                                    Some(if *next { "true" } else { "false" }),
+                                    window,
+                                    cx,
+                                );
+                            })),
+                    );
+                }
                 rows.push(
-                    h_flex()
-                        .w_full()
-                        .gap_1()
-                        .items_center()
-                        .child(
-                            div()
-                                .w(px(54.))
-                                .text_xs()
-                                .truncate()
-                                .text_color(cx.theme().muted_foreground)
-                                .child(format!("#{}", idx + 1)),
-                        )
-                        .child(div().flex_1().child(Input::new(&input).xsmall()))
-                        .child(
-                            Button::new(format!("child-del-{c_uid}"))
-                                .ghost()
-                                .xsmall()
-                                .icon(IconName::Delete)
-                                .on_click(cx.listener(move |this, _, window, cx| {
-                                    this.dispatch_delete(&DeleteNodeAction { uid: c_uid }, window, cx);
-                                })),
-                        )
-                        .into_any_element(),
+                    row.child(
+                        Button::new(format!("child-del-{c_uid}"))
+                            .ghost()
+                            .xsmall()
+                            .icon(IconName::Delete)
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.dispatch_delete(&DeleteNodeAction { uid: c_uid }, window, cx);
+                            })),
+                    )
+                    .into_any_element(),
                 );
             }
             let first_child_tag = spec.child_tags[0].clone();
@@ -378,6 +397,8 @@ fn build_properties_tab(
                     .into_any_element(),
             );
         }
+    } else {
+        add_subcomponent_properties(wb, node, &mut rows, window, cx);
     }
 
     if rows.is_empty() {
@@ -390,6 +411,163 @@ fn build_properties_tab(
         );
     }
     rows
+}
+
+fn push_text_prop(
+    wb: &mut Workbench,
+    node: &GxmlNode,
+    rows: &mut Vec<AnyElement>,
+    label: &str,
+    key: &'static str,
+    aliases: &[&str],
+    placeholder: &str,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) {
+    let val = node.attr_any(aliases).unwrap_or("");
+    let input = wb.ensure_attr_input(node.uid, key, val, placeholder, window, cx);
+    rows.push(prop_row(label, Input::new(&input).xsmall(), cx));
+}
+
+fn push_bool_prop(
+    node: &GxmlNode,
+    rows: &mut Vec<AnyElement>,
+    label: &str,
+    key: &'static str,
+    default: bool,
+    cx: &mut Context<Workbench>,
+) {
+    let uid = node.uid;
+    let checked = node.attr_bool(&[key]).unwrap_or(default);
+    rows.push(prop_row(
+        label,
+        Switch::new(format!("prop-sw-{uid}-{key}"))
+            .checked(checked)
+            .xsmall()
+            .on_click(cx.listener(move |this, next, window, cx| {
+                this.set_node_attr(
+                    uid,
+                    key,
+                    Some(if *next { "true" } else { "false" }),
+                    window,
+                    cx,
+                );
+            })),
+        cx,
+    ));
+}
+
+fn push_icon_prop(
+    wb: &mut Workbench,
+    node: &GxmlNode,
+    rows: &mut Vec<AnyElement>,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) {
+    let icon_opts = component_spec("Button")
+        .and_then(|s| s.attributes.iter().find(|a| a.key == "icon"))
+        .map(|a| a.options.as_slice())
+        .unwrap_or(&[]);
+    let combo = wb.ensure_attr_combo(
+        node.uid,
+        "icon",
+        icon_opts,
+        node.attr("icon").unwrap_or(""),
+        window,
+        cx,
+    );
+    rows.push(prop_row(
+        "Icon",
+        Combobox::new(&combo).xsmall().cleanable(true),
+        cx,
+    ));
+}
+
+fn add_subcomponent_properties(
+    wb: &mut Workbench,
+    node: &GxmlNode,
+    rows: &mut Vec<AnyElement>,
+    window: &mut Window,
+    cx: &mut Context<Workbench>,
+) {
+    match node.canonical_tag() {
+        "AccordionItem" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Title", "title", &["title", "label"], "Section", window, cx);
+            push_bool_prop(node, rows, "Open", "open", false, cx);
+            push_bool_prop(node, rows, "Disabled", "disabled", false, cx);
+        }
+        "Tab" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Label", "label", &["label", "title"], "Tab", window, cx);
+            push_icon_prop(wb, node, rows, window, cx);
+            push_bool_prop(node, rows, "Disabled", "disabled", false, cx);
+        }
+        "BreadcrumbItem" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Label", "label", &["label", "title"], "Item", window, cx);
+            push_bool_prop(node, rows, "Disabled", "disabled", false, cx);
+            push_text_prop(wb, node, rows, "On Click", "on_click", &["on_click"], "handler", window, cx);
+        }
+        "StepperItem" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Label", "label", &["label", "title"], "Step", window, cx);
+            push_icon_prop(wb, node, rows, window, cx);
+            push_bool_prop(node, rows, "Disabled", "disabled", false, cx);
+        }
+        "Item" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Label", "label", &["label", "title"], "Option", window, cx);
+            push_text_prop(wb, node, rows, "Value", "value", &["value"], "value", window, cx);
+            push_icon_prop(wb, node, rows, window, cx);
+            push_bool_prop(node, rows, "Expanded", "expanded", false, cx);
+            push_bool_prop(node, rows, "Disabled", "disabled", false, cx);
+        }
+        "TreeItem" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Label", "label", &["label", "title"], "Node", window, cx);
+            push_bool_prop(node, rows, "Expanded", "expanded", false, cx);
+            push_bool_prop(node, rows, "Disabled", "disabled", false, cx);
+        }
+        "Group" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Label", "label", &["label", "title"], "Group", window, cx);
+        }
+        "ResizablePanel" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Size", "size", &["size", "w", "width"], "auto", window, cx);
+            push_bool_prop(node, rows, "Fixed", "fixed", false, cx);
+        }
+        "DescriptionItem" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Label", "label", &["label", "title"], "Key", window, cx);
+            push_text_prop(wb, node, rows, "Value", "value", &["value"], "Value", window, cx);
+            push_text_prop(wb, node, rows, "Span", "span", &["span"], "1", window, cx);
+        }
+        "Column" => {
+            rows.push(section_title("PROPERTIES", cx));
+            push_text_prop(wb, node, rows, "Key", "key", &["key"], "col", window, cx);
+            push_text_prop(wb, node, rows, "Title", "title", &["title", "label"], "Column", window, cx);
+            push_text_prop(wb, node, rows, "Width", "width", &["width", "w"], "120", window, cx);
+        }
+        "Row" => {
+            if !node.attrs.is_empty() {
+                rows.push(section_title("CELL VALUES", cx));
+                let uid = node.uid;
+                for attr in node.attrs.clone() {
+                    let input = wb.ensure_attr_input(uid, &attr.key, &attr.value, "", window, cx);
+                    rows.push(prop_row(&attr.key, Input::new(&input).xsmall(), cx));
+                }
+            }
+        }
+        "EmptyTitle" | "EmptyDescription" | "TableHead" | "TableCell" | "TableCaption" => {
+            if node.text.is_none() {
+                rows.push(section_title("PROPERTIES", cx));
+                push_text_prop(wb, node, rows, "Label", "label", &["label", "title", "value"], "Text", window, cx);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn build_layout_tab(
@@ -785,7 +963,7 @@ fn render_property_control(
     if !def.options.is_empty() {
         let current = node.attr(&key).unwrap_or("");
         let combo = wb.ensure_attr_combo(uid, &key, &def.options, current, window, cx);
-        return prop_row(&def.label, Combobox::new(&combo).xsmall(), cx);
+        return prop_row(&def.label, Combobox::new(&combo).xsmall().cleanable(true), cx);
     }
 
     let current = node.attr(&key).unwrap_or("");

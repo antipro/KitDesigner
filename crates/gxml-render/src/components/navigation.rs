@@ -34,7 +34,9 @@ pub fn try_render(
 ) -> Option<AnyElement> {
     let el = match tag {
         "Accordion" => render_accordion(node, path, ctx, render_child, window, cx),
+        "AccordionItem" => render_accordion_item_node(node, path, ctx, render_child, window, cx),
         "TabBar" => render_tab_bar(node, path, ctx, render_child, window, cx),
+        "Tab" => render_tab_node(node, path, ctx, render_child, window, cx),
         "Breadcrumb" => render_breadcrumb(node, path, ctx, cx),
         "Pagination" => render_pagination(node, path, ctx, cx),
         "Stepper" => render_stepper(node, path, ctx, cx),
@@ -120,18 +122,8 @@ fn render_accordion(
             let open = ctx.bool_value(item_node, &item_path, "open", item_idx == 0);
             item_keys.push(ctx.state_key(item_node, &item_path));
             let disabled = item_node.attr_bool(&["disabled"]).unwrap_or(false);
-            let children = render_all_children(item_node, &item_path, render_child, window, cx);
-            acc = acc.item(|mut item| {
-                item = item.title(title).open(open).disabled(disabled);
-                if children.is_empty() {
-                    if let Some(text) = &item_node.text {
-                        item = item.child(text.clone());
-                    }
-                } else {
-                    item = item.child(v_flex().gap_2().children(children));
-                }
-                item
-            });
+            let item_el = render_child(item_node, &item_path, window, cx);
+            acc = acc.item(|item| item.title(title).open(open).disabled(disabled).child(item_el));
         }
     }
 
@@ -199,7 +191,7 @@ fn render_tab_bar(
         .selected_index(selected)
         .menu(node.attr_bool(&["menu"]).unwrap_or(false));
 
-    let mut active_panel_content: Option<Vec<AnyElement>> = None;
+    let mut active_panel_content: Option<AnyElement> = None;
 
     if tab_nodes.is_empty() {
         bar = bar.child(Tab::new().label("Overview")).child(Tab::new().label("Settings"));
@@ -219,13 +211,7 @@ fn render_tab_bar(
             bar = bar.child(tab);
             if tab_ix == selected && !tab_node.children.is_empty() {
                 let tab_path = format!("{path}.{child_idx}");
-                active_panel_content = Some(render_all_children(
-                    tab_node,
-                    &tab_path,
-                    render_child,
-                    window,
-                    cx,
-                ));
+                active_panel_content = Some(render_child(tab_node, &tab_path, window, cx));
             }
         }
     }
@@ -248,18 +234,52 @@ fn render_tab_bar(
         });
     }
 
-    if let Some(panel_children) = active_panel_content {
+    if let Some(panel_el) = active_panel_content {
         let container = v_flex()
             .id(format!("tabs-host-{}", node.uid))
             .w_full()
             .min_w_0()
             .gap_2()
             .child(bar)
-            .child(v_flex().w_full().min_w_0().gap_2().children(panel_children));
+            .child(panel_el);
         apply_common_style(container, node, cx, ctx.include_margin).into_any_element()
     } else {
         apply_common_style(bar, node, cx, ctx.include_margin).into_any_element()
     }
+}
+
+fn render_accordion_item_node(
+    node: &GxmlNode,
+    path: &str,
+    ctx: &RenderCtx<'_>,
+    render_child: ChildRenderer<'_>,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let children = render_all_children(node, path, render_child, window, cx);
+    let container = if children.is_empty() {
+        if let Some(text) = &node.text {
+            v_flex().w_full().child(text.clone())
+        } else {
+            v_flex().w_full().min_h(px(16.))
+        }
+    } else {
+        v_flex().w_full().gap_2().children(children)
+    };
+    apply_common_style(container, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_tab_node(
+    node: &GxmlNode,
+    path: &str,
+    ctx: &RenderCtx<'_>,
+    render_child: ChildRenderer<'_>,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let children = render_all_children(node, path, render_child, window, cx);
+    let container = v_flex().w_full().min_w_0().gap_2().children(children);
+    apply_common_style(container, node, cx, ctx.include_margin).into_any_element()
 }
 
 fn render_breadcrumb(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {

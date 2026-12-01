@@ -19,8 +19,20 @@ pub struct OutlineRow {
 }
 
 pub fn build_outline(root: &GxmlNode) -> Vec<OutlineRow> {
+    build_outline_with_collapsed(root, &HashSet::new())
+}
+
+pub fn build_outline_with_collapsed(
+    root: &GxmlNode,
+    collapsed: &HashSet<u64>,
+) -> Vec<OutlineRow> {
     let mut rows = Vec::new();
-    fn visit(node: &GxmlNode, depth: usize, out: &mut Vec<OutlineRow>) {
+    fn visit(
+        node: &GxmlNode,
+        depth: usize,
+        collapsed: &HashSet<u64>,
+        out: &mut Vec<OutlineRow>,
+    ) {
         out.push(OutlineRow {
             uid: node.uid,
             depth,
@@ -29,11 +41,13 @@ pub fn build_outline(root: &GxmlNode) -> Vec<OutlineRow> {
             accepts_children: components::accepts_children(&node.tag),
             has_children: !node.children.is_empty(),
         });
-        for child in &node.children {
-            visit(child, depth + 1, out);
+        if !collapsed.contains(&node.uid) {
+            for child in &node.children {
+                visit(child, depth + 1, collapsed, out);
+            }
         }
     }
-    visit(root, 0, &mut rows);
+    visit(root, 0, collapsed, &mut rows);
     rows
 }
 

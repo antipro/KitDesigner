@@ -320,6 +320,7 @@ impl NodeDecorator for DesignerDecorator {
                     .bg(rgb(0x2563eb))
                     .text_color(rgb(0xffffff))
                     .text_xs()
+                    .whitespace_nowrap()
                     .child(tag_badge),
             );
         }
@@ -336,6 +337,7 @@ impl NodeDecorator for DesignerDecorator {
                     .bg(rgb(0x0f172a))
                     .text_xs()
                     .text_color(rgb(0xffffff))
+                    .whitespace_nowrap()
                     .child(format!("{:.0} × {:.0}", preview.width, preview.height)),
             );
         }

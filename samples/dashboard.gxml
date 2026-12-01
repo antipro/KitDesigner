@@ -23,7 +23,7 @@
             <Label label="12,840" text_size="24" font_weight="700" text_color="$blue" />
             <Tag label="+14%" variant="info" size="xsmall" />
           </HStack>
-          <Progress value="78" color="$blue" />
+          <Progress value="78" color="$blue" w="full" />
         </VStack>
       </GroupBox>
       <GroupBox title="CPU Load" flex_1="true" bg="$amber_tint" border_width="1" border_color="$amber_border">
@@ -32,7 +32,7 @@
             <Label label="42%" text_size="24" font_weight="700" text_color="$amber" />
             <Tag label="Nominal" variant="warning" size="xsmall" />
           </HStack>
-          <Progress value="42" color="$amber" />
+          <Progress value="42" color="$amber" w="full" />
         </VStack>
       </GroupBox>
       <GroupBox title="Uptime SLA" flex_1="true" bg="$emerald_tint" border_width="1" border_color="$emerald_border">
