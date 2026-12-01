@@ -6,6 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-01
+
+### Added
+
+- **Cross-Platform Release Packaging & CI**
+  - Added [`.github/workflows/release.yml`](../.github/workflows/release.yml) to build and publish **macOS** Universal `.dmg` (`arm64` + `x86_64`), **Windows** `x64` & `arm64` (`.msi` WiX installer + standalone `.exe`), and **Linux** `x64` & `arm64` (`.deb` + `.rpm`) with `SHA256SUMS.txt`.
+  - Added [`packaging/macos/Info.plist`](../packaging/macos/Info.plist), [`packaging/wix/main.wxs`](../packaging/wix/main.wxs), [`packaging/wix/license.rtf`](../packaging/wix/license.rtf), [`packaging/linux/kit-designer.desktop`](../packaging/linux/kit-designer.desktop), and `cargo-deb` / `cargo-generate-rpm` metadata in [`crates/kit-designer/Cargo.toml`](../crates/kit-designer/Cargo.toml).
+  - Added CI status badge to [`README.md`](../README.md) and [`AGENT.md`](../AGENT.md) release checklist.
+- **In-App Upgrade Checker & Installer**
+  - Added [`upgrade.rs`](../crates/kit-designer/src/upgrade.rs) for checking GitHub Releases, comparing semver/prerelease tags, selecting OS + architecture-specific installers, streaming downloads with progress tracking, and launching native installers.
+  - Added **Check for Updates** button in the About window ([`ui/about.rs`](../crates/kit-designer/src/ui/about.rs)), update dialog in [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs), and production-only (`not(debug_assertions)`) background update check on startup ([`main.rs`](../crates/kit-designer/src/main.rs)).
+- **Collapsible Workbench Panels**
+  - Added collapse/expand buttons for Library ([`ui/palette.rs`](../crates/kit-designer/src/ui/palette.rs)), Document Hierarchy Outline ([`ui/hierarchy.rs`](../crates/kit-designer/src/ui/hierarchy.rs)), and Property Panel ([`ui/inspector.rs`](../crates/kit-designer/src/ui/inspector.rs)), shrinking to compact headers or 36px side rails and persisting state in `~/.kit-designer/config.properties` ([`prefs.rs`](../crates/kit-designer/src/prefs.rs)).
+
+### Changed
+
+- Updated About window website link to `https://github.com/antipro/KitDesigner` ([`ui/about.rs`](../crates/kit-designer/src/ui/about.rs)).
+- Redesigned [Login Form](../samples/login_form.gxml) sample with a modern card layout, lock icon badge, primary/outline action buttons, and SSO/2FA footer.
+
+### Fixed
+
+- Suppressed the Windows console window on release builds via `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]` in [`main.rs`](../crates/kit-designer/src/main.rs).
+- Fixed Design vs Preview layout parity for `flex_1` containers (such as `ide_split_main` and `file_tree` in [IDE Workbench](../samples/ide_workbench.gxml)) by using column-flex wrappers and `apply_inner_sizing` in [`decorator.rs`](../crates/kit-designer/src/decorator.rs).
+
+## [v0.1.0] - 2026-12-01
+
 > [!NOTE]
 > Major workspace restructuring migrating the codebase from a single-crate prototype on `gpui-kit 0.10.0` to a modular multi-crate Rust workspace on **`gpui-kit 0.11.0`** (`edition = "2024"`, Rust `1.100.0`).
 
@@ -62,4 +88,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added 9 tests in [`crates/gxml-render/src/lib.rs`](../crates/gxml-render/src/lib.rs) covering parsing, serialization, event dispatch, 3-column grid flow, zero unknown tags across samples, and icon/color token resolution across all 10 samples.
 - Added 24 headless GPUI and unit tests in [`crates/kit-designer/src/lib.rs`](../crates/kit-designer/src/lib.rs) covering catalog schemas, tree mutations, undo/redo, copy/paste matched attrs, canvas & outline context menus, Preferences/About windows, 13-language switching, Open Recent dropdown & limits, macOS app bundle generation, and sample layout geometry.
 
-[Unreleased]: https://github.com/antipro/KitDesigner/compare/73a40ff...HEAD
+[Unreleased]: https://github.com/antipro/KitDesigner/compare/v0.2.0...HEAD
+[v0.2.0]: https://github.com/antipro/KitDesigner/compare/v0.1.0...v0.2.0
+[v0.1.0]: https://github.com/antipro/KitDesigner/compare/73a40ff...v0.1.0
