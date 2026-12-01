@@ -7,9 +7,12 @@ repository.workspace = true
 description = "SceneBuilder-style visual GXML UI designer for gpui-kit 0.11.0"
 
 [dependencies]
+anyhow = "1"
 gxml-render = { path = "../gxml-render" }
 gpui-kit = { workspace = true, features = ["syntect", "test-support"] }
+lsp-types = "0.97.0"
 rfd.workspace = true
+ropey = "2.0.0-beta.1"
 image.workspace = true
 reqwest.workspace = true
 serde.workspace = true

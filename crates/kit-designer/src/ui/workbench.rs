@@ -30,7 +30,7 @@ use gpui_kit::component::{
     combobox::{ComboboxEvent, ComboboxState},
     dialog::{DialogClose, DialogFooter},
     h_resizable,
-    input::{EditorState, InputEvent, InputState},
+    input::{EditorState, InputEvent, InputState, RopeExt as _},
     resizable_panel,
     scroll::ScrollableElement as _,
     searchable_list::SearchableVec,
@@ -148,9 +148,11 @@ pub struct Workbench {
     _palette_sub: Subscription,
     pub xml_editor: Entity<EditorState>,
     _xml_sub: Subscription,
+    _xml_obs: Subscription,
     pub xml_error: Option<String>,
     suppress_xml_sync: bool,
     last_xml: String,
+    last_observed_xml: String,
     inspector_inputs: HashMap<String, (Entity<InputState>, Subscription)>,
     inspector_combos: HashMap<String, (Entity<ComboboxState<SearchableVec<String>>>, Subscription)>,
     inspector_colors: HashMap<String, (Entity<ColorPickerState>, Subscription)>,
@@ -188,15 +190,42 @@ impl Workbench {
         let palette_sub = cx.observe(&palette_filter, |_, _, cx| cx.notify());
 
         let xml_editor = cx.new(|cx| {
-            EditorState::new(window, cx)
+            let mut state = EditorState::new(window, cx)
                 .line_number(true)
                 .language("xml")
-                .default_value(initial_xml.clone())
+                .default_value(initial_xml.clone());
+            state.lsp_mut().completion_provider =
+                Some(std::rc::Rc::new(crate::ui::xml_editor::GxmlCompletionProvider));
+            state
         });
         let xml_sub = cx.subscribe_in(&xml_editor, window, |this, state, event: &InputEvent, window, cx| {
             if matches!(event, InputEvent::Change) && !this.suppress_xml_sync {
                 let text = state.read(cx).value().to_string();
                 this.apply_xml_edit(text, window, cx);
+            }
+        });
+        let xml_obs = cx.observe_in(&xml_editor, window, |this, state, window, cx| {
+            let (text, cursor) = {
+                let ed = state.read(cx);
+                (ed.value().to_string(), ed.cursor())
+            };
+            if text != this.last_observed_xml {
+                let inserted_empty_attr = !this.suppress_xml_sync
+                    && text.len() >= this.last_observed_xml.len() + 3
+                    && cursor <= text.len()
+                    && text.is_char_boundary(cursor)
+                    && text[..cursor].ends_with("=\"\"")
+                    && text[..cursor - 3]
+                        .chars()
+                        .next_back()
+                        .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+                this.last_observed_xml = text;
+                if inserted_empty_attr {
+                    let target_pos = state.read(cx).text().offset_to_position(cursor - 1);
+                    state.update(cx, |ed, cx| {
+                        ed.set_cursor_position(target_pos, window, cx);
+                    });
+                }
             }
         });
 
@@ -238,9 +267,11 @@ impl Workbench {
             _palette_sub: palette_sub,
             xml_editor,
             _xml_sub: xml_sub,
+            _xml_obs: xml_obs,
             xml_error: None,
             suppress_xml_sync: false,
-            last_xml: initial_xml,
+            last_xml: initial_xml.clone(),
+            last_observed_xml: initial_xml,
             inspector_inputs: HashMap::new(),
             inspector_combos: HashMap::new(),
             inspector_colors: HashMap::new(),
