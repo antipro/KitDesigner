@@ -6,6 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.5.0] - 2026-12-01
+
+### Fixed
+
+- Synced workspace `Cargo.toml` version (`0.5.0`) with release tags and added automatic `Cargo.toml` version syncing in [`.github/workflows/release.yml`](../.github/workflows/release.yml) so the About window and in-app updater always match the installed package version.
+- Updated [`.github/workflows/release.yml`](../.github/workflows/release.yml) to extract release notes directly from `docs/CHANGELOG.md` instead of falling back to commit-only notes.
+- Updated [`AGENT.md`](../AGENT.md) to require bumping `[workspace.package] version` in `Cargo.toml` alongside `docs/CHANGELOG.md` before tagging.
+
+## [v0.4.0] - 2026-12-01
+
+### Added
+
+- **GXML Agent Skill & CLI Validator**
+  - Added [`docs/SKILL.md`](../docs/SKILL.md) documenting the GXML (`<Gxml version="1">`) specification, canonical component tags & aliases, layout/style attributes, `$theme` color tokens, event bindings, and validation workflow.
+  - Added headless `--check <file.gxml>` CLI flag to `kit-designer` ([`check.rs`](../crates/kit-designer/src/check.rs), [`main.rs`](../crates/kit-designer/src/main.rs)) for validating XML syntax, known component/sub-tag names, duplicate `id` attributes, and child-element structure without opening a GUI window.
+- **Installer Skill Integration**
+  - Updated the Windows `.msi` installer ([`packaging/wix/main.wxs`](../packaging/wix/main.wxs)) and Linux `.deb` / `.rpm` packages ([`packaging/linux/postinst`](../packaging/linux/postinst), [`crates/kit-designer/Cargo.toml`](../crates/kit-designer/Cargo.toml)) to install `SKILL.md` to `~/.agents/skills/gxml/SKILL.md`.
+- **Documentation & Crates.io**
+  - Published `gxml-render` `v0.3.0` to crates.io.
+  - Added desktop studio screenshot ([`kit-designer-screenshot.jpg`](../assets/images/kit-designer-screenshot.jpg)) and animated workflow diagram ([`gxml-workflow.svg`](../assets/images/gxml-workflow.svg)) to [`README.md`](../README.md).
+
+### Fixed
+
+- Synced workspace `Cargo.toml` version with release tags so the About window and in-app updater report the exact installed version, and updated [`.github/workflows/release.yml`](../.github/workflows/release.yml) to extract release notes directly from `docs/CHANGELOG.md`.
+
 ## [v0.3.0] - 2026-12-01
 
 ### Fixed

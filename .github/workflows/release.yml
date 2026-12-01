@@ -92,6 +92,12 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
+      - name: Sync Cargo.toml version with release tag
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          python3 -c "import pathlib, re; p = pathlib.Path('Cargo.toml'); t = p.read_text(); p.write_text(re.sub(r'(\[workspace\.package\][^\[]*?^version\s*=\s*\")[^\"]+(\")', rf'\g<1>${VERSION}\g<2>', t, count=1, flags=re.MULTILINE | re.DOTALL))"
+
       - name: Build release binaries (arm64 + x86_64)
         run: |
           cargo build --release --target aarch64-apple-darwin -p kit-designer
@@ -170,6 +176,15 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           key: windows-${{ matrix.arch_label }}
+
+      - name: Sync Cargo.toml version with release tag
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          $content = Get-Content Cargo.toml -Raw
+          $updated = [regex]::Replace($content, '(\[workspace\.package\][^\[]*?^version\s*=\s*")[^"]+(")', "`${1}$env:VERSION`${2}", [System.Text.RegularExpressions.RegexOptions]::Multiline)
+          Set-Content Cargo.toml $updated -NoNewline
 
       - name: Build release binary (${{ matrix.target }})
         run: cargo build --release --target ${{ matrix.target }} -p kit-designer
@@ -272,6 +287,12 @@ jobs:
         with:
           tool: cargo-deb,cargo-generate-rpm
 
+      - name: Sync Cargo.toml version with release tag
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          python3 -c "import pathlib, re; p = pathlib.Path('Cargo.toml'); t = p.read_text(); p.write_text(re.sub(r'(\[workspace\.package\][^\[]*?^version\s*=\s*\")[^\"]+(\")', rf'\g<1>${VERSION}\g<2>', t, count=1, flags=re.MULTILINE | re.DOTALL))"
+
       - name: Build release binary
         run: cargo build --release -p kit-designer
 
@@ -316,28 +337,56 @@ jobs:
         run: sha256sum * > SHA256SUMS.txt
 
       - name: Prepare release body
+        id: release_body
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
         run: |
-          cat > RELEASE_BODY.md <<EOF
-          ## Downloads
+          python3 - <<'PYEOF'
+          import os, re, pathlib
+
+          version = os.environ["VERSION"]
+          release_tag = os.environ["RELEASE_TAG"]
+          changelog_path = pathlib.Path("docs/CHANGELOG.md")
+          notes = ""
+
+          if changelog_path.exists():
+              text = changelog_path.read_text(encoding="utf-8")
+              pattern = re.compile(
+                  rf"^## \[(?:v?{re.escape(version)}|{re.escape(release_tag)})\][^\n]*\n(.*?)(?=^## \[|\Z)",
+                  re.MULTILINE | re.DOTALL,
+              )
+              m = pattern.search(text)
+              if m:
+                  notes = m.group(1).strip()
+
+          downloads = f"""## Downloads
 
           | Platform | Package |
           |---|---|
-          | **macOS (Universal: Apple Silicon & Intel)** | \`KitDesigner-${VERSION}-macos-universal.dmg\` |
-          | **Windows (x64 Installer / Standalone)** | \`KitDesigner-${VERSION}-windows-x86_64.msi\` · \`KitDesigner-${VERSION}-windows-x86_64.exe\` |
-          | **Windows (ARM64 Installer / Standalone)** | \`KitDesigner-${VERSION}-windows-arm64.msi\` · \`KitDesigner-${VERSION}-windows-arm64.exe\` |
-          | **Linux (x64 Debian / RPM)** | \`KitDesigner-${VERSION}-linux-amd64.deb\` · \`KitDesigner-${VERSION}-linux-x86_64.rpm\` |
-          | **Linux (ARM64 Debian / RPM)** | \`KitDesigner-${VERSION}-linux-arm64.deb\` · \`KitDesigner-${VERSION}-linux-aarch64.rpm\` |
+          | **macOS (Universal: Apple Silicon & Intel)** | `KitDesigner-{version}-macos-universal.dmg` |
+          | **Windows (x64 Installer / Standalone)** | `KitDesigner-{version}-windows-x86_64.msi` · `KitDesigner-{version}-windows-x86_64.exe` |
+          | **Windows (ARM64 Installer / Standalone)** | `KitDesigner-{version}-windows-arm64.msi` · `KitDesigner-{version}-windows-arm64.exe` |
+          | **Linux (x64 Debian / RPM)** | `KitDesigner-{version}-linux-amd64.deb` · `KitDesigner-{version}-linux-x86_64.rpm` |
+          | **Linux (ARM64 Debian / RPM)** | `KitDesigner-{version}-linux-arm64.deb` · `KitDesigner-{version}-linux-aarch64.rpm` |
 
-          Verify downloads with \`SHA256SUMS.txt\`.
-          EOF
+          Verify downloads with `SHA256SUMS.txt`."""
+          downloads = "\n".join(line[10:] if line.startswith("          ") else line for line in downloads.splitlines())
+
+          body = f"{notes}\n\n{downloads}\n" if notes else f"{downloads}\n"
+          pathlib.Path("RELEASE_BODY.md").write_text(body, encoding="utf-8")
+
+          gh_out = os.environ.get("GITHUB_OUTPUT")
+          if gh_out:
+              with open(gh_out, "a", encoding="utf-8") as f:
+                  f.write(f"has_changelog={'true' if notes else 'false'}\n")
+          PYEOF
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.prepare.outputs.release_tag }}
           name: Kit Designer ${{ needs.prepare.outputs.release_tag }}
-          generate_release_notes: true
+          generate_release_notes: ${{ steps.release_body.outputs.has_changelog != 'true' }}
           body_path: RELEASE_BODY.md
           files: release-assets/*
