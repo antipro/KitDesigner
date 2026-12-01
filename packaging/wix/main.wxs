@@ -35,19 +35,12 @@
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="ApplicationProgramsFolder" Name="Kit Designer" />
     </StandardDirectory>
-    <StandardDirectory Id="DesktopFolder" />
   </Package>
 
   <Fragment>
     <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
       <Component Id="MainExecutable" Guid="*">
-        <File Id="KitDesignerExe" Source="$(var.ExePath)" Name="kit-designer.exe" KeyPath="yes">
-          <Shortcut
-            Id="GxmlOpenWith"
-            Advertise="no"
-            Name="Kit Designer"
-            WorkingDirectory="INSTALLFOLDER" />
-        </File>
+        <File Id="KitDesignerExe" Source="$(var.ExePath)" Name="kit-designer.exe" KeyPath="yes" />
         <ProgId Id="KitDesigner.gxml" Description="GXML UI Document">
           <Extension Id="gxml" ContentType="application/x-gxml">
             <Verb Id="open" Command="Open" TargetFile="KitDesignerExe" Argument='"%1"' />
@@ -75,7 +68,7 @@
       </Component>
     </DirectoryRef>
 
-    <DirectoryRef Id="DesktopFolder">
+    <StandardDirectory Id="DesktopFolder">
       <Component Id="DesktopShortcut" Guid="9C4B2E6F-1A3D-4F7E-8C2A-5B9D1E3F7A8C">
         <Shortcut
           Id="ApplicationDesktopShortcut"
@@ -91,6 +84,6 @@
           Value="1"
           KeyPath="yes" />
       </Component>
-    </DirectoryRef>
+    </StandardDirectory>
   </Fragment>
 </Wix>
