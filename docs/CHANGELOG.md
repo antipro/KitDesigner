@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-01
+
+### Fixed
+
+- Fixed WiX v5 MSI installer build errors (`WIX0274` nested `<Shortcut>` under `<File>`, `WIX5436` deprecated `<DirectoryRef Id="DesktopFolder">`) in [`packaging/wix/main.wxs`](../packaging/wix/main.wxs) for Windows `x64` and `arm64` releases.
+
+### Removed
+
+- Removed `.github/workflows/ci.yml` and the CI badge from [`README.md`](../README.md).
+
 ## [v0.2.0] - 2026-12-01
 
 ### Added
@@ -88,6 +98,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added 9 tests in [`crates/gxml-render/src/lib.rs`](../crates/gxml-render/src/lib.rs) covering parsing, serialization, event dispatch, 3-column grid flow, zero unknown tags across samples, and icon/color token resolution across all 10 samples.
 - Added 24 headless GPUI and unit tests in [`crates/kit-designer/src/lib.rs`](../crates/kit-designer/src/lib.rs) covering catalog schemas, tree mutations, undo/redo, copy/paste matched attrs, canvas & outline context menus, Preferences/About windows, 13-language switching, Open Recent dropdown & limits, macOS app bundle generation, and sample layout geometry.
 
-[Unreleased]: https://github.com/antipro/KitDesigner/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/antipro/KitDesigner/compare/v0.3.0...HEAD
+[v0.3.0]: https://github.com/antipro/KitDesigner/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/antipro/KitDesigner/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/antipro/KitDesigner/compare/73a40ff...v0.1.0
