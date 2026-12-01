@@ -31,17 +31,52 @@ pub fn render_inspector(
     window: &mut Window,
     cx: &mut Context<Workbench>,
 ) -> AnyElement {
+    let panel_bar = h_flex()
+        .w_full()
+        .px_2p5()
+        .py_1p5()
+        .justify_between()
+        .items_center()
+        .border_b_1()
+        .border_color(cx.theme().border)
+        .child(
+            div()
+                .text_xs()
+                .font_semibold()
+                .text_color(cx.theme().muted_foreground)
+                .child("PROPERTIES"),
+        )
+        .child(
+            Button::new("btn-collapse-inspector")
+                .ghost()
+                .xsmall()
+                .icon(IconName::ChevronRight)
+                .tooltip("Collapse Property Panel")
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.toggle_inspector_collapsed(cx);
+                })),
+        );
+
     let Some(node) = node.cloned() else {
         return v_flex()
             .size_full()
-            .p_4()
-            .items_center()
-            .justify_center()
+            .min_w_0()
+            .min_h_0()
+            .overflow_hidden()
+            .debug_selector(|| "inspector-panel".to_owned())
+            .child(panel_bar)
             .child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr("insp.empty")),
+                v_flex()
+                    .flex_1()
+                    .p_4()
+                    .items_center()
+                    .justify_center()
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(tr("insp.empty")),
+                    ),
             )
             .into_any_element();
     };
@@ -215,6 +250,7 @@ pub fn render_inspector(
         .min_h_0()
         .overflow_hidden()
         .debug_selector(|| "inspector-panel".to_owned())
+        .child(panel_bar)
         .child(header)
         .child(div().px_2().py_1p5().border_b_1().border_color(cx.theme().border).child(tabs))
         .child(

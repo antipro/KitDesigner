@@ -37,10 +37,63 @@ impl Render for PaletteDragPreview {
 pub fn render_palette(
     filter: &Entity<InputState>,
     collapsed: &HashSet<String>,
+    panel_collapsed: bool,
     cx: &mut Context<Workbench>,
 ) -> AnyElement {
-    let query = filter.read(cx).value().trim().to_ascii_lowercase();
     let cat = catalog();
+    let header_bar = h_flex()
+        .w_full()
+        .justify_between()
+        .items_center()
+        .child(
+            div()
+                .text_xs()
+                .font_semibold()
+                .text_color(cx.theme().muted_foreground)
+                .child(tr("palette.title")),
+        )
+        .child(
+            h_flex()
+                .gap_1()
+                .items_center()
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(format!("{}", cat.components.len())),
+                )
+                .child(
+                    Button::new("btn-collapse-library")
+                        .ghost()
+                        .xsmall()
+                        .icon(if panel_collapsed {
+                            IconName::ChevronRight
+                        } else {
+                            IconName::ChevronDown
+                        })
+                        .tooltip(if panel_collapsed {
+                            "Expand Library"
+                        } else {
+                            "Collapse Library"
+                        })
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.toggle_library_collapsed(cx);
+                        })),
+                ),
+        );
+
+    if panel_collapsed {
+        return v_flex()
+            .w_full()
+            .px_2()
+            .py_1p5()
+            .border_b_1()
+            .border_color(cx.theme().border)
+            .child(header_bar)
+            .into_any_element();
+    }
+
+    let query = filter.read(cx).value().trim().to_ascii_lowercase();
 
     let mut sections: Vec<AnyElement> = Vec::new();
     for &category in CATEGORY_ORDER {
@@ -167,24 +220,7 @@ pub fn render_palette(
         .size_full()
         .gap_2()
         .p_2()
-        .child(
-            h_flex()
-                .justify_between()
-                .items_center()
-                .child(
-                    div()
-                        .text_xs()
-                        .font_semibold()
-                        .text_color(cx.theme().muted_foreground)
-                        .child(tr("palette.title")),
-                )
-                .child(
-                    div()
-                        .text_xs()
-                        .text_color(cx.theme().muted_foreground)
-                        .child(format!("{}", cat.components.len())),
-                ),
-        )
+        .child(header_bar)
         .child(Input::new(filter).xsmall().cleanable(true))
         .child(
             v_flex()

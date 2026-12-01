@@ -41,8 +41,50 @@ pub fn render_hierarchy(
     doc: &GxmlDocument,
     selected_uid: u64,
     action_context: &FocusHandle,
+    panel_collapsed: bool,
     cx: &mut Context<Workbench>,
 ) -> AnyElement {
+    let header_bar = h_flex()
+        .w_full()
+        .justify_between()
+        .items_center()
+        .child(
+            div()
+                .text_xs()
+                .font_semibold()
+                .text_color(cx.theme().muted_foreground)
+                .child(tr("hierarchy.title")),
+        )
+        .child(
+            Button::new("btn-collapse-outline")
+                .ghost()
+                .xsmall()
+                .icon(if panel_collapsed {
+                    IconName::ChevronRight
+                } else {
+                    IconName::ChevronDown
+                })
+                .tooltip(if panel_collapsed {
+                    "Expand Outline"
+                } else {
+                    "Collapse Outline"
+                })
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.toggle_outline_collapsed(cx);
+                })),
+        );
+
+    if panel_collapsed {
+        return v_flex()
+            .w_full()
+            .px_2()
+            .py_1p5()
+            .border_t_1()
+            .border_color(cx.theme().border)
+            .child(header_bar)
+            .into_any_element();
+    }
+
     let rows: Vec<OutlineRow> = build_outline(&doc.root);
     let root_uid = doc.root.uid;
 
@@ -163,13 +205,7 @@ pub fn render_hierarchy(
         .size_full()
         .gap_2()
         .p_2()
-        .child(
-            div()
-                .text_xs()
-                .font_semibold()
-                .text_color(cx.theme().muted_foreground)
-                .child(tr("hierarchy.title")),
-        )
+        .child(header_bar)
         .child(
             v_flex()
                 .id("hierarchy-scroll")

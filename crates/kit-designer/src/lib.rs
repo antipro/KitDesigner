@@ -1423,6 +1423,9 @@ mod tests {
                 r"C:\Projects\App\main_window.gxml".to_owned(),
                 "/Users/dev/samples/dashboard.gxml".to_owned(),
             ],
+            library_collapsed: true,
+            outline_collapsed: false,
+            inspector_collapsed: true,
         };
         prefs::save_config_to(&cfg_file, &custom).expect("save config.properties");
         let raw_props = std::fs::read_to_string(&cfg_file).unwrap();
@@ -1431,6 +1434,9 @@ mod tests {
         assert!(raw_props.contains("theme=dark"));
         assert!(raw_props.contains("view_mode=split"));
         assert!(raw_props.contains("recent_files_limit=4"));
+        assert!(raw_props.contains("library_collapsed=true"));
+        assert!(raw_props.contains("outline_collapsed=false"));
+        assert!(raw_props.contains("inspector_collapsed=true"));
         assert!(raw_props.contains("recent_file.0="));
         assert!(raw_props.contains("recent_file.1=/Users/dev/samples/dashboard.gxml"));
 
@@ -1650,6 +1656,9 @@ mod tests {
             theme: "dark".to_owned(),
             view_mode: "split".to_owned(),
             last_file: Some(sample_gxml.display().to_string()),
+            library_collapsed: true,
+            outline_collapsed: true,
+            inspector_collapsed: true,
             ..prefs::AppConfig::default()
         };
 
@@ -1659,15 +1668,40 @@ mod tests {
                 assert_eq!(wb.center_mode, ui::CenterMode::Split);
                 assert!(cx.theme().is_dark());
                 assert!(wb.runtime.document.to_xml_string().contains("restored_root"));
+                assert!(wb.library_collapsed);
+                assert!(wb.outline_collapsed);
+                assert!(wb.inspector_collapsed);
 
                 let snap = wb.current_config(cx);
                 assert_eq!(snap.theme, "dark");
                 assert_eq!(snap.view_mode, "split");
                 assert_eq!(snap.last_file.as_deref(), Some(sample_gxml.to_str().unwrap()));
+                assert!(snap.library_collapsed);
+                assert!(snap.outline_collapsed);
+                assert!(snap.inspector_collapsed);
             });
             window.render_frame(cx);
         })
         .unwrap();
+
+        // Expanding panels via the collapsed rail / header buttons restores them and updates current_config.
+        for rail_btn in [
+            "btn-expand-library-rail",
+            "btn-collapse-outline",
+            "btn-expand-inspector-rail",
+        ] {
+            cx.update_window(handle, |_, window, cx| {
+                window.click(gpui_kit::ElementId::Name(rail_btn.into()), cx);
+            })
+            .unwrap();
+            cx.run_until_parked();
+        }
+        cx.read(|cx| {
+            let wb = workbench.read(cx);
+            assert!(!wb.library_collapsed);
+            assert!(!wb.outline_collapsed);
+            assert!(!wb.inspector_collapsed);
+        });
 
         let _ = std::fs::remove_dir_all(&temp_dir);
     }

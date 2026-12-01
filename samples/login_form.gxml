@@ -1,39 +1,45 @@
 <Gxml version="1" controller="LoginController">
-  <VStack id="root" w="full" h="full" p="32" gap="20" justify="center" items="center" bg="$indigo_tint">
-    <GroupBox id="login_card" title="Sign in to Workspace" w="400" bg="$card" border_width="1" border_color="$indigo_border" rounded="lg" shadow="md">
-      <VStack gap="14">
-        <Label id="subtitle" label="Enter your credentials to continue" text_color="$muted_foreground" />
-        <HStack w="full" justify="between" items="center" px="10" py="6" rounded="md" bg="$sky_tint" border_width="1" border_color="$sky_border">
-          <HStack gap="6" items="center">
-            <Icon icon="CircleCheck" size="small" color="$sky" />
-            <Label label="Single Sign-On Enabled" text_size="12" font_weight="600" text_color="$sky" />
+  <VStack id="root" w="full" h="full" p="32" gap="20" justify="center" items="center" bg="$background">
+    <VStack id="login_card" w="420" p="28" gap="16" bg="$card" border_width="1" border_color="$border" rounded="xl" shadow="lg">
+      <VStack gap="8" w="full">
+        <HStack gap="10" items="center">
+          <HStack w="36" h="36" rounded="lg" bg="$primary_tint" border_width="1" border_color="$primary_border" justify="center" items="center">
+            <Icon icon="Lock" size="small" color="$primary" />
           </HStack>
-          <Tag label="Cloud" variant="info" size="xsmall" />
-        </HStack>
-        <Form id="login_form" layout="vertical">
-          <Field label="Email" required="true">
-            <Input id="email_input" placeholder="you@company.com" cleanable="true" on_change="email_changed" />
-          </Field>
-          <Field label="Password" required="true">
-            <Input id="password_input" placeholder="••••••••" mask_toggle="true" />
-          </Field>
-          <Field label="Environment">
-            <Select id="env_select" placeholder="Select cluster..." value="prod" on_select="env_selected">
-              <Item value="prod" label="Production (US-East)" />
-              <Item value="staging" label="Staging" />
-              <Item value="dev" label="Local Development" />
-            </Select>
-          </Field>
-        </Form>
-        <HStack justify="between" items="center" w="full">
-          <Checkbox id="remember_chk" label="Remember me" checked="true" />
-          <Link id="forgot_link" label="Forgot password?" href="https://gpui-kit.com" />
-        </HStack>
-        <HStack justify="end" gap="8" w="full" pt="4">
-          <Button id="cancel_btn" variant="ghost" label="Cancel" on_click="cancel_login" />
-          <Button id="submit_btn" variant="info" label="Sign In" icon="CircleCheck" on_click="submit_login" />
+          <VStack gap="2">
+            <Label label="Welcome back" text_size="20" font_weight="700" />
+            <Label id="subtitle" label="Sign in to your workspace to continue" text_color="$muted_foreground" />
+          </VStack>
         </HStack>
       </VStack>
-    </GroupBox>
+      <Separator />
+      <Form id="login_form" layout="vertical">
+        <Field label="Email" required="true">
+          <Input id="email_input" placeholder="name@company.com" cleanable="true" on_change="email_changed" />
+        </Field>
+        <Field label="Password" required="true">
+          <Input id="password_input" placeholder="Enter your password" mask_toggle="true" />
+        </Field>
+        <Field label="Workspace Region">
+          <Select id="env_select" placeholder="Select region..." value="prod" on_select="env_selected">
+            <Item value="prod" label="US East (Production)" />
+            <Item value="staging" label="EU West (Staging)" />
+            <Item value="dev" label="Local Sandbox" />
+          </Select>
+        </Field>
+      </Form>
+      <HStack justify="between" items="center" w="full">
+        <Checkbox id="remember_chk" label="Keep me signed in" checked="true" />
+        <Link id="forgot_link" label="Forgot password?" href="https://github.com/antipro/KitDesigner" />
+      </HStack>
+      <HStack justify="between" items="center" gap="10" w="full" pt="4">
+        <Button id="cancel_btn" variant="outline" label="Back" on_click="cancel_login" />
+        <Button id="submit_btn" variant="primary" label="Sign In" icon="ArrowRight" on_click="submit_login" />
+      </HStack>
+      <HStack w="full" justify="center" items="center" gap="6" pt="2">
+        <Icon icon="ShieldCheck" size="xsmall" color="$muted_foreground" />
+        <Label label="SSO &amp; 2FA protected workspace" text_size="12" text_color="$muted_foreground" />
+      </HStack>
+    </VStack>
   </VStack>
 </Gxml>

@@ -111,9 +111,9 @@ impl Render for AboutView {
                             .items_center()
                             .child(
                                 Link::new("about-gpui-link")
-                                    .href("https://gpui-kit.com")
+                                    .href("https://github.com/antipro/KitDesigner")
                                     .text_xs()
-                                    .child("https://gpui-kit.com"),
+                                    .child("https://github.com/antipro/KitDesigner"),
                             )
                             .child(
                                 Button::new("about-close")

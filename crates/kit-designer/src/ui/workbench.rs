@@ -156,6 +156,9 @@ pub struct Workbench {
     pub preview_status: Option<String>,
     pub recent_files: Vec<PathBuf>,
     pub recent_files_limit: usize,
+    pub library_collapsed: bool,
+    pub outline_collapsed: bool,
+    pub inspector_collapsed: bool,
     pub last_artboard_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
 }
 
@@ -239,6 +242,9 @@ impl Workbench {
             preview_status: None,
             recent_files: Vec::new(),
             recent_files_limit: crate::prefs::DEFAULT_RECENT_FILES_LIMIT,
+            library_collapsed: false,
+            outline_collapsed: false,
+            inspector_collapsed: false,
             last_artboard_bounds: Rc::new(Cell::new(None)),
         }
     }
@@ -278,6 +284,24 @@ impl Workbench {
         crate::register_workbench(cx.entity().downgrade(), persist, cx);
     }
 
+    pub fn toggle_library_collapsed(&mut self, cx: &mut Context<Self>) {
+        self.library_collapsed = !self.library_collapsed;
+        self.save_config_if_enabled(cx);
+        cx.notify();
+    }
+
+    pub fn toggle_outline_collapsed(&mut self, cx: &mut Context<Self>) {
+        self.outline_collapsed = !self.outline_collapsed;
+        self.save_config_if_enabled(cx);
+        cx.notify();
+    }
+
+    pub fn toggle_inspector_collapsed(&mut self, cx: &mut Context<Self>) {
+        self.inspector_collapsed = !self.inspector_collapsed;
+        self.save_config_if_enabled(cx);
+        cx.notify();
+    }
+
     pub fn current_config(&self, cx: &gpui_kit::App) -> crate::prefs::AppConfig {
         let limit = self.recent_files_limit.min(crate::prefs::MAX_RECENT_FILES_LIMIT);
         crate::prefs::AppConfig {
@@ -299,6 +323,9 @@ impl Workbench {
                 .take(limit)
                 .map(|p| p.display().to_string())
                 .collect(),
+            library_collapsed: self.library_collapsed,
+            outline_collapsed: self.outline_collapsed,
+            inspector_collapsed: self.inspector_collapsed,
         }
     }
 
@@ -323,6 +350,9 @@ impl Workbench {
         };
         Theme::change(mode, Some(window), cx);
         self.center_mode = CenterMode::from_config_key(&cfg.view_mode);
+        self.library_collapsed = cfg.library_collapsed;
+        self.outline_collapsed = cfg.outline_collapsed;
+        self.inspector_collapsed = cfg.inspector_collapsed;
         self.recent_files_limit = cfg.recent_files_limit.min(crate::prefs::MAX_RECENT_FILES_LIMIT);
         crate::set_registered_recent_limit(self.recent_files_limit, cx);
         self.recent_files = cfg
@@ -1672,21 +1702,49 @@ impl Render for Workbench {
                     .on_click(cx.listener(|this, _, _, cx| this.open_about(cx))),
             );
 
-        let left_pane = v_resizable("left-split")
-            .child(
-                resizable_panel()
-                    .size(px(380.))
-                    .child(render_palette(&self.palette_filter, &self.collapsed_categories, cx)),
+        let left_all_collapsed = self.library_collapsed && self.outline_collapsed;
+        let palette_view = render_palette(
+            &self.palette_filter,
+            &self.collapsed_categories,
+            self.library_collapsed,
+            cx,
+        );
+        let hierarchy_view = render_hierarchy(
+            &self.runtime.document,
+            self.selected_uid,
+            &self.focus_handle,
+            self.outline_collapsed,
+            cx,
+        );
+
+        let left_pane: Option<AnyElement> = if left_all_collapsed {
+            None
+        } else if !self.library_collapsed && !self.outline_collapsed {
+            Some(
+                v_resizable("left-split")
+                    .child(resizable_panel().size(px(380.)).child(palette_view))
+                    .child(resizable_panel().child(hierarchy_view))
+                    .into_any_element(),
             )
-            .child(
-                resizable_panel()
-                    .child(render_hierarchy(
-                        &self.runtime.document,
-                        self.selected_uid,
-                        &self.focus_handle,
-                        cx,
-                    )),
-            );
+        } else if self.library_collapsed {
+            Some(
+                v_flex()
+                    .size_full()
+                    .min_h_0()
+                    .child(palette_view)
+                    .child(div().flex_1().min_h_0().child(hierarchy_view))
+                    .into_any_element(),
+            )
+        } else {
+            Some(
+                v_flex()
+                    .size_full()
+                    .min_h_0()
+                    .child(div().flex_1().min_h_0().child(palette_view))
+                    .child(hierarchy_view)
+                    .into_any_element(),
+            )
+        };
 
         let center_pane: AnyElement = match self.center_mode {
             CenterMode::Design => render_canvas(
@@ -1734,19 +1792,40 @@ impl Render for Workbench {
             }
         };
 
-        let right_pane = render_inspector(
-            self,
-            selected_node.as_ref(),
-            is_root,
-            self.inspector_tab,
-            window,
-            cx,
-        );
+        let mut main_split = h_resizable(format!(
+            "main-workspace-{}-{}",
+            left_pane.is_some(),
+            !self.inspector_collapsed
+        ));
+        if let Some(left) = left_pane {
+            main_split = main_split.child(resizable_panel().size(px(260.)).child(left));
+        }
+        main_split = main_split.child(resizable_panel().child(center_pane));
+        if !self.inspector_collapsed {
+            let right_pane = render_inspector(
+                self,
+                selected_node.as_ref(),
+                is_root,
+                self.inspector_tab,
+                window,
+                cx,
+            );
+            main_split = main_split.child(resizable_panel().size(px(310.)).child(right_pane));
+        }
 
-        let workspace = h_resizable("main-workspace")
-            .child(resizable_panel().size(px(260.)).child(left_pane))
-            .child(resizable_panel().child(center_pane))
-            .child(resizable_panel().size(px(310.)).child(right_pane));
+        let workspace: AnyElement = if left_all_collapsed || self.inspector_collapsed {
+            let mut row = h_flex().size_full().min_h_0();
+            if left_all_collapsed {
+                row = row.child(render_collapsed_left_rail(cx));
+            }
+            row = row.child(div().flex_1().min_w_0().h_full().child(main_split));
+            if self.inspector_collapsed {
+                row = row.child(render_collapsed_right_rail(cx));
+            }
+            row.into_any_element()
+        } else {
+            main_split.into_any_element()
+        };
 
         let status_left = self.preview_status.clone().unwrap_or_else(|| {
             format!(
@@ -1841,6 +1920,63 @@ impl Focusable for Workbench {
     fn focus_handle(&self, _cx: &gpui_kit::App) -> FocusHandle {
         self.focus_handle.clone()
     }
+}
+
+fn render_collapsed_left_rail(cx: &mut Context<Workbench>) -> AnyElement {
+    v_flex()
+        .id("collapsed-left-rail")
+        .w(px(36.))
+        .h_full()
+        .py_2()
+        .gap_2()
+        .items_center()
+        .border_r_1()
+        .border_color(cx.theme().border)
+        .bg(cx.theme().background)
+        .child(
+            Button::new("btn-expand-library-rail")
+                .ghost()
+                .xsmall()
+                .icon(AssetIconName::LayoutGrid)
+                .tooltip("Expand Library")
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.toggle_library_collapsed(cx);
+                })),
+        )
+        .child(
+            Button::new("btn-expand-outline-rail")
+                .ghost()
+                .xsmall()
+                .icon(AssetIconName::List)
+                .tooltip("Expand Outline")
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.toggle_outline_collapsed(cx);
+                })),
+        )
+        .into_any_element()
+}
+
+fn render_collapsed_right_rail(cx: &mut Context<Workbench>) -> AnyElement {
+    v_flex()
+        .id("collapsed-right-rail")
+        .w(px(36.))
+        .h_full()
+        .py_2()
+        .items_center()
+        .border_l_1()
+        .border_color(cx.theme().border)
+        .bg(cx.theme().background)
+        .child(
+            Button::new("btn-expand-inspector-rail")
+                .ghost()
+                .xsmall()
+                .icon(IconName::ChevronLeft)
+                .tooltip("Expand Property Panel")
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.toggle_inspector_collapsed(cx);
+                })),
+        )
+        .into_any_element()
 }
 
 #[derive(Clone, Debug, PartialEq, gpui_kit::Action)]

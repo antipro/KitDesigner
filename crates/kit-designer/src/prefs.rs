@@ -13,6 +13,9 @@ pub struct AppConfig {
     pub last_file: Option<String>,
     pub recent_files_limit: usize,
     pub recent_files: Vec<String>,
+    pub library_collapsed: bool,
+    pub outline_collapsed: bool,
+    pub inspector_collapsed: bool,
 }
 
 impl Default for AppConfig {
@@ -24,6 +27,9 @@ impl Default for AppConfig {
             last_file: None,
             recent_files_limit: DEFAULT_RECENT_FILES_LIMIT,
             recent_files: Vec::new(),
+            library_collapsed: false,
+            outline_collapsed: false,
+            inspector_collapsed: false,
         }
     }
 }
@@ -66,12 +72,18 @@ impl AppConfig {
              theme={}\n\
              view_mode={}\n\
              last_file={}\n\
-             recent_files_limit={}\n",
+             recent_files_limit={}\n\
+             library_collapsed={}\n\
+             outline_collapsed={}\n\
+             inspector_collapsed={}\n",
             escape_prop_value(&self.language),
             escape_prop_value(&self.theme),
             escape_prop_value(&self.view_mode),
             last_file,
             Self::clamp_recent_limit(self.recent_files_limit),
+            self.library_collapsed,
+            self.outline_collapsed,
+            self.inspector_collapsed,
         );
         for (idx, path) in self
             .recent_files
@@ -121,6 +133,15 @@ impl AppConfig {
                         cfg.recent_files_limit = Self::clamp_recent_limit(parsed);
                     }
                 }
+                "library_collapsed" => {
+                    cfg.library_collapsed = parse_prop_bool(&val);
+                }
+                "outline_collapsed" => {
+                    cfg.outline_collapsed = parse_prop_bool(&val);
+                }
+                "inspector_collapsed" => {
+                    cfg.inspector_collapsed = parse_prop_bool(&val);
+                }
                 _ => {
                     if let Some(idx_str) = key.strip_prefix("recent_file.")
                         && let Ok(idx) = idx_str.parse::<usize>()
@@ -140,6 +161,13 @@ impl AppConfig {
         cfg.recent_files.truncate(cfg.recent_files_limit);
         cfg
     }
+}
+
+fn parse_prop_bool(raw: &str) -> bool {
+    matches!(
+        raw.trim().to_ascii_lowercase().as_str(),
+        "true" | "1" | "yes"
+    )
 }
 
 fn escape_prop_value(raw: &str) -> String {
