@@ -1,0 +1,38 @@
+#!/bin/sh
+set -e
+
+SKILL_SRC="/usr/share/kit-designer/SKILL.md"
+if [ ! -f "$SKILL_SRC" ]; then
+    exit 0
+fi
+
+TARGET_USER="${SUDO_USER:-}"
+if [ -z "$TARGET_USER" ] && command -v logname >/dev/null 2>&1; then
+    TARGET_USER="$(logname 2>/dev/null || true)"
+fi
+
+TARGET_HOME=""
+if [ -n "$TARGET_USER" ]; then
+    TARGET_HOME="$(getent passwd "$TARGET_USER" 2>/dev/null | cut -d: -f6 || true)"
+fi
+if [ -z "$TARGET_HOME" ] && [ -n "${HOME:-}" ]; then
+    TARGET_HOME="$HOME"
+fi
+
+if [ -z "$TARGET_HOME" ] || [ ! -d "$TARGET_HOME" ]; then
+    exit 0
+fi
+
+SKILL_DIR="$TARGET_HOME/.agents/skills/gxml"
+mkdir -p "$SKILL_DIR"
+cp "$SKILL_SRC" "$SKILL_DIR/SKILL.md"
+chmod 644 "$SKILL_DIR/SKILL.md"
+
+if [ -n "$TARGET_USER" ] && [ "$TARGET_USER" != "root" ]; then
+    TARGET_GROUP="$(id -gn "$TARGET_USER" 2>/dev/null || true)"
+    if [ -n "$TARGET_GROUP" ]; then
+        chown -R "$TARGET_USER:$TARGET_GROUP" "$TARGET_HOME/.agents"
+    fi
+fi
+
+exit 0

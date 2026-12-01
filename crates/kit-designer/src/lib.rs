@@ -1,4 +1,5 @@
 pub mod catalog;
+pub mod check;
 pub mod decorator;
 pub mod document;
 pub mod export;

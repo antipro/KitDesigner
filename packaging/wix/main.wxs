@@ -26,6 +26,7 @@
       <ComponentGroupRef Id="ProductComponents" />
       <ComponentRef Id="ApplicationShortcut" />
       <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="GxmlSkillComponent" />
     </Feature>
 
     <StandardDirectory Id="ProgramFiles6432Folder">
@@ -35,6 +36,11 @@
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="ApplicationProgramsFolder" Name="Kit Designer" />
     </StandardDirectory>
+
+    <StandardDirectory Id="TARGETDIR">
+      <Directory Id="GXMLSKILLFOLDER" Name="gxml" />
+    </StandardDirectory>
+    <SetDirectory Id="GXMLSKILLFOLDER" Value="[%USERPROFILE]\.agents\skills\gxml" />
   </Package>
 
   <Fragment>
@@ -85,5 +91,19 @@
           KeyPath="yes" />
       </Component>
     </StandardDirectory>
+
+    <DirectoryRef Id="GXMLSKILLFOLDER">
+      <Component Id="GxmlSkillComponent" Guid="A3E7C9B1-4F2D-4A8E-9C1B-7D5E3F2A1C4B">
+        <File Id="GxmlSkillMd" Source="docs/SKILL.md" Name="SKILL.md" />
+        <RemoveFolder Id="RemoveGxmlSkillFolder" On="uninstall" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\KitDesigner"
+          Name="gxml_skill_installed"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
   </Fragment>
 </Wix>

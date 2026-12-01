@@ -8,11 +8,17 @@ use kit_designer::{init, ui::Workbench};
 use std::path::PathBuf;
 
 fn main() {
+    let raw_args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    if raw_args.first().is_some_and(|arg| arg == "--check") {
+        std::process::exit(run_check_cli(&raw_args[1..]));
+    }
+
     #[cfg(target_os = "macos")]
     ensure_macos_app_bundle();
 
-    let file_to_open = std::env::args_os()
-        .nth(1)
+    let file_to_open = raw_args
+        .into_iter()
+        .next()
         .map(PathBuf::from)
         .map(|path| {
             if path.is_absolute() {
@@ -108,4 +114,35 @@ fn ensure_macos_app_bundle() {
         .env("KIT_DESIGNER_BUNDLED", "1")
         .env("KIT_DESIGNER_UNBUNDLED_EXE", &exe)
         .exec();
+}
+
+fn run_check_cli(files: &[std::ffi::OsString]) -> i32 {
+    if files.is_empty() {
+        eprintln!("Usage: kit-designer --check <file.gxml> [more.gxml ...]");
+        return 2;
+    }
+
+    let mut has_error = false;
+    for raw_path in files {
+        let path = PathBuf::from(raw_path);
+        let report = kit_designer::check::check_gxml_file(&path);
+        for warn in &report.warnings {
+            eprintln!("WARN [{}]: {warn}", path.display());
+        }
+        for err in &report.errors {
+            eprintln!("ERROR [{}]: {err}", path.display());
+        }
+        if report.is_ok() {
+            println!(
+                "OK [{}]: {} nodes, 0 errors, {} warnings",
+                path.display(),
+                report.node_count,
+                report.warnings.len()
+            );
+        } else {
+            has_error = true;
+        }
+    }
+
+    if has_error { 1 } else { 0 }
 }
