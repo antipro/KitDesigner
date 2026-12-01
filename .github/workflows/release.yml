@@ -1,0 +1,343 @@
+# =============================================================================
+# Kit Designer Release & Cross-Platform Packaging Workflow
+# =============================================================================
+# Compiles Kit Designer in release mode across:
+#   - macOS:   Universal .dmg (arm64 + x86_64 .app bundle)
+#   - Windows: x64 & arm64 (.msi WiX installer + standalone .exe)
+#   - Linux:   x64 & arm64 (.deb + .rpm)
+# and publishes a GitHub Release with release notes & SHA-256 checksums.
+#
+# Triggered automatically when pushing a version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`),
+# or manually via `workflow_dispatch` from the GitHub Actions UI.
+# =============================================================================
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag (e.g. v0.1.0). Leave empty to build artifacts without publishing a GitHub Release."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Resolve version metadata and whether a GitHub Release should be created
+  # ---------------------------------------------------------------------------
+  prepare:
+    name: Prepare Release Metadata
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      msi_version: ${{ steps.meta.outputs.msi_version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute version and release flags
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            RELEASE_TAG="${{ github.ref_name }}"
+            SHOULD_RELEASE="true"
+          elif [ -n "${{ inputs.tag }}" ]; then
+            RELEASE_TAG="${{ inputs.tag }}"
+            SHOULD_RELEASE="true"
+          else
+            CARGO_VER=$(grep -m1 '^version = ' Cargo.toml | sed -E 's/version = "(.*)"/\1/')
+            RELEASE_TAG="v${CARGO_VER}"
+            SHOULD_RELEASE="false"
+          fi
+
+          VERSION="${RELEASE_TAG#v}"
+          MSI_VERSION="${VERSION%%-*}"
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "msi_version=${MSI_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "should_release=${SHOULD_RELEASE}" >> "$GITHUB_OUTPUT"
+
+  # ---------------------------------------------------------------------------
+  # 2. macOS Build (Universal .dmg: Apple Silicon arm64 + Intel x86_64)
+  # ---------------------------------------------------------------------------
+  build-macos:
+    name: Build macOS (Universal .dmg)
+    needs: prepare
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries (arm64 + x86_64)
+        run: |
+          cargo build --release --target aarch64-apple-darwin -p kit-designer
+          cargo build --release --target x86_64-apple-darwin -p kit-designer
+
+      - name: Assemble Universal KitDesigner.app bundle and create .dmg
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          APP_DIR="KitDesigner.app"
+          DMG_STAGING="dmg-staging"
+          DMG_NAME="KitDesigner-${VERSION}-macos-universal.dmg"
+
+          mkdir -p "${APP_DIR}/Contents/MacOS" "${APP_DIR}/Contents/Resources"
+          lipo -create \
+            target/aarch64-apple-darwin/release/kit-designer \
+            target/x86_64-apple-darwin/release/kit-designer \
+            -output "${APP_DIR}/Contents/MacOS/kit-designer"
+          strip -x "${APP_DIR}/Contents/MacOS/kit-designer"
+          cp assets/icons/KitDesigner.icns "${APP_DIR}/Contents/Resources/KitDesigner.icns"
+          cp packaging/macos/Info.plist "${APP_DIR}/Contents/Info.plist"
+
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" "${APP_DIR}/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VERSION}" "${APP_DIR}/Contents/Info.plist"
+
+          codesign --force --deep --sign - "${APP_DIR}"
+
+          mkdir -p "${DMG_STAGING}" dist
+          cp -R "${APP_DIR}" "${DMG_STAGING}/"
+          ln -s /Applications "${DMG_STAGING}/Applications"
+
+          SIZE_MB=$(du -sm "${DMG_STAGING}" | awk '{print int($1 * 1.5) + 64}')
+
+          hdiutil create \
+            -volname "Kit Designer" \
+            -srcfolder "${DMG_STAGING}" \
+            -size "${SIZE_MB}m" \
+            -ov \
+            -format UDZO \
+            "dist/${DMG_NAME}"
+
+      - name: Upload macOS .dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-designer-macos-universal
+          path: dist/*.dmg
+
+  # ---------------------------------------------------------------------------
+  # 3. Windows Build (x64 & arm64: .msi installer + standalone .exe)
+  # ---------------------------------------------------------------------------
+  build-windows:
+    name: Build Windows (${{ matrix.arch_label }})
+    needs: prepare
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-pc-windows-msvc
+            arch_label: x86_64
+            wix_arch: x64
+          - target: aarch64-pc-windows-msvc
+            arch_label: arm64
+            wix_arch: arm64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-${{ matrix.arch_label }}
+
+      - name: Build release binary (${{ matrix.target }})
+        run: cargo build --release --target ${{ matrix.target }} -p kit-designer
+
+      - name: Package standalone .exe
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          ARCH_LABEL: ${{ matrix.arch_label }}
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target/$env:TARGET/release/kit-designer.exe" "dist/KitDesigner-$env:VERSION-windows-$env:ARCH_LABEL.exe"
+
+      - name: Install WiX Toolset
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+
+      - name: Build .msi installer
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          MSI_VERSION: ${{ needs.prepare.outputs.msi_version }}
+          TARGET: ${{ matrix.target }}
+          ARCH_LABEL: ${{ matrix.arch_label }}
+          WIX_ARCH: ${{ matrix.wix_arch }}
+        run: |
+          wix build packaging/wix/main.wxs `
+            -arch $env:WIX_ARCH `
+            -ext WixToolset.UI.wixext `
+            -d Version="$env:MSI_VERSION" `
+            -d ExePath="target/$env:TARGET/release/kit-designer.exe" `
+            -o "dist/KitDesigner-$env:VERSION-windows-$env:ARCH_LABEL.msi"
+
+      - name: Upload Windows .exe and .msi artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-designer-windows-${{ matrix.arch_label }}
+          path: |
+            dist/*.exe
+            dist/*.msi
+
+  # ---------------------------------------------------------------------------
+  # 4. Linux Build (x64 & arm64: .deb + .rpm)
+  # ---------------------------------------------------------------------------
+  build-linux:
+    name: Build Linux (${{ matrix.deb_arch }})
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            deb_arch: amd64
+            rpm_arch: x86_64
+          - runner: ubuntu-24.04-arm
+            deb_arch: arm64
+            rpm_arch: aarch64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            pkg-config \
+            cmake \
+            libfontconfig1-dev \
+            libfreetype-dev \
+            libx11-dev \
+            libx11-xcb-dev \
+            libxcb1-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libxcb-xkb-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            libexpat1-dev \
+            libssl-dev \
+            libvulkan1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-${{ matrix.deb_arch }}
+
+      - name: Install cargo-deb and cargo-generate-rpm
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb,cargo-generate-rpm
+
+      - name: Build release binary
+        run: cargo build --release -p kit-designer
+
+      - name: Create .deb and .rpm packages
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          DEB_ARCH: ${{ matrix.deb_arch }}
+          RPM_ARCH: ${{ matrix.rpm_arch }}
+        run: |
+          mkdir -p dist
+          cargo deb -p kit-designer --no-build --deb-version "${VERSION}" -o "dist/KitDesigner-${VERSION}-linux-${DEB_ARCH}.deb"
+          cargo generate-rpm -p crates/kit-designer -o "dist/KitDesigner-${VERSION}-linux-${RPM_ARCH}.rpm"
+
+      - name: Upload Linux .deb and .rpm artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-designer-linux-${{ matrix.deb_arch }}
+          path: |
+            dist/*.deb
+            dist/*.rpm
+
+  # ---------------------------------------------------------------------------
+  # 5. Publish GitHub Release with release notes & SHA-256 checksums
+  # ---------------------------------------------------------------------------
+  release:
+    name: Create GitHub Release
+    needs: [prepare, build-macos, build-windows, build-linux]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA-256 checksums
+        working-directory: release-assets
+        run: sha256sum * > SHA256SUMS.txt
+
+      - name: Prepare release body
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          cat > RELEASE_BODY.md <<EOF
+          ## Downloads
+
+          | Platform | Package |
+          |---|---|
+          | **macOS (Universal: Apple Silicon & Intel)** | \`KitDesigner-${VERSION}-macos-universal.dmg\` |
+          | **Windows (x64 Installer / Standalone)** | \`KitDesigner-${VERSION}-windows-x86_64.msi\` · \`KitDesigner-${VERSION}-windows-x86_64.exe\` |
+          | **Windows (ARM64 Installer / Standalone)** | \`KitDesigner-${VERSION}-windows-arm64.msi\` · \`KitDesigner-${VERSION}-windows-arm64.exe\` |
+          | **Linux (x64 Debian / RPM)** | \`KitDesigner-${VERSION}-linux-amd64.deb\` · \`KitDesigner-${VERSION}-linux-x86_64.rpm\` |
+          | **Linux (ARM64 Debian / RPM)** | \`KitDesigner-${VERSION}-linux-arm64.deb\` · \`KitDesigner-${VERSION}-linux-aarch64.rpm\` |
+
+          Verify downloads with \`SHA256SUMS.txt\`.
+          EOF
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.release_tag }}
+          name: Kit Designer ${{ needs.prepare.outputs.release_tag }}
+          generate_release_notes: true
+          body_path: RELEASE_BODY.md
+          files: release-assets/*

@@ -217,6 +217,27 @@ fn apply_outer_sizing<T: Styled>(mut frame: T, node: &GxmlNode, is_root: bool) -
     frame
 }
 
+fn apply_inner_sizing<T: Styled>(mut frame: T, node: &GxmlNode, is_root: bool) -> T {
+    if is_root || node.attr_bool(&["flex_1"]).unwrap_or(false) {
+        return frame.size_full().min_w_0().min_h_0();
+    }
+    let w_full = matches!(
+        node.attr_any(&["w", "width"]).map(str::trim),
+        Some("full" | "100%")
+    );
+    let h_full = matches!(
+        node.attr_any(&["h", "height"]).map(str::trim),
+        Some("full" | "100%")
+    );
+    if w_full {
+        frame = frame.w_full().min_w_0();
+    }
+    if h_full {
+        frame = frame.h_full().min_h_0();
+    }
+    frame
+}
+
 impl NodeDecorator for DesignerDecorator {
     fn decorate(
         &self,
@@ -229,8 +250,10 @@ impl NodeDecorator for DesignerDecorator {
         let selected = uid == self.selected_uid;
         let is_root = info.is_root;
 
-        let mut content_frame = apply_outer_sizing(
+        let mut content_frame = apply_inner_sizing(
             div()
+                .flex()
+                .flex_col()
                 .debug_selector(move || format!("designer-content-{uid}"))
                 .relative(),
             info.node,
@@ -369,6 +392,8 @@ impl NodeDecorator for DesignerDecorator {
 
         let mut wrapper = apply_outer_sizing(
             div()
+                .flex()
+                .flex_col()
                 .id(format!("designer-frame-{uid}"))
                 .debug_selector(move || format!("designer-frame-{uid}"))
                 .relative(),

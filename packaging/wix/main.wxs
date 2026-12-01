@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WiX Toolset v5 installer definition for Kit Designer (Windows x64 / arm64).
+  Built in CI via:
+    wix build packaging/wix/main.wxs -arch x64 -ext WixToolset.UI.wixext -d Version=<ver> -d ExePath=<path> -o <out.msi>
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+    Name="Kit Designer"
+    Manufacturer="antipro"
+    Version="$(var.Version)"
+    UpgradeCode="4A9D8F1E-2C3B-4E7A-9F10-6B5D4C3E2A1F"
+    Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="assets/icons/KitDesigner.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="packaging/wix/license.rtf" />
+
+    <Feature Id="MainFeature" Title="Kit Designer" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="ApplicationShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="Kit Designer" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Kit Designer" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="*">
+        <File Id="KitDesignerExe" Source="$(var.ExePath)" Name="kit-designer.exe" KeyPath="yes">
+          <Shortcut
+            Id="GxmlOpenWith"
+            Advertise="no"
+            Name="Kit Designer"
+            WorkingDirectory="INSTALLFOLDER" />
+        </File>
+        <ProgId Id="KitDesigner.gxml" Description="GXML UI Document">
+          <Extension Id="gxml" ContentType="application/x-gxml">
+            <Verb Id="open" Command="Open" TargetFile="KitDesignerExe" Argument='"%1"' />
+          </Extension>
+        </ProgId>
+      </Component>
+    </ComponentGroup>
+
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcut" Guid="7F2E1A4B-9C6D-4E8A-8B3F-1D5C7E9A2B4C">
+        <Shortcut
+          Id="ApplicationStartMenuShortcut"
+          Name="Kit Designer"
+          Description="SceneBuilder-style visual GXML UI designer for gpui-kit"
+          Target="[INSTALLFOLDER]kit-designer.exe"
+          WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\KitDesigner"
+          Name="installed"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="9C4B2E6F-1A3D-4F7E-8C2A-5B9D1E3F7A8C">
+        <Shortcut
+          Id="ApplicationDesktopShortcut"
+          Name="Kit Designer"
+          Description="SceneBuilder-style visual GXML UI designer for gpui-kit"
+          Target="[INSTALLFOLDER]kit-designer.exe"
+          WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\KitDesigner"
+          Name="desktop_shortcut"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

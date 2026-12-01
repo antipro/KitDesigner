@@ -11,6 +11,7 @@ gxml-render = { path = "../gxml-render" }
 gpui-kit = { workspace = true, features = ["syntect", "test-support"] }
 rfd.workspace = true
 image.workspace = true
+reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
@@ -19,3 +20,25 @@ gpui-kit = { workspace = true, features = ["syntect", "test-support"] }
 
 [build-dependencies]
 winresource = "0.1"
+
+[package.metadata.deb]
+name = "kit-designer"
+maintainer = "antipro"
+section = "devel"
+priority = "optional"
+depends = "$auto"
+extended-description = "SceneBuilder-style visual GXML UI designer for gpui-kit 0.11.0."
+assets = [
+    ["target/release/kit-designer", "usr/bin/", "755"],
+    ["../../packaging/linux/kit-designer.desktop", "usr/share/applications/", "644"],
+    ["../../assets/icons/hicolor/512x512/apps/kit-designer.png", "usr/share/icons/hicolor/512x512/apps/kit-designer.png", "644"],
+    ["../../assets/icons/hicolor/scalable/apps/kit-designer.svg", "usr/share/icons/hicolor/scalable/apps/kit-designer.svg", "644"],
+]
+
+[package.metadata.generate-rpm]
+assets = [
+    { source = "../../target/release/kit-designer", dest = "/usr/bin/kit-designer", mode = "755" },
+    { source = "../../packaging/linux/kit-designer.desktop", dest = "/usr/share/applications/kit-designer.desktop", mode = "644" },
+    { source = "../../assets/icons/hicolor/512x512/apps/kit-designer.png", dest = "/usr/share/icons/hicolor/512x512/apps/kit-designer.png", mode = "644" },
+    { source = "../../assets/icons/hicolor/scalable/apps/kit-designer.svg", dest = "/usr/share/icons/hicolor/scalable/apps/kit-designer.svg", mode = "644" },
+]

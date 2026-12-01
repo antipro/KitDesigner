@@ -1,3 +1,5 @@
+[![CI](https://github.com/antipro/KitDesigner/actions/workflows/ci.yml/badge.svg)](https://github.com/antipro/KitDesigner/actions/workflows/ci.yml)
+
 <p align="left">
   <img src="assets/icons/KitDesigner.png" alt="Kit Designer icon" width="72" />
 </p>

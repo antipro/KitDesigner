@@ -67,6 +67,8 @@ fn main() {
                         }
                         this.set_persist_config(true, cx);
                         this.save_config_if_enabled(cx);
+                        #[cfg(not(debug_assertions))]
+                        this.check_for_updates(false, window, cx);
                     });
                     view
                 },

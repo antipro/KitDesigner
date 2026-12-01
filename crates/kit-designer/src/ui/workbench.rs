@@ -23,14 +23,16 @@ use crate::ui::{
 use gxml_render::{GxmlDocument, GxmlNode, GxmlRuntime};
 use gpui_kit::component::menu::DropdownMenu as _;
 use gpui_kit::component::{
-    ActiveTheme as _, Colorize as _, Disableable as _, IconName, Sizable as _, StyledExt as _,
+    ActiveTheme as _, Colorize as _, Disableable as _, Icon, IconName, Sizable as _, StyledExt as _,
     Theme, ThemeMode, TitleBar, WindowExt as _, h_flex, v_flex,
     button::{Button, ButtonVariants as _, DropdownButton},
     color_picker::{ColorPickerEvent, ColorPickerState},
     combobox::{ComboboxEvent, ComboboxState},
+    dialog::{DialogClose, DialogFooter},
     h_resizable,
     input::{EditorState, InputEvent, InputState},
     resizable_panel,
+    scroll::ScrollableElement as _,
     searchable_list::SearchableVec,
     status_bar::StatusBar,
     tab::{Tab, TabBar},
@@ -71,6 +73,7 @@ actions!(
         UndoAction,
         RedoAction,
         OpenAboutAction,
+        CheckUpdatesAction,
         OpenPrefsAction,
         QuitAction,
         OpenFileDialogAction,
@@ -159,6 +162,7 @@ pub struct Workbench {
     pub library_collapsed: bool,
     pub outline_collapsed: bool,
     pub inspector_collapsed: bool,
+    pub upgrade_status: crate::upgrade::UpgradeStatus,
     pub last_artboard_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
 }
 
@@ -245,6 +249,7 @@ impl Workbench {
             library_collapsed: false,
             outline_collapsed: false,
             inspector_collapsed: false,
+            upgrade_status: crate::upgrade::UpgradeStatus::Idle,
             last_artboard_bounds: Rc::new(Cell::new(None)),
         }
     }
@@ -402,6 +407,532 @@ impl Workbench {
 
     pub fn open_about(&mut self, cx: &mut Context<Self>) {
         crate::open_about(cx);
+    }
+
+    pub fn show_upgrade_release(
+        &mut self,
+        release: crate::upgrade::ReleaseInfo,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.upgrade_status = crate::upgrade::UpgradeStatus::Available(release);
+        self.open_upgrade_dialog(window, cx);
+    }
+
+    pub fn check_for_updates(
+        &mut self,
+        interactive: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::upgrade::{UpgradeStatus, check_for_upgrade};
+        if cfg!(debug_assertions) {
+            if interactive {
+                window.push_notification(
+                    "Update check is only available in release builds.",
+                    cx,
+                );
+            }
+            return;
+        }
+        if matches!(
+            self.upgrade_status,
+            UpgradeStatus::Checking | UpgradeStatus::Downloading { .. }
+        ) {
+            return;
+        }
+        let current_version = env!("CARGO_PKG_VERSION").to_owned();
+        self.upgrade_status = UpgradeStatus::Checking;
+        cx.notify();
+
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(check_for_upgrade(&current_version));
+        });
+
+        cx.spawn_in(window, async move |weak_self, cx| {
+            let outcome = loop {
+                match rx.try_recv() {
+                    Ok(res) => break Ok(res),
+                    Err(std::sync::mpsc::TryRecvError::Empty) => {
+                        cx.background_executor()
+                            .timer(std::time::Duration::from_millis(50))
+                            .await;
+                    }
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                        break Err("Update check task disconnected".to_owned());
+                    }
+                }
+            };
+
+            _ = weak_self.update_in(cx, |this, window, cx| {
+                match outcome {
+                    Ok(Ok(res)) if res.has_upgrade => {
+                        this.upgrade_status = UpgradeStatus::Available(res.latest);
+                        this.open_upgrade_dialog(window, cx);
+                    }
+                    Ok(Ok(res)) => {
+                        this.upgrade_status = UpgradeStatus::UpToDate;
+                        if interactive {
+                            window.push_notification(
+                                format!("Kit Designer is up to date (v{}).", res.current_version),
+                                cx,
+                            );
+                        }
+                    }
+                    Ok(Err(err)) | Err(err) => {
+                        if interactive {
+                            this.upgrade_status = UpgradeStatus::Error {
+                                release: None,
+                                message: err.clone(),
+                            };
+                            window.push_notification(
+                                format!("Update check failed: {err}"),
+                                cx,
+                            );
+                        } else {
+                            this.upgrade_status = UpgradeStatus::Idle;
+                            crate::logger::warn("upgrade", &format!("Background update check failed: {err}"));
+                        }
+                    }
+                }
+                cx.notify();
+                window.refresh();
+            });
+        })
+        .detach();
+    }
+
+    pub fn start_upgrade_download(
+        &mut self,
+        release: crate::upgrade::ReleaseInfo,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::upgrade::{DownloadProgressState, UpgradeStatus, download_release_asset};
+        let Some(asset) = release.asset.clone() else {
+            cx.open_url(&release.html_url);
+            return;
+        };
+
+        let progress = std::sync::Arc::new(DownloadProgressState::new());
+        self.upgrade_status = UpgradeStatus::Downloading {
+            release: release.clone(),
+            downloaded: 0,
+            total: (asset.size > 0).then_some(asset.size),
+        };
+        cx.notify();
+        window.refresh();
+
+        let progress_worker = progress.clone();
+        let url = asset.download_url;
+        let file_name = asset.name;
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(download_release_asset(&url, &file_name, progress_worker));
+        });
+
+        cx.spawn_in(window, async move |weak_self, cx| {
+            let outcome = loop {
+                match rx.try_recv() {
+                    Ok(res) => break Ok(res),
+                    Err(std::sync::mpsc::TryRecvError::Empty) => {
+                        let (downloaded, total) = progress.snapshot();
+                        let updated = weak_self
+                            .update_in(cx, |this, window, cx| {
+                                if let UpgradeStatus::Downloading {
+                                    downloaded: cur_dl,
+                                    total: cur_tot,
+                                    ..
+                                } = &mut this.upgrade_status
+                                {
+                                    *cur_dl = downloaded;
+                                    if total.is_some() {
+                                        *cur_tot = total;
+                                    }
+                                    cx.notify();
+                                    window.refresh();
+                                }
+                            })
+                            .is_ok();
+                        if !updated {
+                            return;
+                        }
+                        cx.background_executor()
+                            .timer(std::time::Duration::from_millis(100))
+                            .await;
+                    }
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                        break Err("Download task closed unexpectedly".to_owned());
+                    }
+                }
+            };
+
+            _ = weak_self.update_in(cx, |this, window, cx| {
+                match outcome {
+                    Ok(Ok(installer_path)) => {
+                        this.launch_downloaded_installer_and_quit(
+                            release,
+                            &installer_path,
+                            window,
+                            cx,
+                        );
+                    }
+                    Ok(Err(err)) | Err(err) => {
+                        this.upgrade_status = UpgradeStatus::Error {
+                            release: Some(release),
+                            message: err,
+                        };
+                        cx.notify();
+                        window.refresh();
+                    }
+                }
+            });
+        })
+        .detach();
+    }
+
+    fn launch_downloaded_installer_and_quit(
+        &mut self,
+        release: crate::upgrade::ReleaseInfo,
+        installer_path: &std::path::Path,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::upgrade::{UpgradeStatus, launch_installer};
+        self.upgrade_status = UpgradeStatus::ReadyToInstall {
+            release: release.clone(),
+            installer_path: installer_path.to_path_buf(),
+        };
+        match launch_installer(installer_path) {
+            Ok(()) => {
+                self.force_close = true;
+                cx.quit();
+            }
+            Err(err) => {
+                self.upgrade_status = UpgradeStatus::Error {
+                    release: Some(release),
+                    message: err,
+                };
+                cx.notify();
+                window.refresh();
+            }
+        }
+    }
+
+    pub fn open_upgrade_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::upgrade::{UpgradeStatus, format_bytes};
+        let wb_entity = cx.entity();
+        let current_version = format!("v{}", env!("CARGO_PKG_VERSION"));
+
+        window.open_dialog(cx, move |dialog, _, cx| {
+            let status = wb_entity.read(cx).upgrade_status.clone();
+            let wb_download = wb_entity.clone();
+            let wb_install = wb_entity.clone();
+            let wb_retry = wb_entity.clone();
+
+            let Some(release) = status.active_release().cloned() else {
+                return dialog
+                    .title("Software Update")
+                    .width(px(480.))
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(cx.theme().muted_foreground)
+                            .child("You are already running the latest version."),
+                    )
+                    .footer(
+                        DialogFooter::new().child(
+                            DialogClose::new().child(
+                                Button::new("upgrade-close-empty")
+                                    .primary()
+                                    .label(tr("common.close")),
+                            ),
+                        ),
+                    );
+            };
+
+            let notes = release.body.trim().to_string();
+            let html_url = release.html_url.clone();
+
+            let mut body = v_flex()
+                .gap_3()
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("A new version of Kit Designer is available."),
+                )
+                .child(
+                    h_flex()
+                        .w_full()
+                        .justify_between()
+                        .items_center()
+                        .p_3()
+                        .rounded(cx.theme().radius)
+                        .border_1()
+                        .border_color(cx.theme().border)
+                        .child(
+                            v_flex()
+                                .gap_0p5()
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child("Current Version"),
+                                )
+                                .child(div().text_sm().font_medium().child(current_version.clone())),
+                        )
+                        .child(Icon::new(IconName::ArrowRight).small())
+                        .child(
+                            v_flex()
+                                .gap_0p5()
+                                .items_end()
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(cx.theme().muted_foreground)
+                                        .child("Latest Version"),
+                                )
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .font_bold()
+                                        .text_color(cx.theme().primary)
+                                        .child(release.tag_name.clone()),
+                                ),
+                        ),
+                );
+
+            if !notes.is_empty() {
+                body = body.child(
+                    v_flex()
+                        .gap_1()
+                        .child(
+                            div()
+                                .text_xs()
+                                .font_medium()
+                                .text_color(cx.theme().muted_foreground)
+                                .child("Release Notes"),
+                        )
+                        .child(
+                            div()
+                                .id("upgrade-release-notes")
+                                .max_h(px(180.))
+                                .overflow_y_scrollbar()
+                                .p_2p5()
+                                .rounded(cx.theme().radius)
+                                .border_1()
+                                .border_color(cx.theme().border)
+                                .text_xs()
+                                .child(notes),
+                        ),
+                );
+            }
+
+            if let Some(asset) = &release.asset {
+                let size_str = if asset.size > 0 {
+                    format!(" ({})", format_bytes(asset.size))
+                } else {
+                    String::new()
+                };
+                body = body.child(
+                    h_flex()
+                        .w_full()
+                        .justify_between()
+                        .items_center()
+                        .text_xs()
+                        .child(
+                            div()
+                                .text_color(cx.theme().muted_foreground)
+                                .child("Package"),
+                        )
+                        .child(
+                            div()
+                                .font_medium()
+                                .child(format!("{}{}", asset.name, size_str)),
+                        ),
+                );
+            } else {
+                body = body.child(
+                    div()
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("No direct installer found for this platform. Open GitHub Releases to download manually."),
+                );
+            }
+
+            match &status {
+                UpgradeStatus::Downloading {
+                    downloaded, total, ..
+                } => {
+                    let fraction = total
+                        .filter(|&t| t > 0)
+                        .map(|t| (*downloaded as f32 / t as f32).clamp(0.0, 1.0))
+                        .unwrap_or(0.0);
+                    let pct = (fraction * 100.0).round() as u64;
+                    let progress_label = match total {
+                        Some(t) if *t > 0 => format!(
+                            "Downloading... {}% ({} / {})",
+                            pct,
+                            format_bytes(*downloaded),
+                            format_bytes(*t)
+                        ),
+                        _ => format!("Downloading... ({})", format_bytes(*downloaded)),
+                    };
+                    body = body.child(
+                        v_flex()
+                            .gap_1p5()
+                            .child(div().text_xs().font_medium().child(progress_label))
+                            .child(
+                                div()
+                                    .w(px(430.))
+                                    .h(px(6.))
+                                    .rounded_full()
+                                    .bg(cx.theme().secondary)
+                                    .overflow_hidden()
+                                    .child(
+                                        div()
+                                            .h_full()
+                                            .w(px(430.0 * fraction))
+                                            .rounded_full()
+                                            .bg(cx.theme().primary),
+                                    ),
+                            ),
+                    );
+                }
+                UpgradeStatus::ReadyToInstall { .. } => {
+                    body = body.child(
+                        div()
+                            .text_xs()
+                            .font_medium()
+                            .text_color(cx.theme().primary)
+                            .child("Installer downloaded and launching..."),
+                    );
+                }
+                UpgradeStatus::Error { message, .. } => {
+                    body = body.child(
+                        div()
+                            .text_xs()
+                            .text_color(cx.theme().danger)
+                            .child(message.clone()),
+                    );
+                }
+                _ => {}
+            }
+
+            let footer = match &status {
+                UpgradeStatus::Downloading { .. } => DialogFooter::new().gap_2().child(
+                    Button::new("upgrade-downloading-btn")
+                        .primary()
+                        .disabled(true)
+                        .label("Downloading..."),
+                ),
+                UpgradeStatus::ReadyToInstall {
+                    release,
+                    installer_path,
+                } => {
+                    let rel = release.clone();
+                    let path = installer_path.clone();
+                    DialogFooter::new()
+                        .gap_2()
+                        .child(
+                            DialogClose::new().child(
+                                Button::new("upgrade-later-btn")
+                                    .outline()
+                                    .label("Later"),
+                            ),
+                        )
+                        .child(
+                            Button::new("upgrade-install-now-btn")
+                                .primary()
+                                .label("Install & Relaunch")
+                                .on_click(move |_, window, cx| {
+                                    wb_install.update(cx, |this, cx| {
+                                        this.launch_downloaded_installer_and_quit(
+                                            rel.clone(),
+                                            &path,
+                                            window,
+                                            cx,
+                                        );
+                                    });
+                                }),
+                        )
+                }
+                UpgradeStatus::Error { release, .. } => {
+                    let rel_opt = release.clone();
+                    let url_fallback = html_url.clone();
+                    let mut ft = DialogFooter::new().gap_2().child(
+                        DialogClose::new().child(
+                            Button::new("upgrade-dismiss-err-btn")
+                                .outline()
+                                .label(tr("common.close")),
+                        ),
+                    );
+                    if let Some(rel) = rel_opt {
+                        if rel.asset.is_some() {
+                            ft = ft.child(
+                                Button::new("upgrade-retry-btn")
+                                    .primary()
+                                    .label("Retry")
+                                    .on_click(move |_, window, cx| {
+                                        wb_retry.update(cx, |this, cx| {
+                                            this.start_upgrade_download(rel.clone(), window, cx);
+                                        });
+                                    }),
+                            );
+                        } else {
+                            ft = ft.child(
+                                Button::new("upgrade-open-url-err-btn")
+                                    .primary()
+                                    .label("Open Releases")
+                                    .on_click(move |_, _, cx| {
+                                        cx.open_url(&url_fallback);
+                                    }),
+                            );
+                        }
+                    }
+                    ft
+                }
+                _ => {
+                    let rel = release.clone();
+                    let url_fallback = html_url.clone();
+                    let has_asset = rel.asset.is_some();
+                    DialogFooter::new()
+                        .gap_2()
+                        .child(
+                            DialogClose::new().child(
+                                Button::new("upgrade-later-btn")
+                                    .outline()
+                                    .label("Later"),
+                            ),
+                        )
+                        .child(if has_asset {
+                            Button::new("upgrade-download-btn")
+                                .primary()
+                                .label("Download & Install")
+                                .on_click(move |_, window, cx| {
+                                    wb_download.update(cx, |this, cx| {
+                                        this.start_upgrade_download(rel.clone(), window, cx);
+                                    });
+                                })
+                        } else {
+                            Button::new("upgrade-open-url-btn")
+                                .primary()
+                                .label("Open Releases")
+                                .on_click(move |_, _, cx| {
+                                    cx.open_url(&url_fallback);
+                                })
+                        })
+                }
+            };
+
+            dialog
+                .title(format!("Update Available ({})", release.tag_name))
+                .width(px(480.))
+                .child(body)
+                .footer(footer)
+        });
     }
 
     pub fn open_prefs(&mut self, cx: &mut Context<Self>) {

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kit Designer
+Comment=SceneBuilder-style visual GXML UI designer for gpui-kit
+Exec=kit-designer %f
+Icon=kit-designer
+Terminal=false
+Categories=Development;GUIDesigner;
+MimeType=application/x-gxml;

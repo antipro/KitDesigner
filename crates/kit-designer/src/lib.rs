@@ -8,6 +8,7 @@ pub mod i18n;
 pub mod logger;
 pub mod prefs;
 pub mod ui;
+pub mod upgrade;
 
 struct AppWindowRegistry {
     workbench: Option<gpui_kit::WeakEntity<ui::Workbench>>,
@@ -54,6 +55,59 @@ pub fn registered_recent_limit(cx: &gpui_kit::App) -> usize {
         .unwrap_or(prefs::DEFAULT_RECENT_FILES_LIMIT)
 }
 
+pub fn open_upgrade_in_workbench(release: upgrade::ReleaseInfo, cx: &mut gpui_kit::App) {
+    let Some(wb_weak) = cx
+        .try_global::<AppWindowRegistry>()
+        .and_then(|reg| reg.workbench.clone())
+    else {
+        return;
+    };
+    let Some(wb) = wb_weak.upgrade() else {
+        return;
+    };
+    for handle in cx.windows() {
+        if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
+            let wb_clone = wb.clone();
+            let release_clone = release.clone();
+            let updated = root_win.update(cx, |_, window, cx| {
+                window.activate_window();
+                wb_clone.update(cx, |this, cx| {
+                    this.show_upgrade_release(release_clone, window, cx);
+                });
+            });
+            if updated.is_ok() {
+                return;
+            }
+        }
+    }
+}
+
+pub fn trigger_check_updates_in_workbench(cx: &mut gpui_kit::App) {
+    let Some(wb_weak) = cx
+        .try_global::<AppWindowRegistry>()
+        .and_then(|reg| reg.workbench.clone())
+    else {
+        return;
+    };
+    let Some(wb) = wb_weak.upgrade() else {
+        return;
+    };
+    for handle in cx.windows() {
+        if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
+            let wb_clone = wb.clone();
+            let updated = root_win.update(cx, |_, window, cx| {
+                window.activate_window();
+                wb_clone.update(cx, |this, cx| {
+                    this.check_for_updates(true, window, cx);
+                });
+            });
+            if updated.is_ok() {
+                return;
+            }
+        }
+    }
+}
+
 pub fn open_about(cx: &mut gpui_kit::App) {
     let existing = cx.default_global::<AppWindowRegistry>().about_window;
     let handle = ui::about::open_about_window(existing, cx);
@@ -90,6 +144,10 @@ pub fn rebuild_menus(cx: &mut gpui_kit::App) {
                 i18n::tr("about.title"),
                 ui::workbench::OpenAboutAction,
             ),
+            gpui_kit::MenuItem::action(
+                "Check for Updates...",
+                ui::workbench::CheckUpdatesAction,
+            ),
             gpui_kit::MenuItem::separator(),
             gpui_kit::MenuItem::action(
                 i18n::tr("menu.prefs"),
@@ -115,6 +173,7 @@ pub fn init(cx: &mut gpui_kit::App) {
     cx.default_global::<AppWindowRegistry>();
     ui::workbench::bind_keybindings(cx);
     cx.on_action(|_: &ui::workbench::OpenAboutAction, cx| open_about(cx));
+    cx.on_action(|_: &ui::workbench::CheckUpdatesAction, cx| trigger_check_updates_in_workbench(cx));
     cx.on_action(|_: &ui::workbench::OpenPrefsAction, cx| open_prefs(cx));
     cx.on_action(|_: &ui::workbench::QuitAction, cx| cx.quit());
     rebuild_menus(cx);
@@ -2425,5 +2484,52 @@ mod tests {
             window.render_frame(cx);
         })
         .unwrap();
+
+        // 5. IDE Workbench: Design vs Preview keeps BUILD OUTPUT at the same bottom position
+        fn find_id_path(node: &GxmlNode, target: &str, path: &str) -> Option<(String, u64)> {
+            if node.id() == Some(target) {
+                return Some((path.to_owned(), node.uid));
+            }
+            for (idx, child) in node.children.iter().enumerate() {
+                if let Some(found) = find_id_path(child, target, &format!("{path}.{idx}")) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        let (bp_path, bp_uid) = cx
+            .update_window(handle, |_, window, cx| {
+                workbench.update(cx, |this, cx| {
+                    this.center_mode = ui::CenterMode::Design;
+                    this.load_sample(
+                        include_str!("../../../samples/ide_workbench.gxml"),
+                        window,
+                        cx,
+                    );
+                });
+                window.render_frame(cx);
+                find_id_path(&workbench.read(cx).runtime.document.root, "build_progress", "0")
+                    .expect("build_progress in ide_workbench")
+            })
+            .unwrap();
+        let bp_elem = gpui_kit::ElementId::Name(format!("gxml-{bp_path}-{bp_uid}").into());
+        let ide_design_bounds = cx
+            .update_window(handle, |_, window, _| window.find(bp_elem.clone()).bounds())
+            .unwrap();
+
+        workbench.update(cx, |this, cx| {
+            this.center_mode = ui::CenterMode::Preview;
+            cx.notify();
+        });
+        let ide_preview_bounds = cx
+            .update_window(handle, |_, window, cx| {
+                window.render_frame(cx);
+                window.find(bp_elem).bounds()
+            })
+            .unwrap();
+        assert!(
+            (ide_preview_bounds.origin.y - ide_design_bounds.origin.y).abs() <= px(2.0),
+            "IDE BUILD OUTPUT y mismatch: design={ide_design_bounds:?}, preview={ide_preview_bounds:?}"
+        );
     }
 }
