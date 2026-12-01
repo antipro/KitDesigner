@@ -1250,7 +1250,9 @@ impl Workbench {
     ) {
         let prev = self.runtime.document.clone();
         if let Some(next_uid) = delete_node(&mut self.runtime.document, action.uid) {
-            self.selected_uid = next_uid;
+            if self.runtime.document.find_by_uid(self.selected_uid).is_none() {
+                self.selected_uid = next_uid;
+            }
             self.clear_inspector_caches();
             self.record_change(prev, window, cx);
         }

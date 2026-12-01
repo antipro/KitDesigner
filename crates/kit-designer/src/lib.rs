@@ -1360,6 +1360,73 @@ mod tests {
         assert_eq!(cx.windows().len(), 1);
     }
 
+    #[gpui_kit::test]
+    fn deleting_child_option_keeps_select_selected(cx: &mut TestAppContext) {
+        cx.update(crate::init);
+        let (handle, workbench) = cx.update(|cx| {
+            gpui_kit::open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                        None,
+                        size(px(1400.), px(880.)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                cx,
+                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
+            )
+            .expect("open workbench window")
+        });
+
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
+                let select_uid = wb
+                    .runtime
+                    .document
+                    .find_by_id("env_select")
+                    .expect("env_select exists")
+                    .uid;
+                wb.select_uid(select_uid, window, cx);
+                let before_count = wb
+                    .runtime
+                    .document
+                    .find_by_uid(select_uid)
+                    .unwrap()
+                    .children
+                    .len();
+                wb.add_structural_child(select_uid, "Item", window, cx);
+                let new_item_uid = wb
+                    .runtime
+                    .document
+                    .find_by_uid(select_uid)
+                    .unwrap()
+                    .children
+                    .last()
+                    .unwrap()
+                    .uid;
+                assert_eq!(wb.selected_uid, select_uid);
+
+                wb.dispatch_delete(&crate::decorator::DeleteNodeAction { uid: new_item_uid }, window, cx);
+                assert_eq!(
+                    wb.selected_uid, select_uid,
+                    "deleting an option child should keep Select selected"
+                );
+                assert_eq!(
+                    wb.runtime
+                        .document
+                        .find_by_uid(select_uid)
+                        .unwrap()
+                        .children
+                        .len(),
+                    before_count
+                );
+            });
+        })
+        .unwrap();
+    }
+
     #[test]
     fn i18n_covers_all_13_languages_and_all_translation_keys() {
         let expected_names = [
