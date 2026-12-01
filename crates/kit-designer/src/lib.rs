@@ -13,7 +13,6 @@ pub mod upgrade;
 
 struct AppWindowRegistry {
     workbench: Option<gpui_kit::WeakEntity<ui::Workbench>>,
-    about_window: Option<gpui_kit::AnyWindowHandle>,
     prefs_window: Option<gpui_kit::AnyWindowHandle>,
     prefs_view: Option<gpui_kit::WeakEntity<ui::prefs::PrefsView>>,
     persist_config: bool,
@@ -24,7 +23,6 @@ impl Default for AppWindowRegistry {
     fn default() -> Self {
         Self {
             workbench: None,
-            about_window: None,
             prefs_window: None,
             prefs_view: None,
             persist_config: false,
@@ -57,62 +55,88 @@ pub fn registered_recent_limit(cx: &gpui_kit::App) -> usize {
 }
 
 pub fn open_upgrade_in_workbench(release: upgrade::ReleaseInfo, cx: &mut gpui_kit::App) {
-    let Some(wb_weak) = cx
-        .try_global::<AppWindowRegistry>()
-        .and_then(|reg| reg.workbench.clone())
-    else {
-        return;
-    };
-    let Some(wb) = wb_weak.upgrade() else {
-        return;
-    };
-    for handle in cx.windows() {
-        if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
-            let wb_clone = wb.clone();
-            let release_clone = release.clone();
-            let updated = root_win.update(cx, |_, window, cx| {
-                window.activate_window();
-                wb_clone.update(cx, |this, cx| {
-                    this.show_upgrade_release(release_clone, window, cx);
+    cx.defer(move |cx| {
+        let Some(wb) = cx
+            .try_global::<AppWindowRegistry>()
+            .and_then(|reg| reg.workbench.clone())
+            .and_then(|w| w.upgrade())
+        else {
+            return;
+        };
+        for handle in cx.windows() {
+            if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
+                let wb_clone = wb.clone();
+                let release_clone = release.clone();
+                let updated = root_win.update(cx, |_, window, cx| {
+                    window.activate_window();
+                    window.defer(cx, move |window, cx| {
+                        wb_clone.update(cx, |this, cx| {
+                            this.show_upgrade_release(release_clone, window, cx);
+                        });
+                    });
                 });
-            });
-            if updated.is_ok() {
-                return;
+                if updated.is_ok() {
+                    return;
+                }
             }
         }
-    }
+    });
 }
 
 pub fn trigger_check_updates_in_workbench(cx: &mut gpui_kit::App) {
-    let Some(wb_weak) = cx
-        .try_global::<AppWindowRegistry>()
-        .and_then(|reg| reg.workbench.clone())
-    else {
-        return;
-    };
-    let Some(wb) = wb_weak.upgrade() else {
-        return;
-    };
-    for handle in cx.windows() {
-        if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
-            let wb_clone = wb.clone();
-            let updated = root_win.update(cx, |_, window, cx| {
-                window.activate_window();
-                wb_clone.update(cx, |this, cx| {
-                    this.check_for_updates(true, window, cx);
+    cx.defer(move |cx| {
+        let Some(wb) = cx
+            .try_global::<AppWindowRegistry>()
+            .and_then(|reg| reg.workbench.clone())
+            .and_then(|w| w.upgrade())
+        else {
+            return;
+        };
+        for handle in cx.windows() {
+            if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
+                let wb_clone = wb.clone();
+                let updated = root_win.update(cx, |_, window, cx| {
+                    window.activate_window();
+                    window.defer(cx, move |window, cx| {
+                        wb_clone.update(cx, |this, cx| {
+                            this.check_for_updates(true, window, cx);
+                        });
+                    });
                 });
-            });
-            if updated.is_ok() {
-                return;
+                if updated.is_ok() {
+                    return;
+                }
             }
         }
-    }
+    });
 }
 
 pub fn open_about(cx: &mut gpui_kit::App) {
-    let existing = cx.default_global::<AppWindowRegistry>().about_window;
-    let handle = ui::about::open_about_window(existing, cx);
-    cx.default_global::<AppWindowRegistry>().about_window = handle;
+    cx.defer(move |cx| {
+        let Some(wb) = cx
+            .try_global::<AppWindowRegistry>()
+            .and_then(|reg| reg.workbench.clone())
+            .and_then(|w| w.upgrade())
+        else {
+            return;
+        };
+        for handle in cx.windows() {
+            if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
+                let wb_clone = wb.clone();
+                let updated = root_win.update(cx, |_, window, cx| {
+                    window.activate_window();
+                    window.defer(cx, move |window, cx| {
+                        wb_clone.update(cx, |this, cx| {
+                            this.open_about(window, cx);
+                        });
+                    });
+                });
+                if updated.is_ok() {
+                    return;
+                }
+            }
+        }
+    });
 }
 
 pub fn open_prefs(cx: &mut gpui_kit::App) {
@@ -317,6 +341,9 @@ mod tests {
         });
 
         cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
+            });
             window.render_frame(cx);
         })
         .unwrap();
@@ -655,6 +682,9 @@ mod tests {
         });
 
         cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
+            });
             window.render_frame(cx);
         })
         .unwrap();
@@ -840,6 +870,7 @@ mod tests {
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
                 let chk_uid = wb
                     .runtime
                     .document
@@ -1165,6 +1196,7 @@ mod tests {
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
                 let pw_uid = wb
                     .runtime
                     .document
@@ -1307,21 +1339,25 @@ mod tests {
         })
         .unwrap();
 
-        assert_eq!(cx.windows().len(), 2, "clicking About should open a second window");
+        assert_eq!(
+            cx.windows().len(),
+            1,
+            "About should open as a modal dialog inside the workbench window"
+        );
 
-        let about_handle = cx.windows()[1];
-        cx.update_window(about_handle, |_, window, cx| {
+        cx.update_window(handle, |_, window, cx| {
             window.render_frame(cx);
             window.click("about-close", cx);
         })
         .unwrap();
 
-        // Calling open_about after closing or while open tracks handle safely
-        cx.update_window(handle, |_, _, cx| {
-            workbench.update(cx, |wb, cx| wb.open_about(cx));
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| wb.open_about(window, cx));
+            window.render_frame(cx);
+            window.click("about-close", cx);
         })
         .unwrap();
-        assert_eq!(cx.windows().len(), 2);
+        assert_eq!(cx.windows().len(), 1);
     }
 
     #[test]
@@ -1651,6 +1687,9 @@ mod tests {
         assert_eq!(i18n::tr("tb.save"), "保存");
 
         cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
+            });
             window.render_frame(cx);
         })
         .unwrap();
@@ -1809,20 +1848,25 @@ mod tests {
             .expect("open workbench window")
         });
 
-        // Dispatch About from Workbench -> opens About window (window 2).
+        // Dispatch About from Workbench -> opens modal About dialog inside Workbench.
         cx.update_window(handle, |_, window, cx| {
             window.dispatch_action(Box::new(ui::workbench::OpenAboutAction), cx);
         })
         .unwrap();
-        assert_eq!(cx.windows().len(), 2);
+        assert_eq!(cx.windows().len(), 1);
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            window.render_frame(cx);
+            window.click("about-close", cx);
+        })
+        .unwrap();
 
-        // Dispatch Prefs WHILE About window is active -> still opens Preferences (window 3)!
-        let about_handle = cx.windows()[1];
-        cx.update_window(about_handle, |_, window, cx| {
+        // Dispatch Prefs from Workbench -> opens Preferences (window 2).
+        cx.update_window(handle, |_, window, cx| {
             window.dispatch_action(Box::new(ui::workbench::OpenPrefsAction), cx);
         })
         .unwrap();
-        assert_eq!(cx.windows().len(), 3);
+        assert_eq!(cx.windows().len(), 2);
     }
 
     #[test]
@@ -2350,6 +2394,9 @@ mod tests {
             cx.notify();
         });
         cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
+            });
             window.render_frame(cx);
         })
         .unwrap();
@@ -2482,6 +2529,9 @@ mod tests {
             cx.notify();
         });
         cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
+            });
             window.render_frame(cx);
         })
         .unwrap();

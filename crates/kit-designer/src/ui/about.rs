@@ -5,11 +5,13 @@ use gpui_kit::component::{
     ActiveTheme as _, Disableable as _, Sizable as _, StyledExt as _, TitleBar, h_flex, v_flex,
     button::{Button, ButtonVariants as _},
     description_list::DescriptionList,
+    dialog::{DialogClose, DialogFooter},
     link::Link,
     tag::Tag,
+    WindowExt as _,
 };
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext as _, Bounds, Context, Image, ImageFormat,
+    AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, Image, ImageFormat,
     InteractiveElement as _, IntoElement, ObjectFit, ParentElement as _, Render, Styled as _,
     StyledImage as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, img,
     open_window, prelude::FluentBuilder as _, px, size,
@@ -72,12 +74,15 @@ impl AboutView {
                 }
             };
 
-            _ = weak_self.update_in(cx, |this, _window, cx| {
+            _ = weak_self.update_in(cx, |this, window, cx| {
                 match outcome {
                     Ok(Ok(res)) if res.has_upgrade => {
                         let release = res.latest.clone();
                         this.upgrade_status = UpgradeStatus::Available(res.latest);
-                        crate::open_upgrade_in_workbench(release, cx);
+                        window.defer(cx, move |window, cx| {
+                            window.close_dialog(cx);
+                            crate::open_upgrade_in_workbench(release, cx);
+                        });
                     }
                     Ok(Ok(_)) => {
                         this.upgrade_status = UpgradeStatus::UpToDate;
@@ -175,7 +180,11 @@ impl Render for AboutView {
                                     .small()
                                     .bordered(true)
                                     .columns(1)
-                                    .item("Render Engine", "gxml-render 0.1.0", 1)
+                                    .item(
+                                        "Render Engine",
+                                        format!("gxml-render {}", env!("CARGO_PKG_VERSION")),
+                                        1,
+                                    )
                                     .item("UI Kit", "gpui-kit 0.11.0", 1)
                                     .item("Catalog", format!("{component_count} components"), 1)
                                     .item("License", license, 1),
@@ -235,6 +244,144 @@ impl Render for AboutView {
                     ),
             )
     }
+}
+
+/// Opens the About modal dialog on the given workbench window.
+pub fn open_about_dialog(window: &mut Window, cx: &mut App) {
+    let about_entity: Entity<AboutView> = cx.new(|_| AboutView::new());
+    let version = env!("CARGO_PKG_VERSION");
+    let license = env!("CARGO_PKG_LICENSE");
+    let component_count = catalog().components.len();
+
+    window.open_dialog(cx, move |dialog, _, cx| {
+        let state = about_entity.read(cx);
+        let checking = matches!(state.upgrade_status, UpgradeStatus::Checking);
+        let status_note: Option<(String, bool)> = match &state.upgrade_status {
+            UpgradeStatus::UpToDate => Some((format!("You are up to date (v{version})."), false)),
+            UpgradeStatus::Available(r) => {
+                Some((format!("Update available: {}", r.tag_name), false))
+            }
+            UpgradeStatus::Error { message, .. } => {
+                Some((format!("Update check failed: {message}"), true))
+            }
+            _ => None,
+        };
+        let about_for_check = about_entity.clone();
+
+        let body = v_flex()
+            .id("about-dialog-body")
+            .gap_4()
+            .child(
+                h_flex()
+                    .gap_3()
+                    .items_center()
+                    .child(
+                        img(app_icon_image())
+                            .size(px(56.))
+                            .rounded(cx.theme().radius_lg)
+                            .object_fit(ObjectFit::Contain),
+                    )
+                    .child(
+                        v_flex()
+                            .gap_1()
+                            .child(
+                                h_flex()
+                                    .gap_2()
+                                    .items_center()
+                                    .child(
+                                        div()
+                                            .text_lg()
+                                            .font_bold()
+                                            .child("Kit Designer"),
+                                    )
+                                    .child(
+                                        Tag::primary()
+                                            .xsmall()
+                                            .child(format!("v{version}")),
+                                    ),
+                            )
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(cx.theme().muted_foreground)
+                                    .child(tr("about.subtitle")),
+                            ),
+                    ),
+            )
+            .child(
+                DescriptionList::horizontal()
+                    .small()
+                    .bordered(true)
+                    .columns(1)
+                    .item(
+                        "Render Engine",
+                        format!("gxml-render {version}"),
+                        1,
+                    )
+                    .item("UI Kit", "gpui-kit 0.11.0", 1)
+                    .item("Catalog", format!("{component_count} components"), 1)
+                    .item("License", license, 1),
+            )
+            .when_some(status_note, |this, (msg, is_err)| {
+                this.child(
+                    div()
+                        .text_xs()
+                        .text_color(if is_err {
+                            cx.theme().danger
+                        } else {
+                            cx.theme().primary
+                        })
+                        .child(msg),
+                )
+            })
+            .child(
+                Link::new("about-gpui-link")
+                    .href("https://github.com/antipro/KitDesigner")
+                    .text_xs()
+                    .child("https://github.com/antipro/KitDesigner"),
+            );
+
+        let footer = h_flex()
+            .w_full()
+            .justify_between()
+            .items_center()
+            .child(
+                Button::new("about-check-updates-btn")
+                    .outline()
+                    .small()
+                    .disabled(checking)
+                    .label(if checking {
+                        "Checking..."
+                    } else {
+                        "Check for Updates"
+                    })
+                    .on_click(move |_, window, cx| {
+                        let about_ent = about_for_check.clone();
+                        window.defer(cx, move |window, cx| {
+                            about_ent.update(cx, |this, cx| {
+                                this.check_updates(window, cx);
+                            });
+                        });
+                    }),
+            )
+            .child(
+                DialogFooter::new().child(
+                    DialogClose::new().child(
+                        Button::new("about-close")
+                            .primary()
+                            .small()
+                            .label(tr("common.close")),
+                    ),
+                ),
+            );
+
+        dialog
+            .title(tr("about.title"))
+            .width(px(460.))
+            .overlay_closable(false)
+            .child(body)
+            .footer(footer)
+    });
 }
 
 /// Opens the About window (or activates the existing one if still open).

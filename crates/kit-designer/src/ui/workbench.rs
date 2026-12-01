@@ -168,7 +168,7 @@ pub struct Workbench {
 
 impl Workbench {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let doc = GxmlDocument::from_str(SAMPLE_LOGIN).unwrap_or_default();
+        let doc = GxmlDocument::default();
         let selected_uid = doc.root.uid;
         let initial_xml = doc.to_xml_string();
         let history = HistoryStack::new(&doc);
@@ -405,8 +405,8 @@ impl Workbench {
         }
     }
 
-    pub fn open_about(&mut self, cx: &mut Context<Self>) {
-        crate::open_about(cx);
+    pub fn open_about(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        crate::ui::about::open_about_dialog(window, cx);
     }
 
     pub fn show_upgrade_release(
@@ -415,6 +415,13 @@ impl Workbench {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if matches!(
+            self.upgrade_status,
+            crate::upgrade::UpgradeStatus::Downloading { .. }
+                | crate::upgrade::UpgradeStatus::ReadyToInstall { .. }
+        ) {
+            return;
+        }
         self.upgrade_status = crate::upgrade::UpgradeStatus::Available(release);
         self.open_upgrade_dialog(window, cx);
     }
@@ -437,7 +444,9 @@ impl Workbench {
         }
         if matches!(
             self.upgrade_status,
-            UpgradeStatus::Checking | UpgradeStatus::Downloading { .. }
+            UpgradeStatus::Checking
+                | UpgradeStatus::Downloading { .. }
+                | UpgradeStatus::ReadyToInstall { .. }
         ) {
             return;
         }
@@ -510,6 +519,12 @@ impl Workbench {
         cx: &mut Context<Self>,
     ) {
         use crate::upgrade::{DownloadProgressState, UpgradeStatus, download_release_asset};
+        if matches!(
+            self.upgrade_status,
+            UpgradeStatus::Downloading { .. } | UpgradeStatus::ReadyToInstall { .. }
+        ) {
+            return;
+        }
         let Some(asset) = release.asset.clone() else {
             cx.open_url(&release.html_url);
             return;
@@ -522,7 +537,6 @@ impl Workbench {
             total: (asset.size > 0).then_some(asset.size),
         };
         cx.notify();
-        window.refresh();
 
         let progress_worker = progress.clone();
         let url = asset.download_url;
@@ -539,7 +553,7 @@ impl Workbench {
                     Err(std::sync::mpsc::TryRecvError::Empty) => {
                         let (downloaded, total) = progress.snapshot();
                         let updated = weak_self
-                            .update_in(cx, |this, window, cx| {
+                            .update_in(cx, |this, _window, cx| {
                                 if let UpgradeStatus::Downloading {
                                     downloaded: cur_dl,
                                     total: cur_tot,
@@ -551,7 +565,6 @@ impl Workbench {
                                         *cur_tot = total;
                                     }
                                     cx.notify();
-                                    window.refresh();
                                 }
                             })
                             .is_ok();
@@ -568,13 +581,12 @@ impl Workbench {
                 }
             };
 
-            _ = weak_self.update_in(cx, |this, window, cx| {
+            _ = weak_self.update_in(cx, |this, _window, cx| {
                 match outcome {
                     Ok(Ok(installer_path)) => {
                         this.launch_downloaded_installer_and_quit(
                             release,
                             &installer_path,
-                            window,
                             cx,
                         );
                     }
@@ -584,7 +596,6 @@ impl Workbench {
                             message: err,
                         };
                         cx.notify();
-                        window.refresh();
                     }
                 }
             });
@@ -596,7 +607,6 @@ impl Workbench {
         &mut self,
         release: crate::upgrade::ReleaseInfo,
         installer_path: &std::path::Path,
-        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         use crate::upgrade::{UpgradeStatus, launch_installer};
@@ -615,7 +625,6 @@ impl Workbench {
                     message: err,
                 };
                 cx.notify();
-                window.refresh();
             }
         }
     }
@@ -635,6 +644,7 @@ impl Workbench {
                 return dialog
                     .title("Software Update")
                     .width(px(480.))
+                    .overlay_closable(false)
                     .child(
                         div()
                             .text_sm()
@@ -848,13 +858,17 @@ impl Workbench {
                                 .primary()
                                 .label("Install & Relaunch")
                                 .on_click(move |_, window, cx| {
-                                    wb_install.update(cx, |this, cx| {
-                                        this.launch_downloaded_installer_and_quit(
-                                            rel.clone(),
-                                            &path,
-                                            window,
-                                            cx,
-                                        );
+                                    let wb = wb_install.clone();
+                                    let rel = rel.clone();
+                                    let path = path.clone();
+                                    window.defer(cx, move |_, cx| {
+                                        wb.update(cx, |this, cx| {
+                                            this.launch_downloaded_installer_and_quit(
+                                                rel,
+                                                &path,
+                                                cx,
+                                            );
+                                        });
                                     });
                                 }),
                         )
@@ -876,8 +890,12 @@ impl Workbench {
                                     .primary()
                                     .label("Retry")
                                     .on_click(move |_, window, cx| {
-                                        wb_retry.update(cx, |this, cx| {
-                                            this.start_upgrade_download(rel.clone(), window, cx);
+                                        let wb = wb_retry.clone();
+                                        let rel = rel.clone();
+                                        window.defer(cx, move |window, cx| {
+                                            wb.update(cx, |this, cx| {
+                                                this.start_upgrade_download(rel, window, cx);
+                                            });
                                         });
                                     }),
                             );
@@ -912,8 +930,12 @@ impl Workbench {
                                 .primary()
                                 .label("Download & Install")
                                 .on_click(move |_, window, cx| {
-                                    wb_download.update(cx, |this, cx| {
-                                        this.start_upgrade_download(rel.clone(), window, cx);
+                                    let wb = wb_download.clone();
+                                    let rel = rel.clone();
+                                    window.defer(cx, move |window, cx| {
+                                        wb.update(cx, |this, cx| {
+                                            this.start_upgrade_download(rel, window, cx);
+                                        });
                                     });
                                 })
                         } else {
@@ -927,9 +949,12 @@ impl Workbench {
                 }
             };
 
+            let is_downloading = matches!(status, UpgradeStatus::Downloading { .. });
             dialog
                 .title(format!("Update Available ({})", release.tag_name))
                 .width(px(480.))
+                .overlay_closable(false)
+                .close_button(!is_downloading)
                 .child(body)
                 .footer(footer)
         });
@@ -2230,7 +2255,7 @@ impl Render for Workbench {
                     .icon(IconName::Info)
                     .label(tr("tb.about"))
                     .tooltip(tr("about.title"))
-                    .on_click(cx.listener(|this, _, _, cx| this.open_about(cx))),
+                    .on_click(cx.listener(|this, _, window, cx| this.open_about(window, cx))),
             );
 
         let left_all_collapsed = self.library_collapsed && self.outline_collapsed;
