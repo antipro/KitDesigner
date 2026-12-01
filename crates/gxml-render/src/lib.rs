@@ -445,4 +445,84 @@ mod tests {
             }
         });
     }
+
+    #[gpui_kit::test]
+    fn settings_panel_accordion_collapses_on_header_click(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+        let xml = include_str!("../../../samples/settings_panel.gxml");
+        let (handle, view) = cx.update(|cx| {
+            gpui_kit::open_window(
+                gpui_kit::WindowOptions {
+                    window_bounds: Some(gpui_kit::WindowBounds::Windowed(
+                        gpui_kit::Bounds::centered(
+                            None,
+                            gpui_kit::size(gpui_kit::px(900.), gpui_kit::px(800.)),
+                            cx,
+                        ),
+                    )),
+                    ..Default::default()
+                },
+                cx,
+                |_, cx| cx.new(|_| GxmlView::from_str(xml).expect("parse settings_panel")),
+            )
+            .expect("open window")
+        });
+
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+
+        let mut vcx = gpui_kit::VisualTestContext::from_window(handle, cx);
+        let header_bounds = vcx
+            .debug_bounds("header")
+            .or_else(|| {
+                let mut found = None;
+                let _ = vcx.update_window(handle, |_, window, _| {
+                    let els = window.find_all(gpui_kit::ElementId::from(("header", 0usize)));
+                    if let Some(el) = els.first() {
+                        found = Some(el.bounds());
+                    }
+                });
+                found
+            })
+            .expect("first accordion header should render");
+
+        let click_pt = header_bounds.center();
+        vcx.simulate_click(click_pt, gpui_kit::Modifiers::default());
+        vcx.run_until_parked();
+
+        vcx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+
+        let bool_states = view.read_with(cx, |v, _| v.runtime.states.bool_states.clone());
+        // Item 0 ("Appearance") is at path 0.2.0 and was collapsed; item 1 ("Editor & Hotkeys") at 0.2.1 stays open.
+        assert_eq!(
+            bool_states.get("path:0.2.0:AccordionItem"),
+            Some(&false),
+            "Appearance item should collapse: {bool_states:?}"
+        );
+        assert_eq!(
+            bool_states.get("path:0.2.1:AccordionItem"),
+            Some(&true),
+            "Editor item should stay open: {bool_states:?}"
+        );
+
+        // Clicking Appearance header again re-expands it.
+        vcx.simulate_click(click_pt, gpui_kit::Modifiers::default());
+        vcx.run_until_parked();
+        vcx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+
+        let bool_states = view.read_with(cx, |v, _| v.runtime.states.bool_states.clone());
+        assert_eq!(
+            bool_states.get("path:0.2.0:AccordionItem"),
+            Some(&true),
+            "Appearance item should re-expand: {bool_states:?}"
+        );
+    }
 }

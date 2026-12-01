@@ -95,11 +95,15 @@ fn render_accordion(
         .filter(|(_, c)| c.tag.eq_ignore_ascii_case("AccordionItem"))
         .collect();
 
+    let mut item_keys = Vec::new();
+
     if item_nodes.is_empty() {
         let children = render_all_children(node, path, render_child, window, cx);
         let title = node.attr("title").unwrap_or("Section").to_owned();
+        let open = ctx.bool_value(node, path, "open", true);
+        item_keys.push(ctx.state_key(node, path));
         acc = acc.item(|item| {
-            let item = item.title(title).open(true);
+            let item = item.title(title).open(open);
             if children.is_empty() {
                 item.child("Accordion content")
             } else {
@@ -107,13 +111,14 @@ fn render_accordion(
             }
         });
     } else {
-        for (idx, item_node) in item_nodes {
-            let item_path = format!("{path}.{idx}");
+        for (item_idx, (child_idx, item_node)) in item_nodes.iter().enumerate() {
+            let item_path = format!("{path}.{child_idx}");
             let title = item_node
                 .attr_any(&["title", "label"])
                 .unwrap_or("Section")
                 .to_owned();
-            let open = item_node.attr_bool(&["open"]).unwrap_or(idx == 0);
+            let open = ctx.bool_value(item_node, &item_path, "open", item_idx == 0);
+            item_keys.push(ctx.state_key(item_node, &item_path));
             let disabled = item_node.attr_bool(&["disabled"]).unwrap_or(false);
             let children = render_all_children(item_node, &item_path, render_child, window, cx);
             acc = acc.item(|mut item| {
@@ -128,6 +133,32 @@ fn render_accordion(
                 item
             });
         }
+    }
+
+    if ctx.interactive {
+        let queue = ctx.events.clone();
+        let nid = node.id().unwrap_or(path).to_owned();
+        let handler = node
+            .attr("on_change")
+            .or(node.attr("on_toggle_click"))
+            .map(str::to_owned);
+        acc = acc.on_toggle_click(move |open_indices, _, _| {
+            for (idx, state_key) in item_keys.iter().enumerate() {
+                queue.push(
+                    state_key.clone(),
+                    "__internal_bool".to_owned(),
+                    GxmlEventPayload::Bool(open_indices.contains(&idx)),
+                );
+            }
+            if let Some(h) = &handler {
+                let payload = open_indices
+                    .first()
+                    .copied()
+                    .map(GxmlEventPayload::Index)
+                    .unwrap_or(GxmlEventPayload::Click);
+                queue.push(nid.clone(), h.clone(), payload);
+            }
+        });
     }
 
     let host = div().w_full().child(acc);
