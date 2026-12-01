@@ -41,6 +41,14 @@ fn main() {
     }
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        // Windows defaults to a 1 MiB main-thread stack, which unoptimized debug
+        // builds of gpui / gpui-kit / taffy easily overflow (STATUS_STACK_OVERFLOW).
+        match std::env::var("CARGO_CFG_TARGET_ENV").as_deref() {
+            Ok("msvc") => println!("cargo:rustc-link-arg=/STACK:16777216"),
+            Ok("gnu") => println!("cargo:rustc-link-arg=-Wl,--stack,16777216"),
+            _ => {}
+        }
+
         let mut res = winresource::WindowsResource::new();
         res.set_icon("../../assets/icons/KitDesigner.ico")
             .set("ProductName", "Kit Designer")
