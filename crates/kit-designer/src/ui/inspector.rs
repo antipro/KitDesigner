@@ -614,15 +614,46 @@ fn build_style_tab(
     rows.push(prop_row("Shadow", Combobox::new(&shadow_combo).xsmall(), cx));
 
     rows.push(section_title("TYPOGRAPHY", cx));
-    for (label, keys, canonical, ph) in [
-        ("Text size", &["text_size", "font_size"][..], "text_size", "px"),
-        ("Font weight", &["font_weight"][..], "font_weight", "400 / 600 / 700"),
-        ("Font family", &["font_family"][..], "font_family", "System default"),
-    ] {
-        let cur = node.attr_any(keys).unwrap_or("");
-        let input = wb.ensure_attr_input(uid, canonical, cur, ph, window, cx);
-        rows.push(prop_row(label, Input::new(&input).xsmall(), cx));
+    {
+        let cur = node.attr_any(&["text_size", "font_size"]).unwrap_or("");
+        let input = wb.ensure_attr_input(uid, "text_size", cur, "px", window, cx);
+        rows.push(prop_row("Text size", Input::new(&input).xsmall(), cx));
     }
+
+    let font_weight_opts: Vec<String> = [
+        "100", "200", "300", "400", "500", "600", "700", "800", "900",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    let font_weight_combo = wb.ensure_attr_combo(
+        uid,
+        "font_weight",
+        &font_weight_opts,
+        node.attr("font_weight").unwrap_or(""),
+        window,
+        cx,
+    );
+    rows.push(prop_row(
+        "Font weight",
+        Combobox::new(&font_weight_combo).xsmall(),
+        cx,
+    ));
+
+    let font_family_opts = cached_system_font_families(cx);
+    let font_family_combo = wb.ensure_attr_combo(
+        uid,
+        "font_family",
+        font_family_opts,
+        node.attr("font_family").unwrap_or(""),
+        window,
+        cx,
+    );
+    rows.push(prop_row(
+        "Font family",
+        Combobox::new(&font_family_combo).xsmall(),
+        cx,
+    ));
 
     for (label, key, opts) in [
         ("Font style", "font_style", vec!["normal", "italic"]),
@@ -768,4 +799,31 @@ fn render_property_control(
         .unwrap_or_default();
     let input = wb.ensure_attr_input(uid, &key, current, &ph, window, cx);
     prop_row(&def.label, Input::new(&input).xsmall(), cx)
+}
+
+fn cached_system_font_families(cx: &gpui_kit::App) -> &'static [String] {
+    static FONT_FAMILIES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    FONT_FAMILIES.get_or_init(|| {
+        let mut names = cx.text_system().all_font_names();
+        names.sort_by_key(|a| a.to_ascii_lowercase());
+        names.dedup();
+        if names.is_empty() {
+            names.extend(
+                [
+                    "Inter",
+                    "SF Pro Text",
+                    "Segoe UI",
+                    "Roboto",
+                    "Helvetica Neue",
+                    "Arial",
+                    "JetBrains Mono",
+                    "Consolas",
+                    "Menlo",
+                ]
+                .into_iter()
+                .map(str::to_owned),
+            );
+        }
+        names
+    })
 }
