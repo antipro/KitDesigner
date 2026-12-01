@@ -8,13 +8,14 @@ description = "SceneBuilder-style visual GXML UI designer for gpui-kit 0.11.0"
 
 [dependencies]
 gxml-render = { path = "../gxml-render" }
-gpui-kit.workspace = true
+gpui-kit = { workspace = true, features = ["syntect", "test-support"] }
 rfd.workspace = true
+image.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
-gpui-kit = { version = "0.11.0", features = ["test-support"] }
+gpui-kit = { workspace = true, features = ["syntect", "test-support"] }
 
 [build-dependencies]
 winresource = "0.1"

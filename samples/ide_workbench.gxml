@@ -33,17 +33,17 @@
         <VStack w="full" h="full" p="8" gap="8" border_color="$border">
           <Label label="PROJECT EXPLORER" text_size="11" font_weight="700" text_color="$muted_foreground" />
           <Tree id="file_tree" w="full" flex_1="true">
-            <Item label="crates">
-              <Item label="gxml-render">
+            <Item label="crates" expanded="true">
+              <Item label="gxml-render" expanded="true">
                 <Item label="src/lib.rs" />
                 <Item label="src/parser.rs" />
                 <Item label="src/view.rs" />
               </Item>
-              <Item label="kit-designer">
+              <Item label="kit-designer" expanded="true">
                 <Item label="src/workbench.rs" />
               </Item>
             </Item>
-            <Item label="samples">
+            <Item label="samples" expanded="true">
               <Item label="ide_workbench.gxml" />
             </Item>
           </Tree>

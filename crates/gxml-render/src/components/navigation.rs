@@ -130,7 +130,8 @@ fn render_accordion(
         }
     }
 
-    apply_common_style(acc, node, cx, ctx.include_margin).into_any_element()
+    let host = div().w_full().child(acc);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
 fn render_tab_bar(

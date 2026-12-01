@@ -5,7 +5,7 @@ use gpui_kit::component::empty::{
     Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyMediaVariant, EmptyTitle,
 };
 use gpui_kit::component::{
-    ActiveTheme as _, Sizable as _, StyledExt as _, h_flex, v_flex,
+    ActiveTheme as _, Icon, IconName, Sizable as _, StyledExt as _, h_flex, v_flex,
     collapsible::Collapsible as CollapsibleWidget,
     description_list::DescriptionList,
     grid_layout::{GridItem, grid_layout},
@@ -319,6 +319,10 @@ fn render_group_box(
     gb = gb.with_variant(match node.attr("variant") {
         Some("fill") => GroupBoxVariant::Fill,
         Some("outline") => GroupBoxVariant::Outline,
+        Some("normal") => GroupBoxVariant::Normal,
+        _ if node.attr("border_color").is_some() || node.attr("border_width").is_some() => {
+            GroupBoxVariant::Outline
+        }
         _ => GroupBoxVariant::Normal,
     });
     gb = gb.children(children);
@@ -420,12 +424,23 @@ fn render_collapsible(
         .open(open)
         .motion_id(ctx.node_element_id(node, path))
         .child(
-            div()
+            h_flex()
                 .px_3()
                 .py_2()
+                .items_center()
+                .justify_between()
                 .font_semibold()
                 .text_color(cx.theme().foreground)
-                .child(title),
+                .child(title)
+                .child(
+                    Icon::new(if open {
+                        IconName::ChevronDown
+                    } else {
+                        IconName::ChevronRight
+                    })
+                    .size_4()
+                    .text_color(cx.theme().muted_foreground),
+                ),
         )
         .when(!children.is_empty(), |this| {
             this.content(v_flex().gap_2().px_3().pb_3().children(children))

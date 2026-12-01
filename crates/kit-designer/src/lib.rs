@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod decorator;
 pub mod document;
+pub mod export;
 pub mod file_assoc;
 pub mod history;
 pub mod i18n;
@@ -2192,5 +2193,203 @@ mod tests {
         });
 
         let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    #[gpui_kit::test]
+    fn export_png_button_and_artboard_bounds_work_across_viewports(
+        cx: &mut gpui_kit::TestAppContext,
+    ) {
+        let _lang_guard = lock_i18n_test();
+        cx.update(|cx| {
+            i18n::set_language(i18n::Language::En);
+            crate::init(cx);
+        });
+        let (handle, workbench) = cx
+            .update(|cx| {
+                gpui_kit::open_window(
+                    WindowOptions {
+                        window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                            None,
+                            size(px(1440.), px(900.)),
+                            cx,
+                        ))),
+                        ..Default::default()
+                    },
+                    cx,
+                    |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
+                )
+            })
+            .expect("workbench window");
+        cx.run_until_parked();
+
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            let save_as_nodes = window.find_all("tb-save-as");
+            let export_nodes = window.find_all("tb-export-png");
+            let samples_nodes = window.find_all("toolbar-samples");
+            assert!(!save_as_nodes.is_empty());
+            assert!(
+                !export_nodes.is_empty(),
+                "Export PNG button should render in the main toolbar"
+            );
+            assert!(!samples_nodes.is_empty());
+            let save_as_bounds = save_as_nodes[0].bounds();
+            let export_bounds = export_nodes[0].bounds();
+            let samples_bounds = samples_nodes[0].bounds();
+            assert!(
+                save_as_bounds.right() <= export_bounds.left() + px(1.),
+                "Save As ({save_as_bounds:?}) must not overlap Export PNG ({export_bounds:?})"
+            );
+            assert!(
+                export_bounds.right() <= samples_bounds.left() + px(1.),
+                "Export PNG ({export_bounds:?}) should sit before Samples ({samples_bounds:?})"
+            );
+        })
+        .unwrap();
+
+        let responsive_bounds = cx.read(|cx| workbench.read(cx).last_artboard_bounds.get());
+        let rb = responsive_bounds.expect("responsive artboard bounds recorded via prepaint");
+        assert!(rb.size.width > px(300.) && rb.size.height > px(300.));
+
+        workbench.update(cx, |this, cx| {
+            this.set_viewport(crate::ui::ViewportPreset::Desktop);
+            cx.notify();
+        });
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+
+        cx.read(|cx| {
+            let wb = workbench.read(cx);
+            assert_eq!(
+                crate::export::resolve_export_size(wb.viewport, wb.last_artboard_bounds.get()),
+                size(px(1280.), px(800.))
+            );
+        });
+    }
+
+    #[gpui_kit::test]
+    fn layout_regressions_and_xml_highlighting_work(cx: &mut gpui_kit::TestAppContext) {
+        let _lang_guard = lock_i18n_test();
+        cx.update(|cx| {
+            i18n::set_language(i18n::Language::En);
+            crate::init(cx);
+        });
+        let (handle, workbench) = cx
+            .update(|cx| {
+                gpui_kit::open_window(
+                    WindowOptions {
+                        window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                            None,
+                            size(px(1440.), px(900.)),
+                            cx,
+                        ))),
+                        ..Default::default()
+                    },
+                    cx,
+                    |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
+                )
+            })
+            .expect("workbench window");
+        cx.run_until_parked();
+
+        // 1. Analytics Suite: Design vs Preview Select vertical alignment & size
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |this, cx| {
+                this.load_sample(
+                    include_str!("../../../samples/analytics_suite.gxml"),
+                    window,
+                    cx,
+                );
+            });
+            window.render_frame(cx);
+        })
+        .unwrap();
+        let mut vcx = gpui_kit::VisualTestContext::from_window(handle, cx);
+        let design_bounds = vcx
+            .debug_bounds("window_range")
+            .expect("window_range should render in Design mode");
+
+        workbench.update(cx, |this, cx| {
+            this.center_mode = ui::CenterMode::Preview;
+            cx.notify();
+        });
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+        let preview_bounds = vcx
+            .debug_bounds("window_range")
+            .expect("window_range should render in Preview mode");
+        assert!(
+            (preview_bounds.origin.y - design_bounds.origin.y).abs() <= px(2.0),
+            "Select y mismatch: design={design_bounds:?}, preview={preview_bounds:?}"
+        );
+        assert!(
+            (preview_bounds.size.height - design_bounds.size.height).abs() <= px(2.0),
+            "Select height mismatch: design={design_bounds:?}, preview={preview_bounds:?}"
+        );
+
+        // 2. Settings Panel: Slider & Combobox preserve explicit widths in Preview mode
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |this, cx| {
+                this.load_sample(
+                    include_str!("../../../samples/settings_panel.gxml"),
+                    window,
+                    cx,
+                );
+            });
+            window.render_frame(cx);
+        })
+        .unwrap();
+        let slider_bounds = vcx
+            .debug_bounds("scale_slider")
+            .expect("scale_slider should render");
+        let combo_bounds = vcx
+            .debug_bounds("lang_combo")
+            .expect("lang_combo should render");
+        assert!(
+            slider_bounds.size.width >= px(180.),
+            "Slider should keep ~200px width, got {slider_bounds:?}"
+        );
+        assert!(
+            combo_bounds.size.width <= px(240.),
+            "Combobox should keep ~200px width, got {combo_bounds:?}"
+        );
+
+        // 3. CRM Directory: Design mode keeps Inspector visible inside the 1440px window
+        let mut crm_root_uid = 0u64;
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |this, cx| {
+                this.center_mode = ui::CenterMode::Design;
+                this.load_sample(
+                    include_str!("../../../samples/crm_directory.gxml"),
+                    window,
+                    cx,
+                );
+                crm_root_uid = this.runtime.document.root.uid;
+            });
+            window.render_frame(cx);
+            let copy_id = format!("insp-copy-attrs-{crm_root_uid}");
+            let btns = window.find_all(gpui_kit::ElementId::Name(copy_id.clone().into()));
+            assert!(!btns.is_empty(), "Inspector button {copy_id} should render");
+            let b = btns[0].bounds();
+            assert!(
+                b.right() <= px(1442.) && b.origin.x >= px(1000.),
+                "CRM Design mode should keep Inspector visible on the right of 1440px window: {b:?}"
+            );
+        })
+        .unwrap();
+
+        // 4. XML Editor mode renders cleanly with XML syntax highlighting enabled
+        workbench.update(cx, |this, cx| {
+            this.center_mode = ui::CenterMode::XmlSource;
+            cx.notify();
+        });
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
     }
 }

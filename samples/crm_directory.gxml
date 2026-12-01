@@ -58,11 +58,11 @@
 
             <TabBar id="crm_tabs" variant="underline" selected_index="0" w="full">
               <Tab label="Contracts">
-                <DataTable id="contracts_table" w="full" h="156">
-                  <Column key="id" title="Contract" width="85" />
-                  <Column key="plan" title="Plan" width="115" />
-                  <Column key="seats" title="Seats" width="65" />
-                  <Column key="status" title="Status" width="85" />
+                <DataTable id="contracts_table" w="full" h="120">
+                  <Column key="id" title="Contract" width="120" />
+                  <Column key="plan" title="Plan" width="180" />
+                  <Column key="seats" title="Seats" width="90" />
+                  <Column key="status" title="Status" width="110" />
                   <Row id="CTR-402" plan="Enterprise" seats="250" status="Active" />
                   <Row id="CTR-389" plan="Sandbox Addon" seats="50" status="Active" />
                 </DataTable>

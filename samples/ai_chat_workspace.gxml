@@ -12,7 +12,7 @@
       </SidebarHeader>
       <SidebarGroup label="Recent Sessions">
         <SidebarMenu>
-          <SidebarMenuItem label="GXML Component Architecture" icon="BookOpen" active="true" />
+          <SidebarMenuItem label="Component Architecture" icon="BookOpen" active="true" />
           <SidebarMenuItem label="Theme Token Audit" icon="Palette" />
           <SidebarMenuItem label="Release Notes Draft" icon="FileText" />
         </SidebarMenu>
@@ -56,7 +56,7 @@
 
           <Message author="Assistant" alignment="start">
             <Marker text="Inspected 3 workspace files" icon="CircleCheck" />
-            <Bubble variant="outline" alignment="start" bg="$sky_tint" border_width="1" border_color="$sky_border">
+            <Bubble variant="tinted" alignment="start">
               <VStack gap="8">
                 <HStack gap="6" items="center">
                   <Tag label="2 Improvements" variant="info" size="xsmall" />

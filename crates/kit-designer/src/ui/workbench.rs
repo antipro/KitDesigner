@@ -39,12 +39,14 @@ use gpui_kit::component::{
 };
 use gpui_kit::assets::IconName as AssetIconName;
 use gpui_kit::{
-    Anchor, AnyElement, AppContext as _, Context, Entity, FocusHandle, Focusable,
+    Anchor, AnyElement, AppContext as _, Bounds, Context, Entity, FocusHandle, Focusable,
     InteractiveElement as _, IntoElement, KeyBinding, MouseButton, MouseMoveEvent, MouseUpEvent,
     ParentElement as _, Pixels, Point, Render, Styled as _, Subscription, Window, actions, div, px,
 };
+use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 const SAMPLE_LOGIN: &str = include_str!("../../../../samples/login_form.gxml");
 
@@ -72,7 +74,8 @@ actions!(
         OpenPrefsAction,
         QuitAction,
         OpenFileDialogAction,
-        ClearRecentFilesAction
+        ClearRecentFilesAction,
+        ExportPngAction
     ]
 );
 
@@ -83,6 +86,8 @@ pub fn bind_keybindings(cx: &mut gpui_kit::App) {
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-shift-z", RedoAction, Some(DESIGNER_KEY_CONTEXT)),
         #[cfg(target_os = "macos")]
+        KeyBinding::new("cmd-e", ExportPngAction, Some(DESIGNER_KEY_CONTEXT)),
+        #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-,", OpenPrefsAction, None),
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-q", QuitAction, None),
@@ -92,6 +97,8 @@ pub fn bind_keybindings(cx: &mut gpui_kit::App) {
         KeyBinding::new("ctrl-y", RedoAction, Some(DESIGNER_KEY_CONTEXT)),
         #[cfg(not(target_os = "macos"))]
         KeyBinding::new("ctrl-shift-z", RedoAction, Some(DESIGNER_KEY_CONTEXT)),
+        #[cfg(not(target_os = "macos"))]
+        KeyBinding::new("ctrl-e", ExportPngAction, Some(DESIGNER_KEY_CONTEXT)),
         #[cfg(not(target_os = "macos"))]
         KeyBinding::new("ctrl-,", OpenPrefsAction, None),
         #[cfg(not(target_os = "macos"))]
@@ -149,6 +156,7 @@ pub struct Workbench {
     pub preview_status: Option<String>,
     pub recent_files: Vec<PathBuf>,
     pub recent_files_limit: usize,
+    pub last_artboard_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
 }
 
 impl Workbench {
@@ -172,6 +180,7 @@ impl Workbench {
         let xml_editor = cx.new(|cx| {
             EditorState::new(window, cx)
                 .line_number(true)
+                .language("xml")
                 .default_value(initial_xml.clone())
         });
         let xml_sub = cx.subscribe_in(&xml_editor, window, |this, state, event: &InputEvent, window, cx| {
@@ -230,6 +239,7 @@ impl Workbench {
             preview_status: None,
             recent_files: Vec::new(),
             recent_files_limit: crate::prefs::DEFAULT_RECENT_FILES_LIMIT,
+            last_artboard_bounds: Rc::new(Cell::new(None)),
         }
     }
 
@@ -961,6 +971,88 @@ impl Workbench {
         .detach();
     }
 
+    pub fn export_png(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let default_name = crate::export::default_png_filename(self.current_file.as_deref());
+        let export_size =
+            crate::export::resolve_export_size(self.viewport, self.last_artboard_bounds.get());
+        let fallback_bounds = self.last_artboard_bounds.get();
+        let can_crop_main_preview =
+            matches!(self.center_mode, CenterMode::Preview) && fallback_bounds.is_some();
+        let handle = window.window_handle();
+
+        cx.spawn(async move |this, cx| {
+            let file = rfd::AsyncFileDialog::new()
+                .set_file_name(&default_name)
+                .add_filter("PNG Image", &["png"])
+                .save_file()
+                .await;
+            let Some(file) = file else {
+                return;
+            };
+            let mut path = file.path().to_path_buf();
+            if path.extension().is_none() {
+                path.set_extension("png");
+            }
+            let _ = cx.update_window(handle, |_, window, cx| {
+                let res: Result<(u32, u32), String> = {
+                    let Some(wb) = this.upgrade() else {
+                        return;
+                    };
+                    let doc = wb.read(cx).runtime.document.clone();
+                    match crate::export::export_document_to_png_file(&doc, export_size, &path, cx) {
+                        Ok(dims) => Ok(dims),
+                        Err(offscreen_err) => {
+                            if can_crop_main_preview
+                                && let Some(bounds) = fallback_bounds
+                            {
+                                let scale = window.scale_factor();
+                                window
+                                    .render_to_image()
+                                    .map_err(|err| {
+                                        format!("{offscreen_err}; fallback failed: {err}")
+                                    })
+                                    .and_then(|img| {
+                                        crate::export::crop_rgba_image(&img, bounds, scale)
+                                    })
+                                    .and_then(|cropped| {
+                                        crate::export::write_rgba_as_png(&cropped, &path)
+                                    })
+                            } else {
+                                Err(offscreen_err)
+                            }
+                        }
+                    }
+                };
+
+                let _ = this.update(cx, |this, cx| match res {
+                    Ok((w, h)) => {
+                        let file_label = path
+                            .file_name()
+                            .and_then(|s| s.to_str())
+                            .unwrap_or("export.png");
+                        crate::logger::info(
+                            "export",
+                            &format!("Exported PNG {} ({w}×{h})", path.display()),
+                        );
+                        this.xml_error = None;
+                        this.preview_status =
+                            Some(format!("Exported PNG: {file_label} ({w}×{h})"));
+                        cx.notify();
+                    }
+                    Err(err) => {
+                        crate::logger::error(
+                            "export",
+                            &format!("Failed to export PNG {}: {err}", path.display()),
+                        );
+                        this.preview_status = Some(format!("PNG export failed: {err}"));
+                        cx.notify();
+                    }
+                });
+            });
+        })
+        .detach();
+    }
+
     pub fn start_node_resize(&mut self, uid: u64, axis: ResizeAxis, start_pos: Point<Pixels>) {
         if let Some(node) = self.runtime.document.find_by_uid(uid) {
             let (w, h) = default_resize_bounds(node);
@@ -1517,6 +1609,19 @@ impl Render for Workbench {
                     .label(tr("tb.save_as"))
                     .on_click(cx.listener(|this, _, window, cx| this.save_file(true, window, cx))),
             )
+            .child(
+                Button::new("tb-export-png")
+                    .ghost()
+                    .xsmall()
+                    .icon(AssetIconName::ImageDown)
+                    .label(tr("tb.export_png"))
+                    .tooltip(if cfg!(target_os = "macos") {
+                        format!("{} (⌘E)", tr("tb.export_png"))
+                    } else {
+                        format!("{} (Ctrl+E)", tr("tb.export_png"))
+                    })
+                    .on_click(cx.listener(|this, _, window, cx| this.export_png(window, cx))),
+            )
             .content(samples_btn)
             .child(
                 Button::new("tb-undo")
@@ -1590,6 +1695,7 @@ impl Render for Workbench {
                 self.viewport,
                 false,
                 self.resize_session.as_ref(),
+                &self.last_artboard_bounds,
                 &self.focus_handle,
                 window,
                 cx,
@@ -1600,6 +1706,7 @@ impl Render for Workbench {
                 self.viewport,
                 true,
                 None,
+                &self.last_artboard_bounds,
                 &self.focus_handle,
                 window,
                 cx,
@@ -1614,6 +1721,7 @@ impl Render for Workbench {
                     self.viewport,
                     false,
                     self.resize_session.as_ref(),
+                    &self.last_artboard_bounds,
                     &self.focus_handle,
                     window,
                     cx,
@@ -1699,6 +1807,9 @@ impl Render for Workbench {
             }))
             .on_action(cx.listener(|this, _: &ClearRecentFilesAction, _, cx| {
                 this.clear_recent_files(cx);
+            }))
+            .on_action(cx.listener(|this, _: &ExportPngAction, window, cx| {
+                this.export_png(window, cx);
             }))
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
                 if event.pressed_button == Some(MouseButton::Left) && this.resize_session.is_some()

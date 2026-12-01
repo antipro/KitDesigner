@@ -186,9 +186,15 @@ fn apply_outer_sizing<T: Styled>(mut frame: T, node: &GxmlNode, is_root: bool) -
     );
     if w_full {
         frame = frame.w_full();
+        if node.attr_any(&["min_w", "min_width"]).is_none() {
+            frame = frame.min_w_0();
+        }
     }
     if h_full {
         frame = frame.h_full();
+        if node.attr_any(&["min_h", "min_height"]).is_none() {
+            frame = frame.min_h_0();
+        }
     }
     if node.attr_bool(&["flex_1"]).unwrap_or(false) {
         frame = frame.flex_1();

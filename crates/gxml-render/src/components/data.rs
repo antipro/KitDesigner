@@ -5,7 +5,7 @@ use gpui_kit::component::{
     ActiveTheme as _, Sizable as _, StyledExt as _, v_flex,
     carousel::{Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious},
     chart::{AreaChart, BarChart, LineChart, PieChart},
-    command::Command,
+    command::{Command, CommandGroup, CommandItem},
     diff::Diff,
     list::List,
     table::{DataTable, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow},
@@ -335,12 +335,57 @@ fn render_chart(
     apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
+fn build_command_item(node: &GxmlNode) -> CommandItem {
+    let label = node
+        .attr_any(&["label", "title", "name", "value"])
+        .map(str::to_owned)
+        .or_else(|| node.text.clone().filter(|t| !t.is_empty()))
+        .unwrap_or_else(|| "Command".to_owned());
+    let mut item = CommandItem::new().label(label);
+    if let Some(icon) = node.attr("icon").and_then(crate::style::resolve_icon) {
+        item = item.icon(icon);
+    }
+    if let Some(keywords) = node.attr("keywords").filter(|s| !s.is_empty()) {
+        item = item.keywords(
+            keywords
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned),
+        );
+    }
+    item
+}
+
 fn render_command(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
     let key = ctx.state_key(node, path);
     let Some(state) = ctx.states.commands.get(&key) else {
         return div().into_any_element();
     };
-    let cmd = Command::new(state).w(px(360.)).h(px(220.));
+    let mut cmd = Command::new(state).w(px(360.)).h(px(220.));
+    if let Some(ph) = node.attr("placeholder").filter(|s| !s.is_empty()) {
+        cmd = cmd.placeholder(ph.to_owned());
+    }
+    for child in &node.children {
+        if child.tag.eq_ignore_ascii_case("CommandGroup") || child.tag.eq_ignore_ascii_case("Group") {
+            let mut group = CommandGroup::new();
+            if let Some(label) = child.attr_any(&["label", "title", "heading"]) {
+                group = group.label(label.to_owned());
+            }
+            for item_node in &child.children {
+                if item_node.tag.eq_ignore_ascii_case("CommandItem")
+                    || item_node.tag.eq_ignore_ascii_case("Item")
+                {
+                    group = group.item(build_command_item(item_node));
+                }
+            }
+            cmd = cmd.group(group);
+        } else if child.tag.eq_ignore_ascii_case("CommandItem")
+            || child.tag.eq_ignore_ascii_case("Item")
+        {
+            cmd = cmd.item(build_command_item(child));
+        }
+    }
     apply_common_style(cmd, node, cx, ctx.include_margin).into_any_element()
 }
 

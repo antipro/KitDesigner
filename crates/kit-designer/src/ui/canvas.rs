@@ -3,6 +3,7 @@ use crate::document::{DropPosition, breadcrumbs_for_uid};
 use crate::ui::ViewportPreset;
 use crate::ui::workbench::{ResizeSession, Workbench};
 use gxml_render::{GxmlRuntime, NoopDecorator};
+use gpui_kit::base::ElementExt as _;
 use gpui_kit::component::{
     ActiveTheme as _, Sizable as _, h_flex, v_flex,
     breadcrumb::{Breadcrumb, BreadcrumbItem},
@@ -10,9 +11,10 @@ use gpui_kit::component::{
     scroll::ScrollableElement as _,
 };
 use gpui_kit::{
-    AnyElement, Context, FocusHandle, InteractiveElement as _, IntoElement, MouseDownEvent,
+    AnyElement, Bounds, Context, FocusHandle, InteractiveElement as _, IntoElement, MouseDownEvent,
     ParentElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
+use std::cell::Cell;
 use std::rc::Rc;
 
 pub fn render_canvas(
@@ -21,6 +23,7 @@ pub fn render_canvas(
     viewport: ViewportPreset,
     live_preview: bool,
     resize_session: Option<&ResizeSession>,
+    artboard_bounds_slot: &Rc<Cell<Option<Bounds<gpui_kit::Pixels>>>>,
     action_context: &FocusHandle,
     window: &mut Window,
     cx: &mut Context<Workbench>,
@@ -131,6 +134,7 @@ pub fn render_canvas(
                 })),
         );
 
+    let bounds_slot = Rc::clone(artboard_bounds_slot);
     let artboard = div()
         .rounded(cx.theme().radius_lg)
         .border_1()
@@ -142,7 +146,14 @@ pub fn render_canvas(
             Some((w, h)) => d.w(px(w)).h(px(h)).flex_none(),
             None => d.size_full(),
         })
-        .child(rendered_ui);
+        .child(
+            div()
+                .size_full()
+                .on_prepaint(move |bounds, _, _| {
+                    bounds_slot.set(Some(bounds));
+                })
+                .child(rendered_ui),
+        );
 
     v_flex()
         .size_full()

@@ -3,7 +3,7 @@ use crate::ast::GxmlNode;
 use crate::controller::GxmlEventPayload;
 use crate::style::{apply_common_style, parse_size, resolve_icon};
 use gpui_kit::component::{
-    Disableable as _, Sizable as _,
+    Disableable as _, Sizable as _, h_flex,
     calendar::Calendar,
     checkbox::Checkbox,
     color_picker::ColorPicker,
@@ -183,12 +183,28 @@ fn render_slider(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
         return div().into_any_element();
     };
     let mut slider = Slider::new(&entry.entity)
-        .w(px(200.))
         .disabled(node.attr_bool(&["disabled"]).unwrap_or(false));
-    if matches!(node.attr_any(&["axis", "orientation"]), Some("vertical")) {
-        slider = slider.vertical().h(px(140.)).w(px(24.));
+    let vertical = matches!(node.attr_any(&["axis", "orientation"]), Some("vertical"));
+    if vertical {
+        slider = slider.vertical();
     }
-    apply_common_style(slider, node, cx, ctx.include_margin).into_any_element()
+    let has_w = node.attr_any(&["w", "width"]).is_some();
+    let has_h = node.attr_any(&["h", "height"]).is_some();
+    let mut host = div().id(ctx.node_element_id(node, path)).child(slider);
+    if let Some(id) = node.id().map(str::to_owned) {
+        host = host.debug_selector(move || id.clone());
+    }
+    if vertical {
+        if !has_w {
+            host = host.w(px(24.));
+        }
+        if !has_h {
+            host = host.h(px(140.));
+        }
+    } else if !has_w {
+        host = host.w(px(200.));
+    }
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
 fn render_input(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
@@ -210,6 +226,12 @@ fn render_input(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> A
     }
     if let Some(suffix_icon) = node.attr("suffix_icon").and_then(resolve_icon) {
         input = input.suffix(suffix_icon);
+    }
+    if node.attr_any(&["w", "width"]).is_some()
+        && !node.attr_bool(&["flex_1"]).unwrap_or(false)
+        && node.attr_bool(&["flex_shrink_0"]).is_none()
+    {
+        input = input.flex_shrink_0();
     }
     apply_common_style(input, node, cx, ctx.include_margin).into_any_element()
 }
@@ -257,7 +279,7 @@ fn render_otp_input(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) 
     let otp = OtpInput::new(&entry.entity)
         .with_size(parse_size(node.attr("size")))
         .disabled(node.attr_bool(&["disabled"]).unwrap_or(false));
-    let host = div().id(ctx.node_element_id(node, path)).child(otp);
+    let host = h_flex().id(ctx.node_element_id(node, path)).child(otp);
     apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -338,7 +360,17 @@ fn render_select(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
     if let Some(ph) = node.attr("placeholder").filter(|s| !s.is_empty()) {
         select = select.placeholder(ph.to_owned());
     }
-    apply_common_style(select, node, cx, ctx.include_margin).into_any_element()
+    let mut host = div().id(ctx.node_element_id(node, path)).child(select);
+    if let Some(id) = node.id().map(str::to_owned) {
+        host = host.debug_selector(move || id.clone());
+    }
+    if node.attr_any(&["w", "width"]).is_some()
+        && !node.attr_bool(&["flex_1"]).unwrap_or(false)
+        && node.attr_bool(&["flex_shrink_0"]).is_none()
+    {
+        host = host.flex_shrink_0();
+    }
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
 fn render_combobox(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
@@ -355,7 +387,17 @@ fn render_combobox(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -
     if let Some(sph) = node.attr("search_placeholder").filter(|s| !s.is_empty()) {
         combo = combo.search_placeholder(sph.to_owned());
     }
-    apply_common_style(combo, node, cx, ctx.include_margin).into_any_element()
+    let mut host = div().id(ctx.node_element_id(node, path)).child(combo);
+    if let Some(id) = node.id().map(str::to_owned) {
+        host = host.debug_selector(move || id.clone());
+    }
+    if node.attr_any(&["w", "width"]).is_some()
+        && !node.attr_bool(&["flex_1"]).unwrap_or(false)
+        && node.attr_bool(&["flex_shrink_0"]).is_none()
+    {
+        host = host.flex_shrink_0();
+    }
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
 fn render_date_picker(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {

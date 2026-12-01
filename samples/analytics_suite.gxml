@@ -74,7 +74,7 @@
     </TabBar>
 
     <HStack w="full" gap="12" items="start">
-      <GroupBox title="Top Converting Campaigns" flex_1="true">
+      <GroupBox title="Top Converting Campaigns" variant="outline" flex_1="true">
         <DataTable w="full" h="160">
           <Column key="campaign" title="Campaign" width="160" />
           <Column key="visits" title="Visits" width="90" />
@@ -85,8 +85,14 @@
         </DataTable>
       </GroupBox>
 
-      <GroupBox title="Quick Query Palette" w="360">
-        <Command id="analytics_cmd" w="full" h="160" />
+      <GroupBox title="Quick Query Palette" variant="outline" w="360">
+        <Command id="analytics_cmd" placeholder="Filter metrics or run export..." w="full" h="160">
+          <CommandGroup label="Quick Actions">
+            <Item label="Export Revenue CSV" icon="Download" keywords="export,csv,revenue" />
+            <Item label="Compare Last 30 Days" icon="Calendar" keywords="date,compare,range" />
+            <Item label="Filter Paid Acquisition" icon="Search" keywords="filter,paid,ads" />
+          </CommandGroup>
+        </Command>
       </GroupBox>
     </HStack>
   </VStack>

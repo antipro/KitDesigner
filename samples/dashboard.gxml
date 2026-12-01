@@ -49,7 +49,7 @@
     <TabBar id="main_tabs" variant="underline" selected_index="0">
       <Tab label="Traffic">
         <HStack gap="12" w="full" pt="8">
-          <GroupBox title="Weekly Requests" flex_1="true">
+          <GroupBox title="Weekly Requests" variant="outline" flex_1="true">
             <Chart kind="area" color="$indigo" w="full" h="200">
               <Point x="Mon" y="34" />
               <Point x="Tue" y="58" />
@@ -58,8 +58,8 @@
               <Point x="Fri" y="94" />
             </Chart>
           </GroupBox>
-          <GroupBox title="Service Nodes" w="360">
-            <DataTable w="full" h="200">
+          <GroupBox title="Service Nodes" variant="outline" w="360">
+            <DataTable w="full" h="140">
               <Column key="node" title="Node" width="140" sortable="true" />
               <Column key="region" title="Region" width="100" />
               <Column key="status" title="Status" width="90" />
