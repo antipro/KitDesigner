@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="Kit Designer workflow: Draw UI visually, save to a .gxml file, and load it in your GPUI Rust project">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="accentAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f97316" />
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.45" />
+    </filter>
+    <style>
+      .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #94a3b8; }
+      .label { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
+      .tiny { font: 500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #94a3b8; }
+      .mono { font: 500 10.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #e2e8f0; }
+      .badge-text { font: 700 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+
+      /* Step 1: Draw UI (0s - 3s of 9s loop) */
+      @keyframes step1Glow {
+        0%, 34%, 100% { stroke: #334155; stroke-width: 1.5; }
+        5%, 28% { stroke: #38bdf8; stroke-width: 2.5; }
+      }
+      @keyframes dragItem {
+        0%, 5% { transform: translate(0px, 0px); opacity: 0; }
+        10% { transform: translate(0px, 0px); opacity: 1; }
+        22%, 35% { transform: translate(102px, 56px); opacity: 1; }
+        40%, 100% { transform: translate(102px, 56px); opacity: 0; }
+      }
+      @keyframes droppedButton {
+        0%, 21% { opacity: 0; transform: scale(0.92); }
+        25%, 92% { opacity: 1; transform: scale(1); }
+        98%, 100% { opacity: 0; transform: scale(0.92); }
+      }
+      @keyframes selectionBox {
+        0%, 22% { opacity: 0; }
+        25%, 35% { opacity: 1; }
+        42%, 100% { opacity: 0; }
+      }
+
+      /* Arrow 1 -> 2 */
+      @keyframes flowDot1 {
+        0%, 26% { transform: translateX(0px); opacity: 0; }
+        30% { opacity: 1; }
+        42% { transform: translateX(52px); opacity: 1; }
+        46%, 100% { transform: translateX(52px); opacity: 0; }
+      }
+
+      /* Step 2: Save to .gxml (3s - 6s) */
+      @keyframes step2Glow {
+        0%, 30%, 68%, 100% { stroke: #334155; stroke-width: 1.5; }
+        35%, 62% { stroke: #34d399; stroke-width: 2.5; }
+      }
+      @keyframes savePill {
+        0%, 32% { opacity: 0.35; }
+        38%, 60% { opacity: 1; }
+        68%, 100% { opacity: 0.35; }
+      }
+      @keyframes codeLineReveal {
+        0%, 34% { opacity: 0.25; }
+        42%, 92% { opacity: 1; }
+        98%, 100% { opacity: 0.25; }
+      }
+
+      /* Arrow 2 -> 3 */
+      @keyframes flowDot2 {
+        0%, 58% { transform: translateX(0px); opacity: 0; }
+        62% { opacity: 1; }
+        74% { transform: translateX(52px); opacity: 1; }
+        78%, 100% { transform: translateX(52px); opacity: 0; }
+      }
+
+      /* Step 3: Use in Project (6s - 9s) */
+      @keyframes step3Glow {
+        0%, 62%, 100% { stroke: #334155; stroke-width: 1.5; }
+        67%, 94% { stroke: #fbbf24; stroke-width: 2.5; }
+      }
+      @keyframes liveWindow {
+        0%, 66% { opacity: 0.35; transform: translateY(4px); }
+        74%, 94% { opacity: 1; transform: translateY(0px); }
+        98%, 100% { opacity: 0.35; transform: translateY(4px); }
+      }
+      @keyframes liveClick {
+        0%, 78% { transform: scale(1); }
+        82% { transform: scale(0.95); }
+        86%, 100% { transform: scale(1); }
+      }
+      @keyframes liveCount {
+        0%, 82% { opacity: 1; }
+        83%, 96% { opacity: 0; }
+        97%, 100% { opacity: 1; }
+      }
+      @keyframes liveCountAfter {
+        0%, 82% { opacity: 0; }
+        83%, 96% { opacity: 1; }
+        97%, 100% { opacity: 0; }
+      }
+
+      .card1 { animation: step1Glow 9s ease-in-out infinite; }
+      .card2 { animation: step2Glow 9s ease-in-out infinite; }
+      .card3 { animation: step3Glow 9s ease-in-out infinite; }
+      .drag-ghost { animation: dragItem 9s ease-in-out infinite; }
+      .dropped-btn { transform-box: fill-box; transform-origin: center; animation: droppedButton 9s ease-in-out infinite; }
+      .sel-box { animation: selectionBox 9s ease-in-out infinite; }
+      .dot1 { animation: flowDot1 9s linear infinite; }
+      .dot2 { animation: flowDot2 9s linear infinite; }
+      .save-pill { animation: savePill 9s ease-in-out infinite; }
+      .code-reveal { animation: codeLineReveal 9s ease-in-out infinite; }
+      .live-win { animation: liveWindow 9s ease-in-out infinite; }
+      .live-btn { transform-box: fill-box; transform-origin: center; animation: liveClick 9s ease-in-out infinite; }
+      .count-0 { animation: liveCount 9s linear infinite; }
+      .count-1 { animation: liveCountAfter 9s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="420" rx="16" fill="url(#bgGrad)" />
+
+  <!-- Header -->
+  <text x="32" y="38" class="title">Kit Designer + gxml-render Workflow</text>
+  <text x="32" y="58" class="subtitle">Design visually, save declarative .gxml, and render live in your gpui-kit Rust app</text>
+
+  <!-- Step Pills -->
+  <rect x="705" y="24" width="68" height="22" rx="11" fill="#1e293b" stroke="#38bdf8" stroke-width="1" />
+  <text x="739" y="39" text-anchor="middle" class="tiny" fill="#38bdf8">1. Draw</text>
+  <rect x="781" y="24" width="68" height="22" rx="11" fill="#1e293b" stroke="#34d399" stroke-width="1" />
+  <text x="815" y="39" text-anchor="middle" class="tiny" fill="#34d399">2. Save</text>
+  <rect x="857" y="24" width="71" height="22" rx="11" fill="#1e293b" stroke="#fbbf24" stroke-width="1" />
+  <text x="892.5" y="39" text-anchor="middle" class="tiny" fill="#fbbf24">3. Embed</text>
+
+  <!-- ==================== STEP 1: DRAW UI ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="82" width="272" height="306" rx="12" fill="#0b1220" class="card1" />
+  </g>
+  <!-- Card 1 Header -->
+  <rect x="28" y="82" width="272" height="36" rx="12" fill="#172033" />
+  <rect x="28" y="106" width="272" height="12" fill="#172033" />
+  <circle cx="46" cy="100" r="4.5" fill="#ef4444" />
+  <circle cx="60" cy="100" r="4.5" fill="#f59e0b" />
+  <circle cx="74" cy="100" r="4.5" fill="#22c55e" />
+  <text x="92" y="104" class="label">1. Kit Designer</text>
+  <rect x="234" y="91" width="54" height="18" rx="5" fill="url(#accentBlue)" />
+  <text x="261" y="103" text-anchor="middle" class="badge-text">Design</text>
+
+  <!-- Left Palette inside Designer -->
+  <rect x="38" y="128" width="76" height="248" rx="7" fill="#111827" stroke="#1f2937" />
+  <text x="46" y="145" class="tiny">LIBRARY</text>
+  <rect x="44" y="154" width="64" height="22" rx="5" fill="#1e293b" />
+  <text x="52" y="169" class="tiny" fill="#e2e8f0">VStack</text>
+  <rect x="44" y="182" width="64" height="22" rx="5" fill="#1e293b" />
+  <text x="52" y="197" class="tiny" fill="#e2e8f0">Label</text>
+  <rect x="44" y="210" width="64" height="22" rx="5" fill="#1d4ed8" stroke="#60a5fa" />
+  <text x="52" y="225" class="tiny" fill="#ffffff">Button</text>
+  <rect x="44" y="238" width="64" height="22" rx="5" fill="#1e293b" />
+  <text x="52" y="253" class="tiny" fill="#e2e8f0">Input</text>
+
+  <!-- Canvas inside Designer -->
+  <rect x="122" y="128" width="168" height="248" rx="7" fill="#0f172a" stroke="#1f2937" />
+  <text x="132" y="145" class="tiny">CANVAS</text>
+
+  <!-- VStack container on canvas -->
+  <rect x="132" y="156" width="148" height="170" rx="8" fill="#1e293b" stroke="#334155" stroke-dasharray="4 3" />
+  <text x="140" y="172" class="tiny" fill="#64748b">VStack #root</text>
+
+  <!-- Existing Label on canvas -->
+  <rect x="144" y="184" width="124" height="32" rx="6" fill="#0f172a" stroke="#334155" />
+  <text x="206" y="204" text-anchor="middle" class="label">Count: 0</text>
+
+  <!-- Dropped Button (appears when drag lands) -->
+  <g class="dropped-btn">
+    <rect x="144" y="230" width="124" height="34" rx="7" fill="#2563eb" />
+    <text x="206" y="251" text-anchor="middle" class="label" fill="#ffffff">Increment +1</text>
+  </g>
+  <!-- Selection highlight -->
+  <rect x="141" y="227" width="130" height="40" rx="8" fill="none" stroke="#38bdf8" stroke-width="1.5" class="sel-box" />
+
+  <!-- Dragged ghost element -->
+  <g class="drag-ghost">
+    <rect x="44" y="210" width="96" height="28" rx="6" fill="#2563eb" opacity="0.9" stroke="#93c5fd" stroke-width="1.5" />
+    <text x="92" y="228" text-anchor="middle" class="tiny" fill="#ffffff">+ Button</text>
+  </g>
+
+  <!-- ==================== ARROW 1 -> 2 ==================== -->
+  <line x1="306" y1="235" x2="360" y2="235" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" />
+  <polygon points="358,230 368,235 358,240" fill="#38bdf8" />
+  <circle cx="308" cy="235" r="4.5" fill="#38bdf8" class="dot1" />
+
+  <!-- ==================== STEP 2: SAVE TO .GXML ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="372" y="82" width="248" height="306" rx="12" fill="#0b1220" class="card2" />
+  </g>
+  <rect x="372" y="82" width="248" height="36" rx="12" fill="#172033" />
+  <rect x="372" y="106" width="248" height="12" fill="#172033" />
+  <text x="388" y="104" class="label">2. Save UI File</text>
+  <g class="save-pill">
+    <rect x="536" y="91" width="72" height="18" rx="5" fill="url(#accentGreen)" />
+    <text x="572" y="103" text-anchor="middle" class="badge-text">Saved ⌘S</text>
+  </g>
+
+  <!-- File badge -->
+  <rect x="386" y="130" width="220" height="28" rx="6" fill="#111827" stroke="#1f2937" />
+  <text x="398" y="148" class="mono" fill="#34d399">ui/counter.gxml</text>
+
+  <!-- GXML code block -->
+  <rect x="386" y="166" width="220" height="206" rx="8" fill="#090d16" stroke="#1e293b" />
+  <g class="code-reveal">
+    <text x="398" y="188" class="mono" fill="#64748b">&lt;Gxml version="1"&gt;</text>
+    <text x="408" y="208" class="mono" fill="#93c5fd">&lt;VStack p="24" gap="12"</text>
+    <text x="418" y="226" class="mono" fill="#93c5fd">bg="$background"&gt;</text>
+    <text x="418" y="248" class="mono" fill="#e2e8f0">&lt;Label id="count_lbl"</text>
+    <text x="428" y="266" class="mono" fill="#a7f3d0">text="Count: 0" /&gt;</text>
+    <text x="418" y="288" class="mono" fill="#38bdf8">&lt;Button id="inc_btn"</text>
+    <text x="428" y="306" class="mono" fill="#fde68a">label="Increment +1"</text>
+    <text x="428" y="324" class="mono" fill="#fde68a">on_click="increment" /&gt;</text>
+    <text x="408" y="344" class="mono" fill="#93c5fd">&lt;/VStack&gt;</text>
+    <text x="398" y="362" class="mono" fill="#64748b">&lt;/Gxml&gt;</text>
+  </g>
+
+  <!-- ==================== ARROW 2 -> 3 ==================== -->
+  <line x1="626" y1="235" x2="680" y2="235" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" />
+  <polygon points="678,230 688,235 678,240" fill="#fbbf24" />
+  <circle cx="628" cy="235" r="4.5" fill="#fbbf24" class="dot2" />
+
+  <!-- ==================== STEP 3: USE IN PROJECT ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="692" y="82" width="240" height="306" rx="12" fill="#0b1220" class="card3" />
+  </g>
+  <rect x="692" y="82" width="240" height="36" rx="12" fill="#172033" />
+  <rect x="692" y="106" width="240" height="12" fill="#172033" />
+  <text x="708" y="104" class="label">3. Use in Rust Project</text>
+  <rect x="862" y="91" width="58" height="18" rx="5" fill="url(#accentAmber)" />
+  <text x="891" y="103" text-anchor="middle" class="badge-text">GPUI</text>
+
+  <!-- Rust snippet -->
+  <rect x="704" y="130" width="216" height="102" rx="8" fill="#090d16" stroke="#1e293b" />
+  <text x="714" y="148" class="tiny" fill="#fbbf24">src/main.rs</text>
+  <text x="714" y="168" class="mono" fill="#c084fc">let xml = include_str!(</text>
+  <text x="724" y="185" class="mono" fill="#34d399">"../ui/counter.gxml"</text>
+  <text x="714" y="202" class="mono" fill="#c084fc">);</text>
+  <text x="714" y="220" class="mono" fill="#93c5fd">GxmlView::from_str(xml)</text>
+
+  <!-- Rendered Live App Window -->
+  <g class="live-win">
+    <rect x="704" y="244" width="216" height="128" rx="9" fill="#111827" stroke="#334155" />
+    <rect x="704" y="244" width="216" height="24" rx="9" fill="#1e293b" />
+    <rect x="704" y="258" width="216" height="10" fill="#1e293b" />
+    <circle cx="718" cy="256" r="3.5" fill="#ef4444" />
+    <circle cx="729" cy="256" r="3.5" fill="#f59e0b" />
+    <circle cx="740" cy="256" r="3.5" fill="#22c55e" />
+    <text x="754" y="259" class="tiny" fill="#cbd5e1">Counter App (Live)</text>
+
+    <!-- Live Counter Label -->
+    <text x="812" y="302" text-anchor="middle" class="title count-0">Count: 0</text>
+    <text x="812" y="302" text-anchor="middle" class="title count-1" fill="#34d399">Count: 1</text>
+
+    <!-- Live Button -->
+    <g class="live-btn">
+      <rect x="748" y="320" width="128" height="32" rx="7" fill="#2563eb" />
+      <text x="812" y="340" text-anchor="middle" class="label" fill="#ffffff">Increment +1</text>
+    </g>
+  </g>
+</svg>

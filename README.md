@@ -6,6 +6,20 @@
 
 GXML runtime render engine and SceneBuilder-style visual UI designer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.11.0**.
 
+<p align="center">
+  <img src="assets/images/kit-designer-screenshot.jpg" alt="Kit Designer visual UI studio" width="900" />
+</p>
+
+## How It Works: Draw, Save, and Use in Your Project
+
+<p align="center">
+  <img src="assets/images/gxml-workflow.svg" alt="Workflow: Draw UI in Kit Designer, save to .gxml, and embed in your GPUI Rust project" width="900" />
+</p>
+
+1. **Draw UI** — Drag and arrange `gpui-kit` components in **Kit Designer** with live layout, theme tokens, and inspector editing.
+2. **Save to `.gxml`** — Save your layout to a declarative `.gxml` file (for example, `ui/counter.gxml`).
+3. **Use in Project** — Load the saved `.gxml` file in your Rust application via [`gxml-render`](crates/gxml-render/Cargo.toml) (`GxmlView::from_str(include_str!("../ui/counter.gxml"))` or `GxmlView::from_file(...)`) and bind interactive handlers.
+
 ## Workspace Crates
 
 - [`crates/gxml-render`](crates/gxml-render/Cargo.toml) (`gxml_render`) — Standalone GXML (GPUI Markup XML) parser, serializer, retained `gpui_component` state store, controller/event dispatcher, and live `gpui-kit 0.11.0` widget renderer covering all **91** components in `assets/components/`. Designed to be embedded in any GPUI application without pulling in designer tooling.
