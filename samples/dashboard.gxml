@@ -50,13 +50,13 @@
       <Tab label="Traffic">
         <HStack gap="12" w="full" pt="8">
           <GroupBox title="Weekly Requests" variant="outline" flex_1="true">
-            <Chart kind="area" color="$indigo" w="full" h="200">
+            <AreaChart color="$indigo" w="full" h="200">
               <Point x="Mon" y="34" />
               <Point x="Tue" y="58" />
               <Point x="Wed" y="72" />
               <Point x="Thu" y="61" />
               <Point x="Fri" y="94" />
-            </Chart>
+            </AreaChart>
           </GroupBox>
           <GroupBox title="Service Nodes" variant="outline" w="360">
             <DataTable w="full" h="140">

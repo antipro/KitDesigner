@@ -41,7 +41,7 @@ GXML supports all **91** `gpui-kit 0.11.0` components defined in `assets/compone
 | **Form** | `Input`, `Textarea`, `Checkbox`, `Switch`, `Radio`, `RadioGroup`, `Select`, `Slider`, `NumberInput`, `DatePicker`, `ColorPicker`, `SearchInput`, `FileUpload`, `FormField` |
 | **Navigation** | `TabBar`, `Sidebar`, `SidebarHeader`, `SidebarGroup`, `SidebarMenu`, `SidebarMenuItem`, `Breadcrumb`, `Pagination`, `Stepper`, `DropdownMenu`, `ContextMenu`, `Toolbar` |
 | **Feedback** | `Alert`, `Banner`, `Toast`, `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Progress`, `Spinner`, `Skeleton`, `EmptyState`, `StatusBadge` |
-| **Advanced** | `DataTable`, `TreeView`, `List`, `Accordion`, `Calendar`, `Chart`, `VirtualList`, `CommandPalette`, `SplitPane` |
+| **Advanced** | `DataTable`, `TreeView`, `List`, `Accordion`, `Calendar`, `LineChart`, `BarChart`, `AreaChart`, `PieChart`, `VirtualList`, `CommandPalette`, `SplitPane` |
 
 ### Canonical Tag Aliases
 `gxml-render` normalizes common aliases automatically:
