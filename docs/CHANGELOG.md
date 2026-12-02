@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.6.0] - 2026-12-02
+
+### Added
+
+- **XML Editor Auto-Completion**: Added GXML tag/property auto-completion and caret-in-quotes placement in the XML editor ([`ui/xml_editor.rs`](../crates/kit-designer/src/ui/xml_editor.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)).
+- **Searchable Inspector Comboboxes**: Updated `font_weight` and `font_family` fields in the Inspector to use searchable `Combobox` dropdowns ([`ui/inspector.rs`](../crates/kit-designer/src/ui/inspector.rs)).
+
+### Changed
+
+- **Startup & Modal Dialogs**: Changed startup to open with a blank document and made the About and Update dialogs modal ([`lib.rs`](../crates/kit-designer/src/lib.rs), [`ui/about.rs`](../crates/kit-designer/src/ui/about.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)).
+- **Outline, Sub-Component Inspector & macOS Quit**: Improved document outline collapse/selection sync, sub-component inspector editing, and macOS quit behavior ([`ui/hierarchy.rs`](../crates/kit-designer/src/ui/hierarchy.rs), [`ui/inspector.rs`](../crates/kit-designer/src/ui/inspector.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs), [`document.rs`](../crates/kit-designer/src/document.rs)).
+- **Dev Build Profile**: Limited dev profile debuginfo to `"limited"`, stripped dependency debuginfo, and enabled `opt-level = 3` for `resvg`, `rustybuzz`, and `taffy` in [`Cargo.toml`](../Cargo.toml).
+
+### Fixed
+
+- **Accordion Collapse**: Persisted `Accordion` toggle state in `gxml-render` so accordion items can collapse properly ([`components/navigation.rs`](../crates/gxml-render/src/components/navigation.rs), [`lib.rs`](../crates/gxml-render/src/lib.rs)).
+- **Inspector Child Deletion**: Preserved parent selection when deleting a child option in the Inspector ([`lib.rs`](../crates/kit-designer/src/lib.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)).
+- **Updater Crash**: Fixed upgrade `Root` re-entrancy crash when checking/applying updates ([`lib.rs`](../crates/kit-designer/src/lib.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)).
+
 ## [v0.5.0] - 2026-12-01
 
 ### Fixed
