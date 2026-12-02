@@ -770,14 +770,32 @@ fn build_style_tab(
     }
 
     rows.push(section_title("BORDER & EFFECTS", cx));
-    for (label, keys, canonical, ph) in [
-        ("Border width", &["border_width", "border"][..], "border_width", "px"),
-        ("Radius", &["rounded", "border_radius"][..], "rounded", "none/sm/md/lg/full"),
-        ("Opacity", &["opacity"][..], "opacity", "0.0 - 1.0"),
-    ] {
-        let cur = node.attr_any(keys).unwrap_or("");
-        let input = wb.ensure_attr_input(uid, canonical, cur, ph, window, cx);
-        rows.push(prop_row(label, Input::new(&input).xsmall(), cx));
+    {
+        let cur = node.attr_any(&["border_width", "border"]).unwrap_or("");
+        let input = wb.ensure_attr_input(uid, "border_width", cur, "px", window, cx);
+        rows.push(prop_row("Border width", Input::new(&input).xsmall(), cx));
+    }
+
+    let radius_opts: Vec<String> = [
+        "none", "xs", "sm", "md", "lg", "xl", "full", "4px", "8px", "12px", "16px", "24px",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    let radius_combo = wb.ensure_attr_combo(
+        uid,
+        "rounded",
+        &radius_opts,
+        node.attr_any(&["rounded", "border_radius"]).unwrap_or(""),
+        window,
+        cx,
+    );
+    rows.push(prop_row("Radius", Combobox::new(&radius_combo).xsmall(), cx));
+
+    {
+        let cur = node.attr("opacity").unwrap_or("");
+        let input = wb.ensure_attr_input(uid, "opacity", cur, "0.0 - 1.0", window, cx);
+        rows.push(prop_row("Opacity", Input::new(&input).xsmall(), cx));
     }
 
     let shadow_opts: Vec<String> = ["none", "sm", "md", "lg"].into_iter().map(str::to_owned).collect();
