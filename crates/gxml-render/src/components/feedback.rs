@@ -223,9 +223,42 @@ fn render_alert_dialog(
     let mut dlg = AlertDialog::new(cx)
         .title(title)
         .trigger(Button::new(format!("adlg-trig-{}", node.uid)).label(trigger_label));
-    if children.is_empty() {
+    if node.attr_bool(&["confirm"]) == Some(true) {
+        dlg = dlg.confirm();
+    }
+    if let Some(desc) = node.attr("description").filter(|s| !s.is_empty()) {
+        dlg = dlg.description(desc.to_owned());
+    }
+    if let Some(icon) = node.attr("icon").and_then(resolve_icon) {
+        dlg = dlg.icon(icon);
+    }
+    if let Some(ok_text) = node.attr("ok_text").filter(|s| !s.is_empty()) {
+        dlg = dlg.ok_text(ok_text.to_owned());
+    }
+    if let Some(variant) = node.attr("ok_variant").filter(|s| !s.is_empty()) {
+        dlg = dlg.ok_variant(super::basic::button_variant(Some(variant)));
+    }
+    if let Some(cancel_text) = node.attr("cancel_text").filter(|s| !s.is_empty()) {
+        dlg = dlg.cancel_text(cancel_text.to_owned());
+    }
+    if let Some(show_cancel) = node.attr_bool(&["show_cancel"]) {
+        dlg = dlg.show_cancel(show_cancel);
+    }
+    if let Some(close_button) = node.attr_bool(&["close_button"]) {
+        dlg = dlg.close_button(close_button);
+    }
+    if let Some(keyboard) = node.attr_bool(&["keyboard"]) {
+        dlg = dlg.keyboard(keyboard);
+    }
+    if node.attr_bool(&["centered"]) == Some(true) {
+        dlg = dlg.centered();
+    }
+    if let Some(w) = node.attr_f32(&["w", "width"]) {
+        dlg = dlg.width(px(w));
+    }
+    if children.is_empty() && node.attr("description").is_none_or(str::is_empty) {
         dlg = dlg.child(div().text_sm().child("This action cannot be undone."));
-    } else {
+    } else if !children.is_empty() {
         dlg = dlg.children(children);
     }
     apply_common_style(dlg, node, cx, ctx.include_margin).into_any_element()
@@ -378,7 +411,7 @@ fn render_attachment(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App)
         "failed" => AttachmentStatus::Failed,
         _ => AttachmentStatus::Complete,
     };
-    let att = Attachment::new()
+    let mut att = Attachment::new()
         .id(ctx.node_element_id(node, path))
         .content(
             AttachmentContent::new()
@@ -386,6 +419,19 @@ fn render_attachment(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App)
                 .description(AttachmentDescription::new(desc)),
         )
         .status(status);
+    if let Some(progress) = node.attr_f32(&["progress"]) {
+        att = att.progress(progress);
+    }
+    if let Some(tooltip) = node.attr("tooltip").filter(|s| !s.is_empty()) {
+        att = att.tooltip(tooltip.to_owned());
+    }
+    if let Some(axis) = node.attr("axis") {
+        let parsed = match axis {
+            "vertical" => gpui_kit::Axis::Vertical,
+            _ => gpui_kit::Axis::Horizontal,
+        };
+        att = att.axis(parsed);
+    }
     apply_common_style(att, node, cx, ctx.include_margin).into_any_element()
 }
 

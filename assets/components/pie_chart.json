@@ -1,0 +1,535 @@
+{
+  "name": "PieChart",
+  "xml_tag": "PieChart",
+  "category": "Advanced",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.PieChart.html",
+  "constructor": "gpui_kit::component::chart::PieChart",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [
+    "Point"
+  ],
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".w(...)"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".h(...)"
+    },
+    {
+      "key": "min_width",
+      "label": "Min width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Max width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Min height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Max height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".p(px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": null,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".underline() / .line_through()"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(...)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".text_color(color)"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".bg(color)"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border(px(value))"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border_color(color)"
+    },
+    {
+      "key": "border_radius",
+      "label": "Border radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    },
+    {
+      "key": "color",
+      "label": "Slice color",
+      "type": "color",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "color"
+    },
+    {
+      "key": "inner_radius",
+      "label": "Inner radius",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "inner_radius"
+    },
+    {
+      "key": "outer_radius",
+      "label": "Outer radius",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "outer_radius"
+    },
+    {
+      "key": "pad_angle",
+      "label": "Pad angle",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "pad_angle"
+    },
+    {
+      "key": "label_gap",
+      "label": "Label gap",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label_gap"
+    },
+    {
+      "key": "interactive",
+      "label": "Interactive",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "interactive"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "id",
+      "label": "Name this chart's [`ElementId`], replacing the default taken from the construction site",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Name this chart's [`ElementId`], replacing the default taken from the construction site.  Pass one where a single construction site renders several of these charts as siblings: they share the default id, and with it one hover state and one path cache. The id must be unique among those siblings.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appear",
+      "label": "Draw the data in the first time this chart is painted",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appear",
+      "rust_type": "bool",
+      "description": "Draw the data in the first time this chart is painted. On by default.  The theme sets how long it takes, and the system's reduced-motion setting skips it. Turn it off for a chart that is painted again and again as it scrolls in and out of view, such as one in each row of a long list, where it would draw in every time.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appear_key",
+      "label": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appear_key",
+      "rust_type": "impl Hash",
+      "description": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows.  Without one the data draws in once, and later data paints in place.",
+      "editor": "readonly"
+    },
+    {
+      "key": "name",
+      "label": "Set the series name shown in the hover tooltip row (e",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "name",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the series name shown in the hover tooltip row (e.g. \"Desktop\").",
+      "editor": "readonly"
+    },
+    {
+      "key": "inner_radius_ratio",
+      "label": "Set the inner radius as a fraction of the ring's outer radius, from `0",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "inner_radius_ratio",
+      "rust_type": "f32",
+      "description": "Set the inner radius as a fraction of the ring's outer radius, from `0.` (a pie) to `1.`: `0.6` cuts a donut whose hole is 60% of the ring's radius, whatever size the chart is given.  The outer radius is the one set with [`Self::outer_radius`], or 40% of the chart's height when none is set, so a donut keeps its proportions in a panel of unknown or changing size. This and [`Self::inner_radius`] replace each other; the last one set applies, and [`Self::inner_radius_fn`] overrides both.",
+      "editor": "readonly"
+    },
+    {
+      "key": "inner_radius_fn",
+      "label": "Set the inner radius of the pie chart based on the arc data",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "inner_radius_fn",
+      "rust_type": "impl Fn(&ArcData<T>) -> f32 + 'static",
+      "description": "Set the inner radius of the pie chart based on the arc data.",
+      "editor": "readonly"
+    },
+    {
+      "key": "outer_radius_fn",
+      "label": "Set the outer radius of the pie chart based on the arc data",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "outer_radius_fn",
+      "rust_type": "impl Fn(&ArcData<T>) -> f32 + 'static",
+      "description": "Set the outer radius of the pie chart based on the arc data.",
+      "editor": "readonly"
+    },
+    {
+      "key": "value",
+      "label": "Value",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "value",
+      "rust_type": "impl Fn(&T) -> f32 + 'static",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "label",
+      "label": "Set the label text for each slice",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label",
+      "rust_type": "impl Fn(&T) -> SharedString + 'static",
+      "description": "Set the label text for each slice.  Once set, a \"leader line + text\" is drawn outside the ring for every slice.",
+      "editor": "readonly"
+    },
+    {
+      "key": "label_line_color",
+      "label": "Set the leader line color per slice (defaults to `cx",
+      "type": "color",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label_line_color",
+      "rust_type": "impl Fn(&T) -> Hsla + 'static",
+      "description": "Set the leader line color per slice (defaults to `cx.theme().border`).",
+      "editor": "readonly"
+    },
+    {
+      "key": "label_color",
+      "label": "Set the label text color (defaults to `cx",
+      "type": "color",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label_color",
+      "rust_type": "Hsla",
+      "description": "Set the label text color (defaults to `cx.theme().foreground`).",
+      "editor": "readonly"
+    },
+    {
+      "key": "tooltip_name",
+      "label": "Name the slice under the cursor in the hover tooltip's row, beside its value",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip_name",
+      "rust_type": "impl Fn(&T) -> SharedString + 'static",
+      "description": "Name the slice under the cursor in the hover tooltip's row, beside its value. Falls back to `name`, the one name the whole series carries.  A pie shows one number per slice, so the slice's own name is what the row wants; a single series name leaves the row reading as a swatch and a number with a gap between them. The alternative was to title the tooltip from `label`, but that also draws the leader lines around the ring.",
+      "editor": "readonly"
+    },
+    {
+      "key": "tooltip_value",
+      "label": "Set the text of the hover tooltip's row, the value the slice is worth",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip_value",
+      "rust_type": "impl Fn(&T, f32, f32) -> SharedString + 'static",
+      "description": "Set the text of the hover tooltip's row, the value the slice is worth. Defaults to the raw value followed by its share in parentheses.  The closure receives the datum, the value `value` returned for it, and that value's share of the total as a percentage. Set it wherever the raw number is not what a reader should see: a value that is already a ratio reads as `0.35 (35.0%)` by default, and a chart drawn from adjusted values — a floor that keeps a hairline slice visible, say — would report the adjustment as though it were the datum.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "color",
+      "description": "Set the color of the pie chart."
+    }
+  ]
+}

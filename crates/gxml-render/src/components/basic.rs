@@ -62,7 +62,7 @@ pub fn try_render(
     Some(el)
 }
 
-fn button_variant(raw: Option<&str>) -> ButtonVariant {
+pub(crate) fn button_variant(raw: Option<&str>) -> ButtonVariant {
     match raw.map(str::trim).unwrap_or("default").to_ascii_lowercase().as_str() {
         "primary" => ButtonVariant::Primary,
         "secondary" => ButtonVariant::Secondary,

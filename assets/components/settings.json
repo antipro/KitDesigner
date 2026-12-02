@@ -6,8 +6,10 @@
   "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/setting/struct.Settings.html",
   "constructor": "gpui_kit::component::setting::Settings",
   "available_in_0_11_0": true,
-  "accepts_children": false,
-  "child_tags": [],
+  "accepts_children": true,
+  "child_tags": [
+    "SettingPage"
+  ],
   "state_model": "configured_element",
   "attributes": [
     {
@@ -296,23 +298,33 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".shadow_*()"
+    },
+    {
+      "key": "sidebar_width",
+      "label": "Sidebar width",
+      "type": "number",
+      "default": 220,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "sidebar_width"
+    },
+    {
+      "key": "group_variant",
+      "label": "Group variant",
+      "type": "enum",
+      "default": "outline",
+      "options": [
+        "normal",
+        "outline",
+        "fill"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_group_variant"
     }
   ],
   "shortcuts": [],
   "api_attributes": [
-    {
-      "key": "sidebar_width",
-      "label": "Set the width of the sidebar, default is `250px`",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "sidebar_width",
-      "rust_type": "impl Into<Pixels>",
-      "description": "Set the width of the sidebar, default is `250px`.",
-      "editor": "readonly"
-    },
     {
       "key": "sidebar_size_range",
       "label": "Set the resize range of the sidebar, default is `160px",

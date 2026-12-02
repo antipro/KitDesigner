@@ -436,7 +436,31 @@ fn render_color_picker(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &Ap
     let Some(state) = ctx.states.color_pickers.get(&key) else {
         return div().into_any_element();
     };
-    let cp = ColorPicker::new(state).with_size(parse_size(node.attr("size")));
+    let mut cp = ColorPicker::new(state).with_size(parse_size(node.attr("size")));
+    if let Some(label) = node.attr("label").filter(|s| !s.is_empty()) {
+        cp = cp.label(label.to_owned());
+    }
+    if let Some(icon) = node.attr("icon").and_then(resolve_icon) {
+        cp = cp.icon(icon);
+    }
+    if let Some(anchor) = node.attr("anchor") {
+        let parsed = match anchor {
+            "top_right" => gpui_kit::Anchor::TopRight,
+            "bottom_left" => gpui_kit::Anchor::BottomLeft,
+            "bottom_right" => gpui_kit::Anchor::BottomRight,
+            _ => gpui_kit::Anchor::TopLeft,
+        };
+        cp = cp.anchor(parsed);
+    }
+    if let Some(raw) = node.attr("featured_colors").filter(|s| !s.trim().is_empty()) {
+        let colors: Vec<_> = raw
+            .split(',')
+            .filter_map(|part| crate::style::resolve_color(part.trim(), cx))
+            .collect();
+        if !colors.is_empty() {
+            cp = cp.featured_colors(colors);
+        }
+    }
     apply_common_style(cp, node, cx, ctx.include_margin).into_any_element()
 }
 

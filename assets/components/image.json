@@ -3,7 +3,7 @@
   "xml_tag": "Image",
   "category": "Basic",
   "crate": "gpui-kit@0.11.0 (gpui)",
-  "docs": "https://docs.rs/gpui-kit/0.11.0/gpui_kit/struct.Image.html",
+  "docs": "https://docs.rs/gpui-kit/0.11.0/gpui_kit/fn.img.html",
   "constructor": "gpui_kit::img(source)",
   "available_in_0_11_0": true,
   "accepts_children": false,

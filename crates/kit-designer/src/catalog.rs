@@ -212,7 +212,7 @@ pub fn try_component_icon(tag: &str) -> Option<AssetIconName> {
         "Message" => AssetIconName::MessageSquare,
         "MessageScroller" => AssetIconName::MessagesSquare,
         "Questionnaire" => AssetIconName::ClipboardList,
-        "Settings" => AssetIconName::Settings,
+        "Settings" | "SettingPage" | "SettingGroup" | "SettingItem" => AssetIconName::Settings,
         "Table" | "Column" | "Row" => AssetIconName::Table,
         "Tree" => AssetIconName::FolderTree,
         "VirtualList" => AssetIconName::Rows2,
@@ -436,6 +436,45 @@ pub fn create_default_node(name: &str) -> GxmlNode {
                     .with_attr("label", "main.rs"),
             );
             node.children.push(folder);
+        }
+        "Settings" => {
+            let mut item = GxmlNode::new("SettingItem")
+                .with_attr("title", "Enable notifications")
+                .with_attr("kind", "switch")
+                .with_attr("value", "true");
+            item.set_attr("description", "Show desktop alerts for updates.");
+            let mut group = GxmlNode::new("SettingGroup").with_attr("title", "Preferences");
+            group.children.push(item);
+            let mut page = GxmlNode::new("SettingPage")
+                .with_attr("title", "General")
+                .with_attr("default_open", "true");
+            page.children.push(group);
+            node.children.push(page);
+        }
+        "SettingPage" => {
+            node.set_attr("title", "General");
+            let mut group = GxmlNode::new("SettingGroup").with_attr("title", "Preferences");
+            group.children.push(
+                GxmlNode::new("SettingItem")
+                    .with_attr("title", "Option")
+                    .with_attr("kind", "switch")
+                    .with_attr("value", "true"),
+            );
+            node.children.push(group);
+        }
+        "SettingGroup" => {
+            node.set_attr("title", "Preferences");
+            node.children.push(
+                GxmlNode::new("SettingItem")
+                    .with_attr("title", "Option")
+                    .with_attr("kind", "switch")
+                    .with_attr("value", "true"),
+            );
+        }
+        "SettingItem" => {
+            node.set_attr("title", "Option");
+            node.set_attr("kind", "switch");
+            node.set_attr("value", "true");
         }
         "TextView" => {
             node.set_attr("markdown", "### Heading\n\nRich **Markdown** block.");

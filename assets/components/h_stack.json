@@ -3,7 +3,7 @@
   "xml_tag": "HStack",
   "category": "Layout",
   "crate": "gpui-kit@0.11.0 (gpui)",
-  "docs": "https://docs.rs/gpui-kit/0.11.0/gpui_kit/struct.HStack.html",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/fn.h_flex.html",
   "constructor": "gpui_kit::component::h_flex()",
   "available_in_0_11_0": true,
   "accepts_children": true,

@@ -1,13 +1,15 @@
 {
-  "name": "Chart",
-  "xml_tag": "Chart",
+  "name": "LineChart",
+  "xml_tag": "LineChart",
   "category": "Advanced",
   "crate": "gpui-kit@0.11.0 (gpui-component)",
   "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.LineChart.html",
   "constructor": "gpui_kit::component::chart::LineChart",
   "available_in_0_11_0": true,
-  "accepts_children": false,
-  "child_tags": [],
+  "accepts_children": true,
+  "child_tags": [
+    "Point"
+  ],
   "state_model": "configured_element",
   "attributes": [
     {
@@ -296,6 +298,92 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".shadow_*()"
+    },
+    {
+      "key": "color",
+      "label": "Stroke color",
+      "type": "color",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "stroke"
+    },
+    {
+      "key": "curve",
+      "label": "Curve",
+      "type": "enum",
+      "default": "linear",
+      "options": [
+        "linear",
+        "natural",
+        "step_after"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "curve"
+    },
+    {
+      "key": "dot",
+      "label": "Show dots",
+      "type": "boolean",
+      "default": false,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "dot"
+    },
+    {
+      "key": "x_axis",
+      "label": "X axis",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "x_axis"
+    },
+    {
+      "key": "y_axis",
+      "label": "Y axis",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "y_axis"
+    },
+    {
+      "key": "grid",
+      "label": "Show grid",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "grid"
+    },
+    {
+      "key": "grid_dashed",
+      "label": "Dashed grid",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "grid_dashed"
+    },
+    {
+      "key": "tick_margin",
+      "label": "Tick margin",
+      "type": "number",
+      "default": 1,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tick_margin"
+    },
+    {
+      "key": "interactive",
+      "label": "Interactive",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "interactive"
     }
   ],
   "shortcuts": [
@@ -344,19 +432,6 @@
       "rust_method": "id",
       "rust_type": "impl Into<ElementId>",
       "description": "Name this chart's [`ElementId`], replacing the default taken from the construction site.  Pass one where a single construction site renders several of these charts as siblings: they share the default id, and with it one hover state and one path cache. The id must be unique among those siblings.",
-      "editor": "readonly"
-    },
-    {
-      "key": "interactive",
-      "label": "Turn this chart's interactive layer on or off",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "interactive",
-      "rust_type": "bool",
-      "description": "Turn this chart's interactive layer on or off. On by default.  The layer is the hitbox under the cursor and what it drives: a crosshair and a dot mark the hovered point, and a tooltip shows its value. Turn it off for a chart that only decorates, or one an element above it wants the cursor for: without a hitbox it neither answers the mouse nor takes the hover from what sits over it.",
       "editor": "readonly"
     },
     {
@@ -451,45 +526,6 @@
       "editor": "readonly"
     },
     {
-      "key": "tick_margin",
-      "label": "Tick margin",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "tick_margin",
-      "rust_type": "usize",
-      "description": "",
-      "editor": "readonly"
-    },
-    {
-      "key": "x_axis",
-      "label": "Show or hide the x-axis line and labels",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "x_axis",
-      "rust_type": "bool",
-      "description": "Show or hide the x-axis line and labels.  Default is true.",
-      "editor": "readonly"
-    },
-    {
-      "key": "grid",
-      "label": "Grid",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "grid",
-      "rust_type": "bool",
-      "description": "",
-      "editor": "readonly"
-    },
-    {
       "key": "y_domain",
       "label": "Pin the y axis to `min",
       "type": "enum_or_custom",
@@ -513,19 +549,6 @@
       "rust_method": "point_count",
       "rust_type": "usize",
       "description": "Lay the x axis out for `count` evenly spaced points instead of the data's own length.  The data takes the leading points in order, the i-th item on the i-th point, and the rest stay empty, as an intraday chart does before the close. The data has to be contiguous from the first point: a missing item shifts every later one a point to the left. A `count` below the data's length has no effect.",
-      "editor": "readonly"
-    },
-    {
-      "key": "y_axis",
-      "label": "Show the y axis's tick labels, one at each of the `y_tick_count` ticks",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "y_axis",
-      "rust_type": "bool",
-      "description": "Show the y axis's tick labels, one at each of the `y_tick_count` ticks.  Default is false.",
       "editor": "readonly"
     },
     {
@@ -594,19 +617,6 @@
       "rust_method": "grid_columns",
       "rust_type": "usize",
       "description": "Divide the plot into `count` columns with vertical grid lines, the first on its left edge.  Default is 0, no vertical lines.",
-      "editor": "readonly"
-    },
-    {
-      "key": "grid_dashed",
-      "label": "Draw the grid dashed or solid",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "grid_dashed",
-      "rust_type": "bool",
-      "description": "Draw the grid dashed or solid.  Default is true.",
       "editor": "readonly"
     },
     {

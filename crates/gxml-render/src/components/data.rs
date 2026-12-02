@@ -7,14 +7,16 @@ use gpui_kit::component::{
     chart::{AreaChart, BarChart, LineChart, PieChart},
     command::{Command, CommandGroup, CommandItem},
     diff::Diff,
+    group_box::GroupBoxVariant,
     list::List,
+    setting::{NumberFieldOptions, SettingField, SettingGroup, SettingItem, SettingPage, Settings},
     table::{DataTable, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow},
     text::TextView,
     tree::tree,
 };
 use gpui_kit::{
-    AnyElement, App, Hsla, InteractiveElement as _, IntoElement, ParentElement, Styled as _,
-    Window, div, px,
+    AnyElement, App, Axis, Hsla, InteractiveElement as _, IntoElement, ParentElement, SharedString,
+    Styled as _, Window, div, px,
 };
 
 #[derive(Clone)]
@@ -45,7 +47,8 @@ pub fn try_render(
         }
         "Command" => render_command(node, path, ctx, cx),
         "Diff" => render_diff(node, path, ctx, cx),
-        "Dock" | "Settings" | "Questionnaire" | "VirtualList" => {
+        "Settings" => render_settings(node, path, ctx, cx),
+        "Dock" | "Questionnaire" | "VirtualList" => {
             render_workspace_widget(tag, node, path, ctx, render_child, window, cx)
         }
         _ => return None,
@@ -501,6 +504,202 @@ fn render_diff(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> An
     };
     let diff = Diff::new(state).w(px(460.)).h(px(180.));
     apply_common_style(diff, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn parse_group_variant(raw: Option<&str>) -> Option<GroupBoxVariant> {
+    match raw? {
+        "normal" => Some(GroupBoxVariant::Normal),
+        "fill" => Some(GroupBoxVariant::Fill),
+        "outline" => Some(GroupBoxVariant::Outline),
+        _ => None,
+    }
+}
+
+fn build_setting_item(node: &GxmlNode) -> SettingItem {
+    let title = node
+        .attr_any(&["title", "label", "name"])
+        .unwrap_or("Option")
+        .to_owned();
+    let kind = node.attr("kind").unwrap_or("switch");
+    let initial_raw = node.attr("value").unwrap_or("");
+
+    let mut item = match kind {
+        "checkbox" => {
+            let state = std::rc::Rc::new(std::cell::Cell::new(
+                initial_raw.eq_ignore_ascii_case("true") || initial_raw == "1",
+            ));
+            let s_get = state.clone();
+            let s_set = state;
+            SettingItem::new(
+                title,
+                SettingField::checkbox(move |_| s_get.get(), move |v, _| s_set.set(v)),
+            )
+        }
+        "input" => {
+            let state = std::rc::Rc::new(std::cell::RefCell::new(SharedString::from(
+                initial_raw.to_owned(),
+            )));
+            let s_get = state.clone();
+            let s_set = state;
+            SettingItem::new(
+                title,
+                SettingField::input(
+                    move |_| s_get.borrow().clone(),
+                    move |v, _| *s_set.borrow_mut() = v,
+                ),
+            )
+        }
+        "number" => {
+            let initial_num = initial_raw.parse::<f64>().unwrap_or(0.0);
+            let state = std::rc::Rc::new(std::cell::Cell::new(initial_num));
+            let s_get = state.clone();
+            let s_set = state;
+            SettingItem::new(
+                title,
+                SettingField::number_input(
+                    NumberFieldOptions::default(),
+                    move |_| s_get.get(),
+                    move |v, _| s_set.set(v),
+                ),
+            )
+        }
+        "dropdown" => {
+            let opts: Vec<(SharedString, SharedString)> = node
+                .attr("options")
+                .map(|raw| {
+                    raw.split(',')
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(|s| (SharedString::from(s.to_owned()), SharedString::from(s.to_owned())))
+                        .collect()
+                })
+                .filter(|v: &Vec<_>| !v.is_empty())
+                .unwrap_or_else(|| {
+                    vec![
+                        ("Option A".into(), "Option A".into()),
+                        ("Option B".into(), "Option B".into()),
+                    ]
+                });
+            let first = if initial_raw.is_empty() {
+                opts[0].0.clone()
+            } else {
+                SharedString::from(initial_raw.to_owned())
+            };
+            let state = std::rc::Rc::new(std::cell::RefCell::new(first));
+            let s_get = state.clone();
+            let s_set = state;
+            SettingItem::new(
+                title,
+                SettingField::dropdown(
+                    opts,
+                    move |_| s_get.borrow().clone(),
+                    move |v, _| *s_set.borrow_mut() = v,
+                ),
+            )
+        }
+        _ => {
+            let initial_bool =
+                initial_raw.is_empty() || initial_raw.eq_ignore_ascii_case("true") || initial_raw == "1";
+            let state = std::rc::Rc::new(std::cell::Cell::new(initial_bool));
+            let s_get = state.clone();
+            let s_set = state;
+            SettingItem::new(
+                title,
+                SettingField::switch(move |_| s_get.get(), move |v, _| s_set.set(v)),
+            )
+        }
+    };
+    if let Some(desc) = node.attr("description").filter(|s| !s.is_empty()) {
+        item = item.description(desc.to_owned());
+    }
+    if node.attr_bool(&["disabled"]) == Some(true) {
+        item = item.disabled(true);
+    }
+    if node.attr("layout") == Some("vertical") {
+        item = item.layout(Axis::Vertical);
+    }
+    item
+}
+
+fn build_setting_group(node: &GxmlNode) -> SettingGroup {
+    let mut group = SettingGroup::new();
+    if let Some(title) = node.attr_any(&["title", "label"]).filter(|s| !s.is_empty()) {
+        group = group.title(title.to_owned());
+    }
+    if let Some(desc) = node.attr("description").filter(|s| !s.is_empty()) {
+        group = group.description(desc.to_owned());
+    }
+    if let Some(variant) = parse_group_variant(node.attr("variant")) {
+        group = group.variant(variant);
+    }
+    for child in &node.children {
+        if child.tag.eq_ignore_ascii_case("SettingItem") || child.tag.eq_ignore_ascii_case("Item") {
+            group = group.item(build_setting_item(child));
+        }
+    }
+    group
+}
+
+fn build_setting_page(node: &GxmlNode) -> SettingPage {
+    let title = node
+        .attr_any(&["title", "label", "name"])
+        .unwrap_or("General")
+        .to_owned();
+    let mut page = SettingPage::new(title);
+    if let Some(desc) = node.attr("description").filter(|s| !s.is_empty()) {
+        page = page.description(desc.to_owned());
+    }
+    if let Some(icon) = node.attr("icon").and_then(crate::style::resolve_icon) {
+        page = page.icon(icon);
+    }
+    if let Some(open) = node.attr_bool(&["default_open"]) {
+        page = page.default_open(open);
+    }
+    if let Some(resettable) = node.attr_bool(&["resettable"]) {
+        page = page.resettable(resettable);
+    }
+    for child in &node.children {
+        if child.tag.eq_ignore_ascii_case("SettingGroup") || child.tag.eq_ignore_ascii_case("Group")
+        {
+            page = page.group(build_setting_group(child));
+        }
+    }
+    page
+}
+
+fn render_settings(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let mut settings = Settings::new(ctx.node_element_id(node, path));
+    if let Some(sw) = node.attr_f32(&["sidebar_width"]) {
+        settings = settings.sidebar_width(px(sw));
+    }
+    if let Some(variant) = parse_group_variant(node.attr("group_variant")) {
+        settings = settings.with_group_variant(variant);
+    }
+
+    let pages: Vec<SettingPage> = node
+        .children
+        .iter()
+        .filter(|c| c.tag.eq_ignore_ascii_case("SettingPage") || c.tag.eq_ignore_ascii_case("Page"))
+        .map(build_setting_page)
+        .collect();
+
+    if pages.is_empty() {
+        settings = settings.page(
+            SettingPage::new("General")
+                .default_open(true)
+                .group(SettingGroup::new().title("Preferences").item(build_setting_item(
+                    &GxmlNode::new("SettingItem")
+                        .with_attr("title", "Enable feature")
+                        .with_attr("kind", "switch")
+                        .with_attr("value", "true"),
+                ))),
+        );
+    } else {
+        settings = settings.pages(pages);
+    }
+
+    let host = div().w(px(640.)).h(px(360.)).child(settings);
+    apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }
 
 fn render_workspace_widget(

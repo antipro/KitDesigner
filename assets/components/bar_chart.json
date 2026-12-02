@@ -1,0 +1,647 @@
+{
+  "name": "BarChart",
+  "xml_tag": "BarChart",
+  "category": "Advanced",
+  "crate": "gpui-kit@0.11.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.BarChart.html",
+  "constructor": "gpui_kit::component::chart::BarChart",
+  "available_in_0_11_0": true,
+  "accepts_children": true,
+  "child_tags": [
+    "Point"
+  ],
+  "state_model": "configured_element",
+  "attributes": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".w(...)"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "string",
+      "default": null,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".h(...)"
+    },
+    {
+      "key": "min_width",
+      "label": "Min width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_w(px(value))"
+    },
+    {
+      "key": "max_width",
+      "label": "Max width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_w(px(value))"
+    },
+    {
+      "key": "min_height",
+      "label": "Min height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".min_h(px(value))"
+    },
+    {
+      "key": "max_height",
+      "label": "Max height",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".max_h(px(value))"
+    },
+    {
+      "key": "padding",
+      "label": "Padding",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".p(px(value))"
+    },
+    {
+      "key": "margin",
+      "label": "Margin",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".m(px(value))"
+    },
+    {
+      "key": "gap",
+      "label": "Gap",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".gap(px(value))"
+    },
+    {
+      "key": "flex_direction",
+      "label": "Flex direction",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "col",
+        "row"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_col() / .flex_row()"
+    },
+    {
+      "key": "justify",
+      "label": "Justify content",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "between",
+        "around"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".justify_*()"
+    },
+    {
+      "key": "items",
+      "label": "Align items",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+      ],
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".items_*()"
+    },
+    {
+      "key": "flex_1",
+      "label": "Flex grow (flex_1)",
+      "type": "boolean",
+      "default": false,
+      "group": "Layout",
+      "storage": "attribute",
+      "rust": ".flex_1()"
+    },
+    {
+      "key": "font_size",
+      "label": "Font size",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_size(px(value))"
+    },
+    {
+      "key": "font_family",
+      "label": "Font family",
+      "type": "string",
+      "default": null,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_family(value)"
+    },
+    {
+      "key": "font_weight",
+      "label": "Font weight",
+      "type": "number",
+      "default": null,
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".font_weight(FontWeight(value))"
+    },
+    {
+      "key": "font_style",
+      "label": "Font style",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        "normal",
+        "italic"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".italic() / .not_italic()"
+    },
+    {
+      "key": "text_decoration",
+      "label": "Text decoration",
+      "type": "enum",
+      "default": "none",
+      "options": [
+        "none",
+        "underline",
+        "line_through"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".underline() / .line_through()"
+    },
+    {
+      "key": "text_align",
+      "label": "Text alignment",
+      "type": "enum",
+      "default": "left",
+      "options": [
+        "left",
+        "center",
+        "right"
+      ],
+      "group": "Typography",
+      "storage": "attribute",
+      "rust": ".text_align(...)"
+    },
+    {
+      "key": "text_color",
+      "label": "Text color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".text_color(color)"
+    },
+    {
+      "key": "bg_color",
+      "label": "Background",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".bg(color)"
+    },
+    {
+      "key": "border_width",
+      "label": "Border width",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border(px(value))"
+    },
+    {
+      "key": "border_color",
+      "label": "Border color",
+      "type": "color",
+      "default": null,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".border_color(color)"
+    },
+    {
+      "key": "border_radius",
+      "label": "Border radius",
+      "type": "number",
+      "default": null,
+      "unit": "px",
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".rounded(px(value))"
+    },
+    {
+      "key": "opacity",
+      "label": "Opacity",
+      "type": "number",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".opacity(value)"
+    },
+    {
+      "key": "shadow",
+      "label": "Shadow",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "group": "Style",
+      "storage": "attribute",
+      "rust": ".shadow_*()"
+    },
+    {
+      "key": "color",
+      "label": "Fill color",
+      "type": "color",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "fill"
+    },
+    {
+      "key": "label_axis",
+      "label": "Label axis",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label_axis"
+    },
+    {
+      "key": "value_axis",
+      "label": "Value axis",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "value_axis"
+    },
+    {
+      "key": "grid",
+      "label": "Show grid",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "grid"
+    },
+    {
+      "key": "grid_dashed",
+      "label": "Dashed grid",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "grid_dashed"
+    },
+    {
+      "key": "tick_margin",
+      "label": "Tick margin",
+      "type": "number",
+      "default": 1,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tick_margin"
+    },
+    {
+      "key": "padding_inner",
+      "label": "Inner padding",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "padding_inner"
+    },
+    {
+      "key": "padding_outer",
+      "label": "Outer padding",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "padding_outer"
+    },
+    {
+      "key": "min_length",
+      "label": "Min bar length",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "min_length"
+    },
+    {
+      "key": "interactive",
+      "label": "Interactive",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "interactive"
+    }
+  ],
+  "shortcuts": [],
+  "api_attributes": [
+    {
+      "key": "id",
+      "label": "Name this chart's [`ElementId`], replacing the default taken from the construction site",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Name this chart's [`ElementId`], replacing the default taken from the construction site.  Pass one where a single construction site renders several of these charts as siblings: they share the default id, and with it one hover state and one path cache. The id must be unique among those siblings.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appear",
+      "label": "Draw the data in the first time this chart is painted",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appear",
+      "rust_type": "bool",
+      "description": "Draw the data in the first time this chart is painted. On by default.  The theme sets how long it takes, and the system's reduced-motion setting skips it. Turn it off for a chart that is painted again and again as it scrolls in and out of view, such as one in each row of a long list, where it would draw in every time.",
+      "editor": "readonly"
+    },
+    {
+      "key": "appear_key",
+      "label": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "appear_key",
+      "rust_type": "impl Hash",
+      "description": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows.  Without one the data draws in once, and later data paints in place.",
+      "editor": "readonly"
+    },
+    {
+      "key": "name",
+      "label": "Set the series name shown in the hover tooltip row (e",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "name",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the series name shown in the hover tooltip row (e.g. \"Desktop\").",
+      "editor": "readonly"
+    },
+    {
+      "key": "tooltip_title",
+      "label": "Set the hover tooltip's title for a datum, instead of its band value",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip_title",
+      "rust_type": "impl Fn(&T) -> SharedString + 'static",
+      "description": "Set the hover tooltip's title for a datum, instead of its band value.",
+      "editor": "readonly"
+    },
+    {
+      "key": "tooltip_value",
+      "label": "Set the text of the tooltip row's value; the raw number by default",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip_value",
+      "rust_type": "impl Fn(&T, f64) -> SharedString + 'static",
+      "description": "Set the text of the tooltip row's value; the raw number by default.  The closure receives the datum and the value the row reads.",
+      "editor": "readonly"
+    },
+    {
+      "key": "tooltip_value_color",
+      "label": "Color the tooltip row's value, such as green or red by its sign; the tooltip's text color by default",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip_value_color",
+      "rust_type": "impl Fn(&T, f64) -> H + 'static",
+      "description": "Color the tooltip row's value, such as green or red by its sign; the tooltip's text color by default.  The closure receives the same arguments as [`tooltip_value`](Self::tooltip_value).",
+      "editor": "readonly"
+    },
+    {
+      "key": "fill",
+      "label": "Set a per-datum verbatim fill",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "fill",
+      "rust_type": "impl Fn(&T, Bounds<f32>, Bounds<f32>, BarAlignment) -> Bg + 'static",
+      "description": "Set a per-datum verbatim fill.  The closure receives:  1. the datum, 2. the **bar's bounds** in pixel space, expressed relative to the chart's origin (i.e. the bar's painted rectangle within the chart), 3. the **chart's bounds** in pixel space with origin `(0, 0)` and size equal to the full chart extent, and 4. the bar's [`BarAlignment`] (so callers can branch on orientation, e.g. flip a gradient angle).  Both rectangles share the same coordinate system, so callers can implement arbitrary chart-aware backgrounds — bar-local gradients, chart-wide gradients, patterns, sampled colormaps, etc. — without any help from the library.  Accepts any type convertible to [`Background`]. Setting this clears any previously set [`BarChart::fill_gradient`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "fill_gradient",
+      "label": "Set a per-datum auto-oriented linear gradient fill",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "fill_gradient",
+      "rust_type": "impl Fn(&T, RangeInclusive<f32>, &dyn Fn(f32) -> f32) -> [LinearColorStop; 2] + 'static",
+      "description": "Set a per-datum auto-oriented linear gradient fill.  The closure receives the datum, the chart's full data range (`chart_range`, derived from all data values), and a `chart_to_bar` remap helper that maps a chart-value coordinate to a bar-local gradient position (where `0.0` is the bar's base and `1.0` is its tip).  Use bar-local positions directly for per-bar gradients (every bar looks the same regardless of its value):  ```ignore .fill_gradient(|_, _, _| [ linear_color_stop(c.opacity(0.3), 0.0), linear_color_stop(c, 1.0), ]) ```  Or use `chart_to_bar` to position stops at chart-relative values, so each bar shows the slice of a chart-wide gradient corresponding to its own `[base, value]` span:  ```ignore .fill_gradient(|_, chart_range, chart_to_bar| [ linear_color_stop(c.opacity(0.3), chart_to_bar(*chart_range.start())), linear_color_stop(c,              chart_to_bar(*chart_range.end())), ]) ```  Stop positions returned outside `[0, 1]` are clipped to the bar; the library interpolates colors at the clip points so the on-bar gradient still matches the chart-wide one.  The gradient angle is derived from [`BarAlignment`] so stop-0 is at the base and stop-1 at the tip. Setting this clears any previously set [`BarChart::fill`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "value_tick_count",
+      "label": "Set how many ticks the value axis carries, evenly spaced from the baseline to the far edge with both ends included, which drives both the grid lines and the value-axis tick labels",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "value_tick_count",
+      "rust_type": "usize",
+      "description": "Set how many ticks the value axis carries, evenly spaced from the baseline to the far edge with both ends included, which drives both the grid lines and the value-axis tick labels.  Unlike [`Self::tick_margin`], a stride over the band axis categories, this counts the ticks themselves. Values below 2 are raised to 2.  Default is 5.",
+      "editor": "readonly"
+    },
+    {
+      "key": "value_axis_label_placement",
+      "label": "Set where the value-axis tick labels sit: in a gutter beside the bars, or inside the plot beside their grid lines, which keeps the bars' room",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "outside",
+        "inside"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "value_axis_label_placement",
+      "rust_type": "AxisLabelPlacement",
+      "description": "Set where the value-axis tick labels sit: in a gutter beside the bars, or inside the plot beside their grid lines, which keeps the bars' room.  Default is [`AxisLabelPlacement::Outside`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "value_tick_format",
+      "label": "Set the text of each value-axis tick label from the value at its tick",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "value_tick_format",
+      "rust_type": "impl Fn(f64) -> S + 'static",
+      "description": "Set the text of each value-axis tick label from the value at its tick.  Default is whole numbers bare and the rest to one decimal.",
+      "editor": "readonly"
+    },
+    {
+      "key": "band_count",
+      "label": "Lay the band axis out for `count` bands instead of the data's own length",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "band_count",
+      "rust_type": "usize",
+      "description": "Lay the band axis out for `count` bands instead of the data's own length.  The data takes the leading bands in order and the rest stay empty, so each bar keeps its width and place as the data grows. A `count` below the data's length has no effect.",
+      "editor": "readonly"
+    },
+    {
+      "key": "band_tick_count",
+      "label": "Label `count` of the bands, spread evenly from the first to the last, instead of every `tick_margin`-th",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "band_tick_count",
+      "rust_type": "usize",
+      "description": "Label `count` of the bands, spread evenly from the first to the last, instead of every `tick_margin`-th.  With [`Self::band_count`] set, the labels spread over all the bands, so they keep their places as the data grows; one that falls on an empty band is not drawn yet.",
+      "editor": "readonly"
+    },
+    {
+      "key": "alignment",
+      "label": "Set the bar alignment",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "bottom",
+        "top",
+        "left",
+        "right"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "alignment",
+      "rust_type": "BarAlignment",
+      "description": "Set the bar alignment.  Default is [`BarAlignment::Bottom`].",
+      "editor": "readonly"
+    },
+    {
+      "key": "corner_radii",
+      "label": "Set the corner radii applied to every bar rectangle",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "corner_radii",
+      "rust_type": "impl Into<Corners<Pixels>>",
+      "description": "Set the corner radii applied to every bar rectangle.  Use [`Corners::all`] for uniform rounding, or construct [`Corners`] manually to round only specific corners (e.g. just the tip end of each bar).",
+      "editor": "readonly"
+    },
+    {
+      "key": "max_band_width",
+      "label": "Keep every bar at most `width` wide, so a few bars across a wide chart stay narrow instead of filling their bands",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "max_band_width",
+      "rust_type": "impl Into<Pixels>",
+      "description": "Keep every bar at most `width` wide, so a few bars across a wide chart stay narrow instead of filling their bands.  Default is 30px.",
+      "editor": "readonly"
+    }
+  ],
+  "callbacks": [
+    {
+      "method": "tooltip_content",
+      "description": "Draw the tooltip box's content for a datum yourself, in place of the title and rows, for a layout they cannot express such as a table.  The highlight band and where the box sits stay the chart's, and [`tooltip_title`](Self::tooltip_title), [`tooltip_value`](Self::tooltip_value) and [`tooltip_value_color`](Self::tooltip_value_color) no longer apply."
+    },
+    {
+      "method": "band",
+      "description": "Map each datum to its band-axis value (the categorical/ordinal axis)."
+    },
+    {
+      "method": "value",
+      "description": "Map each datum to its numeric value along the value axis."
+    },
+    {
+      "method": "label",
+      "description": ""
+    },
+    {
+      "method": "label_color",
+      "description": "Color each bar's [`label`](Self::label) text, instead of the theme's foreground for all of them.  Takes a closure per bar, as [`fill`](Self::fill) does, so a label can follow its bar's color."
+    }
+  ]
+}

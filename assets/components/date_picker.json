@@ -3,7 +3,7 @@
   "xml_tag": "DatePicker",
   "category": "Form",
   "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/time/struct.DatePicker.html",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/date_picker/struct.DatePicker.html",
   "constructor": "gpui_kit::component::time::DatePicker",
   "available_in_0_11_0": true,
   "accepts_children": false,

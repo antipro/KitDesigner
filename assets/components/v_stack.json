@@ -3,7 +3,7 @@
   "xml_tag": "VStack",
   "category": "Layout",
   "crate": "gpui-kit@0.11.0 (gpui)",
-  "docs": "https://docs.rs/gpui-kit/0.11.0/gpui_kit/struct.VStack.html",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/fn.v_flex.html",
   "constructor": "gpui_kit::component::v_flex()",
   "available_in_0_11_0": true,
   "accepts_children": true,

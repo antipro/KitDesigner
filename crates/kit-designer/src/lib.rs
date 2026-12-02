@@ -13,7 +13,6 @@ pub mod upgrade;
 
 struct AppWindowRegistry {
     workbench: Option<gpui_kit::WeakEntity<ui::Workbench>>,
-    prefs_window: Option<gpui_kit::AnyWindowHandle>,
     prefs_view: Option<gpui_kit::WeakEntity<ui::prefs::PrefsView>>,
     persist_config: bool,
     recent_files_limit: usize,
@@ -23,7 +22,6 @@ impl Default for AppWindowRegistry {
     fn default() -> Self {
         Self {
             workbench: None,
-            prefs_window: None,
             prefs_view: None,
             persist_config: false,
             recent_files_limit: prefs::DEFAULT_RECENT_FILES_LIMIT,
@@ -139,20 +137,39 @@ pub fn open_about(cx: &mut gpui_kit::App) {
     });
 }
 
+pub fn set_registered_prefs_view(
+    view: Option<gpui_kit::WeakEntity<ui::prefs::PrefsView>>,
+    cx: &mut gpui_kit::App,
+) {
+    cx.default_global::<AppWindowRegistry>().prefs_view = view;
+}
+
 pub fn open_prefs(cx: &mut gpui_kit::App) {
-    let (existing, existing_view, wb, persist) = {
-        let reg = cx.default_global::<AppWindowRegistry>();
-        (
-            reg.prefs_window,
-            reg.prefs_view.clone(),
-            reg.workbench.clone(),
-            reg.persist_config,
-        )
-    };
-    let (handle, view) = ui::prefs::open_prefs_window(existing, existing_view, wb, persist, cx);
-    let reg = cx.default_global::<AppWindowRegistry>();
-    reg.prefs_window = handle;
-    reg.prefs_view = view;
+    cx.defer(move |cx| {
+        let Some(wb) = cx
+            .try_global::<AppWindowRegistry>()
+            .and_then(|reg| reg.workbench.clone())
+            .and_then(|w| w.upgrade())
+        else {
+            return;
+        };
+        for handle in cx.windows() {
+            if let Some(root_win) = handle.downcast::<gpui_kit::component::Root>() {
+                let wb_clone = wb.clone();
+                let updated = root_win.update(cx, |_, window, cx| {
+                    window.activate_window();
+                    window.defer(cx, move |window, cx| {
+                        wb_clone.update(cx, |this, cx| {
+                            this.open_prefs(window, cx);
+                        });
+                    });
+                });
+                if updated.is_ok() {
+                    return;
+                }
+            }
+        }
+    });
 }
 
 pub fn prefs_view(cx: &gpui_kit::App) -> Option<gpui_kit::Entity<ui::prefs::PrefsView>> {
@@ -215,7 +232,7 @@ mod tests {
     fn catalog_loads_all_91_upgraded_0_11_0_specs() {
         let cat = catalog::catalog();
         assert_eq!(cat.api, "gpui-kit 0.11.0");
-        assert_eq!(cat.components.len(), 94);
+        assert_eq!(cat.components.len(), 97);
         assert!(!cat.components.contains_key("Chart"));
         for required in [
             "VStack",
@@ -232,6 +249,10 @@ mod tests {
             "BarChart",
             "AreaChart",
             "PieChart",
+            "Settings",
+            "SettingPage",
+            "SettingGroup",
+            "SettingItem",
         ] {
             assert!(cat.components.contains_key(required), "missing {required}");
         }
@@ -239,6 +260,37 @@ mod tests {
         assert!(cat.components["BarChart"].attributes.iter().any(|a| a.key == "padding_inner"));
         assert!(cat.components["AreaChart"].attributes.iter().any(|a| a.key == "fill"));
         assert!(cat.components["PieChart"].attributes.iter().any(|a| a.key == "inner_radius"));
+        for key in ["value", "label", "icon", "size", "anchor", "featured_colors"] {
+            assert!(
+                cat.components["ColorPicker"].attributes.iter().any(|a| a.key == key),
+                "ColorPicker missing prop {key}"
+            );
+        }
+        for key in [
+            "title",
+            "description",
+            "trigger",
+            "icon",
+            "ok_text",
+            "ok_variant",
+            "cancel_text",
+            "show_cancel",
+            "close_button",
+            "keyboard",
+            "centered",
+            "confirm",
+        ] {
+            assert!(
+                cat.components["AlertDialog"].attributes.iter().any(|a| a.key == key),
+                "AlertDialog missing prop {key}"
+            );
+        }
+        for key in ["title", "description", "status", "progress", "tooltip", "axis"] {
+            assert!(
+                cat.components["Attachment"].attributes.iter().any(|a| a.key == key),
+                "Attachment missing prop {key}"
+            );
+        }
         for (name, spec) in &cat.components {
             assert!(
                 catalog::try_component_icon(name).is_some(),
@@ -1185,6 +1237,78 @@ mod tests {
     }
 
     #[gpui_kit::test]
+    fn workbench_delete_key_deletes_selected_component(cx: &mut TestAppContext) {
+        cx.update(crate::init);
+        let (handle, workbench) = cx.update(|cx| {
+            gpui_kit::open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                        None,
+                        size(px(1400.), px(880.)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                cx,
+                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
+            )
+            .expect("open workbench window")
+        });
+
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
+                let target_uid = wb
+                    .runtime
+                    .document
+                    .find_by_id("env_select")
+                    .expect("env_select exists")
+                    .uid;
+                wb.select_uid(target_uid, window, cx);
+            });
+            window.render_frame(cx);
+        })
+        .unwrap();
+
+        let mut vcx = gpui_kit::VisualTestContext::from_window(handle, cx);
+        vcx.simulate_keystrokes("backspace");
+        assert!(
+            vcx.read(|cx| workbench.read(cx).runtime.document.find_by_id("env_select").is_none()),
+            "Backspace/Delete should delete the selected component"
+        );
+
+        #[cfg(target_os = "macos")]
+        vcx.simulate_keystrokes("cmd-z");
+        #[cfg(not(target_os = "macos"))]
+        vcx.simulate_keystrokes("ctrl-z");
+
+        assert!(
+            vcx.read(|cx| workbench.read(cx).runtime.document.find_by_id("env_select").is_some()),
+            "Undo should restore the deleted component"
+        );
+
+        vcx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| {
+                let target_uid = wb
+                    .runtime
+                    .document
+                    .find_by_id("env_select")
+                    .expect("env_select exists")
+                    .uid;
+                wb.select_uid(target_uid, window, cx);
+            });
+            window.render_frame(cx);
+        })
+        .unwrap();
+
+        vcx.simulate_keystrokes("delete");
+        assert!(
+            vcx.read(|cx| workbench.read(cx).runtime.document.find_by_id("env_select").is_none()),
+            "Forward delete should also delete the selected component"
+        );
+    }
+
+    #[gpui_kit::test]
     fn long_breadcrumb_wraps_inside_canvas_without_overlapping_inspector(cx: &mut TestAppContext) {
         cx.update(crate::init);
         let (handle, workbench) = cx.update(|cx| {
@@ -1771,6 +1895,7 @@ mod tests {
 
     #[gpui_kit::test]
     fn prefs_window_opens_lists_13_languages_and_switches_i18n(cx: &mut TestAppContext) {
+        use gpui_kit::component::WindowExt as _;
         let _lang_guard = lock_i18n_test();
         cx.update(|cx| {
             i18n::set_language(i18n::Language::En);
@@ -1797,15 +1922,27 @@ mod tests {
         })
         .unwrap();
 
-        assert_eq!(cx.windows().len(), 2, "clicking Prefs should open Preferences window");
+        assert_eq!(
+            cx.windows().len(),
+            1,
+            "Preferences should open as a modal dialog inside the workbench window"
+        );
 
         let prefs_view = cx
             .read(|cx| crate::prefs_view(cx))
             .expect("prefs_view should be tracked");
 
-        let prefs_handle = cx.windows()[1];
-        cx.update_window(prefs_handle, |_, window, cx| {
+        // Clicking outside the modal (backdrop / titlebar area) must not dismiss Preferences.
+        let mut vcx = gpui_kit::VisualTestContext::from_window(handle.into(), cx);
+        vcx.simulate_click(gpui_kit::point(px(40.), px(120.)), gpui_kit::Modifiers::default());
+        vcx.simulate_click(gpui_kit::point(px(40.), px(16.)), gpui_kit::Modifiers::default());
+
+        cx.update_window(handle, |_, window, cx| {
             window.render_frame(cx);
+            assert!(
+                window.has_active_dialog(cx),
+                "Preferences modal must remain open when clicking outside"
+            );
             // Click the language Select trigger so the full 13-language popup is exercised in render.
             window.within("prefs-lang-host").click("input", cx);
             window.render_frame(cx);
@@ -1838,10 +1975,6 @@ mod tests {
                 wb.load_sample(include_str!("../../../samples/login_form.gxml"), window, cx);
             });
             window.render_frame(cx);
-        })
-        .unwrap();
-
-        cx.update_window(prefs_handle, |_, window, cx| {
             prefs_view.update(cx, |view, cx| {
                 view.select_language(i18n::Language::En, window, cx);
             });
@@ -1849,11 +1982,13 @@ mod tests {
         })
         .unwrap();
 
-        cx.update_window(handle, |_, _, cx| {
-            workbench.update(cx, |wb, cx| wb.open_prefs(cx));
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| wb.open_prefs(window, cx));
+            window.render_frame(cx);
+            assert!(window.has_active_dialog(cx));
         })
         .unwrap();
-        assert_eq!(cx.windows().len(), 2);
+        assert_eq!(cx.windows().len(), 1);
         cx.update(|_| {
             i18n::set_language(i18n::Language::En);
         });
@@ -2008,12 +2143,17 @@ mod tests {
         })
         .unwrap();
 
-        // Dispatch Prefs from Workbench -> opens Preferences (window 2).
+        // Dispatch Prefs from Workbench -> opens modal Preferences dialog inside Workbench.
         cx.update_window(handle, |_, window, cx| {
             window.dispatch_action(Box::new(ui::workbench::OpenPrefsAction), cx);
         })
         .unwrap();
-        assert_eq!(cx.windows().len(), 2);
+        assert_eq!(cx.windows().len(), 1);
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            window.click("prefs-close", cx);
+        })
+        .unwrap();
     }
 
     #[test]
@@ -2417,16 +2557,15 @@ mod tests {
         })
         .unwrap();
 
-        // Open Preferences window and reduce the recent-files limit to 2 using stepper & setter.
+        // Open Preferences modal dialog and reduce the recent-files limit to 2 using stepper & setter.
         cx.update_window(handle, |_, window, cx| {
             window.click("tb-prefs", cx);
         })
         .unwrap();
-        assert_eq!(cx.windows().len(), 2);
-        let prefs_handle = cx.windows()[1];
+        assert_eq!(cx.windows().len(), 1);
         let prefs_view = cx.read(|cx| crate::prefs_view(cx)).expect("prefs_view tracked");
 
-        cx.update_window(prefs_handle, |_, window, cx| {
+        cx.update_window(handle, |_, window, cx| {
             window.render_frame(cx);
             prefs_view.update(cx, |view, cx| {
                 view.set_persist_on_change(false);
@@ -2445,7 +2584,7 @@ mod tests {
             assert_eq!(wb.recent_files, vec![files[3].clone(), files[2].clone()]);
         });
 
-        cx.update_window(prefs_handle, |_, window, cx| {
+        cx.update_window(handle, |_, window, cx| {
             window.click("prefs-close", cx);
         })
         .unwrap();

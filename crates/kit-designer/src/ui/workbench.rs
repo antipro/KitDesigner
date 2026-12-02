@@ -79,12 +79,15 @@ actions!(
         QuitAction,
         OpenFileDialogAction,
         ClearRecentFilesAction,
-        ExportPngAction
+        ExportPngAction,
+        DeleteSelectedAction
     ]
 );
 
 pub fn bind_keybindings(cx: &mut gpui_kit::App) {
     cx.bind_keys([
+        KeyBinding::new("delete", DeleteSelectedAction, Some(DESIGNER_KEY_CONTEXT)),
+        KeyBinding::new("backspace", DeleteSelectedAction, Some(DESIGNER_KEY_CONTEXT)),
         #[cfg(target_os = "macos")]
         KeyBinding::new("cmd-z", UndoAction, Some(DESIGNER_KEY_CONTEXT)),
         #[cfg(target_os = "macos")]
@@ -170,6 +173,7 @@ pub struct Workbench {
     pub upgrade_status: crate::upgrade::UpgradeStatus,
     upgrade_check_interactive: bool,
     about_dialog_open: Rc<Cell<bool>>,
+    prefs_dialog_open: Rc<Cell<bool>>,
     upgrade_dialog_open: Rc<Cell<bool>>,
     pub last_artboard_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
 }
@@ -292,6 +296,7 @@ impl Workbench {
             upgrade_status: crate::upgrade::UpgradeStatus::Idle,
             upgrade_check_interactive: false,
             about_dialog_open: Rc::new(Cell::new(false)),
+            prefs_dialog_open: Rc::new(Cell::new(false)),
             upgrade_dialog_open: Rc::new(Cell::new(false)),
             last_artboard_bounds: Rc::new(Cell::new(None)),
         }
@@ -1081,9 +1086,17 @@ impl Workbench {
         });
     }
 
-    pub fn open_prefs(&mut self, cx: &mut Context<Self>) {
+    pub fn open_prefs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         crate::set_registered_recent_limit(self.recent_files_limit, cx);
-        crate::open_prefs(cx);
+        if let Some(view) = crate::ui::prefs::open_prefs_dialog(
+            Some(cx.entity().downgrade()),
+            self.persist_config,
+            self.prefs_dialog_open.clone(),
+            window,
+            cx,
+        ) {
+            crate::set_registered_prefs_view(Some(view), cx);
+        }
     }
 
     pub fn copied_attrs(&self) -> Option<&CopiedAttributes> {
@@ -2370,7 +2383,7 @@ impl Render for Workbench {
                     } else {
                         format!("{} (Ctrl+,)", tr("prefs.title"))
                     })
-                    .on_click(cx.listener(|this, _, _, cx| this.open_prefs(cx))),
+                    .on_click(cx.listener(|this, _, window, cx| this.open_prefs(window, cx))),
             )
             .child(
                 Button::new("tb-about")
@@ -2540,6 +2553,12 @@ impl Render for Workbench {
             }))
             .on_action(cx.listener(|this, action: &DeleteNodeAction, window, cx| {
                 this.dispatch_delete(action, window, cx);
+            }))
+            .on_action(cx.listener(|this, _: &DeleteSelectedAction, window, cx| {
+                if !window.has_active_dialog(cx) {
+                    let uid = this.selected_uid;
+                    this.dispatch_delete(&DeleteNodeAction { uid }, window, cx);
+                }
             }))
             .on_action(cx.listener(|this, action: &DuplicateNodeAction, window, cx| {
                 this.dispatch_duplicate(action, window, cx);

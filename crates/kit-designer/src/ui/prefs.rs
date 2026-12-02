@@ -6,8 +6,10 @@ use crate::i18n::{Language, current_language, set_language, tr};
 use crate::prefs::{MAX_RECENT_FILES_LIMIT, load_recent_files_limit, save_language, save_recent_files_limit};
 use crate::ui::Workbench;
 use gpui_kit::component::{
-    ActiveTheme as _, IconName, IndexPath, Sizable as _, StyledExt as _, TitleBar, h_flex, v_flex,
+    ActiveTheme as _, IconName, IndexPath, Sizable as _, StyledExt as _, TitleBar,
+    WindowExt as _, h_flex, v_flex,
     button::{Button, ButtonVariants as _},
+    dialog::{DialogClose, DialogFooter},
     input::{Input, InputEvent, InputState},
     select::{Select, SelectEvent, SelectItem, SelectState},
     tag::Tag,
@@ -47,6 +49,7 @@ pub struct PrefsView {
     assoc_status: AssocStatus,
     assoc_message: Option<String>,
     persist_on_change: bool,
+    in_dialog: bool,
 }
 
 impl PrefsView {
@@ -128,6 +131,7 @@ impl PrefsView {
             assoc_status: check_gxml_association(),
             assoc_message: None,
             persist_on_change,
+            in_dialog: false,
         }
     }
 
@@ -229,6 +233,187 @@ impl Render for PrefsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let is_registered = self.assoc_status.is_registered();
 
+        let body = v_flex()
+            .gap_4()
+            .child(
+                v_flex()
+                    .gap_2()
+                    .child(
+                        div()
+                            .text_xs()
+                            .font_semibold()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(tr("prefs.lang.section")),
+                    )
+                    .child(
+                        h_flex()
+                            .w_full()
+                            .justify_between()
+                            .items_center()
+                            .gap_3()
+                            .child(div().text_sm().child(tr("prefs.lang.label")))
+                            .child(
+                                div().id("prefs-lang-host").w(px(220.)).child(
+                                    Select::new(&self.lang_select)
+                                        .id("prefs-lang-select")
+                                        .small()
+                                        .menu_max_h(px(400.)),
+                                ),
+                            ),
+                    ),
+            )
+            .child(
+                v_flex()
+                    .gap_2()
+                    .p_3()
+                    .rounded(cx.theme().radius_lg)
+                    .border_1()
+                    .border_color(cx.theme().border)
+                    .bg(cx.theme().secondary.opacity(0.35))
+                    .child(
+                        div()
+                            .text_xs()
+                            .font_semibold()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(tr("prefs.recent.section")),
+                    )
+                    .child(
+                        h_flex()
+                            .w_full()
+                            .justify_between()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                h_flex()
+                                    .gap_2()
+                                    .items_center()
+                                    .child(div().text_sm().child(tr("prefs.recent.limit_label")))
+                                    .child(
+                                        div()
+                                            .text_xs()
+                                            .text_color(cx.theme().muted_foreground)
+                                            .child(format!("(0–{MAX_RECENT_FILES_LIMIT})")),
+                                    ),
+                            )
+                            .child(
+                                h_flex()
+                                    .gap_1()
+                                    .items_center()
+                                    .child(
+                                        Button::new("prefs-recent-dec")
+                                            .outline()
+                                            .small()
+                                            .icon(IconName::Minus)
+                                            .on_click(cx.listener(|this, _, window, cx| {
+                                                let next = this.recent_limit.saturating_sub(1);
+                                                this.apply_recent_limit(next, true, window, cx);
+                                            })),
+                                    )
+                                    .child(
+                                        div()
+                                            .w(px(64.))
+                                            .child(Input::new(&self.recent_limit_input).small()),
+                                    )
+                                    .child(
+                                        Button::new("prefs-recent-inc")
+                                            .outline()
+                                            .small()
+                                            .icon(IconName::Plus)
+                                            .on_click(cx.listener(|this, _, window, cx| {
+                                                let next = (this.recent_limit + 1).min(MAX_RECENT_FILES_LIMIT);
+                                                this.apply_recent_limit(next, true, window, cx);
+                                            })),
+                                    ),
+                            ),
+                    ),
+            )
+            .child(
+                v_flex()
+                    .gap_2p5()
+                    .p_3()
+                    .rounded(cx.theme().radius_lg)
+                    .border_1()
+                    .border_color(cx.theme().border)
+                    .bg(cx.theme().secondary.opacity(0.35))
+                    .child(
+                        h_flex()
+                            .justify_between()
+                            .items_center()
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .font_semibold()
+                                    .text_color(cx.theme().muted_foreground)
+                                    .child(tr("prefs.assoc.section")),
+                            )
+                            .child(if is_registered {
+                                Tag::success().xsmall().child(tr("prefs.assoc.registered"))
+                            } else {
+                                Tag::secondary().xsmall().child(tr("prefs.assoc.not_registered"))
+                            }),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(tr("prefs.assoc.desc")),
+                    )
+                    .child(
+                        h_flex()
+                            .justify_between()
+                            .text_xs()
+                            .child(
+                                div()
+                                    .text_color(cx.theme().muted_foreground)
+                                    .child(platform_label()),
+                            )
+                            .child(
+                                div().font_semibold().child(
+                                    if let AssocStatus::Registered(p) = &self.assoc_status {
+                                        p.clone()
+                                    } else {
+                                        String::new()
+                                    },
+                                ),
+                            ),
+                    )
+                    .when_some(self.assoc_message.as_ref(), |this, msg| {
+                        this.child(
+                            div()
+                                .text_xs()
+                                .text_color(cx.theme().primary)
+                                .child(msg.clone()),
+                        )
+                    })
+                    .child(
+                        h_flex()
+                            .gap_2()
+                            .pt_1()
+                            .child(
+                                Button::new("prefs-register-gxml")
+                                    .primary()
+                                    .small()
+                                    .label(tr("prefs.assoc.register_btn"))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.handle_register(cx);
+                                    })),
+                            )
+                            .child(
+                                Button::new("prefs-unregister-gxml")
+                                    .outline()
+                                    .small()
+                                    .label(tr("prefs.assoc.unregister_btn"))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.handle_unregister(cx);
+                                    })),
+                            ),
+                    ),
+            );
+
+        if self.in_dialog {
+            return v_flex().id("prefs-dialog-body").w_full().child(body).into_any_element();
+        }
+
         v_flex()
             .id("prefs-window-root")
             .size_full()
@@ -250,182 +435,7 @@ impl Render for PrefsView {
                     .p_5()
                     .gap_5()
                     .justify_between()
-                    .child(
-                        v_flex()
-                            .gap_4()
-                            .child(
-                                v_flex()
-                                    .gap_2()
-                                    .child(
-                                        div()
-                                            .text_xs()
-                                            .font_semibold()
-                                            .text_color(cx.theme().muted_foreground)
-                                            .child(tr("prefs.lang.section")),
-                                    )
-                                    .child(
-                                        h_flex()
-                                            .w_full()
-                                            .justify_between()
-                                            .items_center()
-                                            .gap_3()
-                                            .child(div().text_sm().child(tr("prefs.lang.label")))
-                                            .child(
-                                                div().id("prefs-lang-host").w(px(220.)).child(
-                                                    Select::new(&self.lang_select)
-                                                        .id("prefs-lang-select")
-                                                        .small()
-                                                        .menu_max_h(px(400.)),
-                                                ),
-                                            ),
-                                    ),
-                            )
-                            .child(
-                                v_flex()
-                                    .gap_2()
-                                    .p_3()
-                                    .rounded(cx.theme().radius_lg)
-                                    .border_1()
-                                    .border_color(cx.theme().border)
-                                    .bg(cx.theme().secondary.opacity(0.35))
-                                    .child(
-                                        div()
-                                            .text_xs()
-                                            .font_semibold()
-                                            .text_color(cx.theme().muted_foreground)
-                                            .child(tr("prefs.recent.section")),
-                                    )
-                                    .child(
-                                        h_flex()
-                                            .w_full()
-                                            .justify_between()
-                                            .items_center()
-                                            .gap_3()
-                                            .child(
-                                                h_flex()
-                                                    .gap_2()
-                                                    .items_center()
-                                                    .child(div().text_sm().child(tr("prefs.recent.limit_label")))
-                                                    .child(
-                                                        div()
-                                                            .text_xs()
-                                                            .text_color(cx.theme().muted_foreground)
-                                                            .child(format!("(0–{MAX_RECENT_FILES_LIMIT})")),
-                                                    ),
-                                            )
-                                            .child(
-                                                h_flex()
-                                                    .gap_1()
-                                                    .items_center()
-                                                    .child(
-                                                        Button::new("prefs-recent-dec")
-                                                            .outline()
-                                                            .small()
-                                                            .icon(IconName::Minus)
-                                                            .on_click(cx.listener(|this, _, window, cx| {
-                                                                let next = this.recent_limit.saturating_sub(1);
-                                                                this.apply_recent_limit(next, true, window, cx);
-                                                            })),
-                                                    )
-                                                    .child(
-                                                        div()
-                                                            .w(px(64.))
-                                                            .child(Input::new(&self.recent_limit_input).small()),
-                                                    )
-                                                    .child(
-                                                        Button::new("prefs-recent-inc")
-                                                            .outline()
-                                                            .small()
-                                                            .icon(IconName::Plus)
-                                                            .on_click(cx.listener(|this, _, window, cx| {
-                                                                let next = (this.recent_limit + 1).min(MAX_RECENT_FILES_LIMIT);
-                                                                this.apply_recent_limit(next, true, window, cx);
-                                                            })),
-                                                    ),
-                                            ),
-                                    ),
-                            )
-                            .child(
-                                v_flex()
-                                    .gap_2p5()
-                                    .p_3()
-                                    .rounded(cx.theme().radius_lg)
-                                    .border_1()
-                                    .border_color(cx.theme().border)
-                                    .bg(cx.theme().secondary.opacity(0.35))
-                                    .child(
-                                        h_flex()
-                                            .justify_between()
-                                            .items_center()
-                                            .child(
-                                                div()
-                                                    .text_xs()
-                                                    .font_semibold()
-                                                    .text_color(cx.theme().muted_foreground)
-                                                    .child(tr("prefs.assoc.section")),
-                                            )
-                                            .child(if is_registered {
-                                                Tag::success().xsmall().child(tr("prefs.assoc.registered"))
-                                            } else {
-                                                Tag::secondary().xsmall().child(tr("prefs.assoc.not_registered"))
-                                            }),
-                                    )
-                                    .child(
-                                        div()
-                                            .text_xs()
-                                            .text_color(cx.theme().muted_foreground)
-                                            .child(tr("prefs.assoc.desc")),
-                                    )
-                                    .child(
-                                        h_flex()
-                                            .justify_between()
-                                            .text_xs()
-                                            .child(
-                                                div()
-                                                    .text_color(cx.theme().muted_foreground)
-                                                    .child(platform_label()),
-                                            )
-                                            .child(
-                                                div().font_semibold().child(if let AssocStatus::Registered(p) = &self.assoc_status {
-                                                    p.clone()
-                                                } else {
-                                                    String::new()
-                                                }),
-                                            ),
-                                    )
-                                    .when_some(self.assoc_message.as_ref(), |this, msg| {
-                                        this.child(
-                                            div()
-                                                .text_xs()
-                                                .text_color(cx.theme().primary)
-                                                .child(msg.clone()),
-                                        )
-                                    })
-                                    .child(
-                                        h_flex()
-                                            .gap_2()
-                                            .pt_1()
-                                            .child(
-                                                Button::new("prefs-register-gxml")
-                                                    .primary()
-                                                    .small()
-                                                    .label(tr("prefs.assoc.register_btn"))
-                                                    .on_click(cx.listener(|this, _, _, cx| {
-                                                        this.handle_register(cx);
-                                                    })),
-                                            )
-                                            .child(
-                                                Button::new("prefs-unregister-gxml")
-                                                    .outline()
-                                                    .small()
-                                                    .label(tr("prefs.assoc.unregister_btn"))
-                                                    .on_click(cx.listener(|this, _, _, cx| {
-                                                        this.handle_unregister(cx);
-                                                    })),
-                                            ),
-                                    ),
-                            ),
-                    )
+                    .child(body)
                     .child(
                         h_flex().w_full().justify_end().child(
                             Button::new("prefs-close")
@@ -438,7 +448,53 @@ impl Render for PrefsView {
                         ),
                     ),
             )
+            .into_any_element()
     }
+}
+
+/// Opens the Preferences modal dialog on the given workbench window.
+pub fn open_prefs_dialog(
+    workbench: Option<WeakEntity<Workbench>>,
+    persist_on_change: bool,
+    prefs_open: std::rc::Rc<std::cell::Cell<bool>>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<WeakEntity<PrefsView>> {
+    if prefs_open.get() {
+        return None;
+    }
+    prefs_open.set(true);
+    let prefs_open_close = prefs_open.clone();
+    let prefs_entity = cx.new(|cx| {
+        let mut view = PrefsView::new(workbench, persist_on_change, window, cx);
+        view.in_dialog = true;
+        view
+    });
+    let weak = prefs_entity.downgrade();
+
+    window.open_dialog(cx, move |dialog, _, _| {
+        let prefs_open_for_close = prefs_open_close.clone();
+        dialog
+            .title(tr("prefs.title"))
+            .width(px(540.))
+            .overlay_closable(false)
+            .on_close(move |_, _, _| {
+                prefs_open_for_close.set(false);
+            })
+            .child(prefs_entity.clone())
+            .footer(
+                DialogFooter::new().child(
+                    DialogClose::new().child(
+                        Button::new("prefs-close")
+                            .primary()
+                            .small()
+                            .label(tr("common.close")),
+                    ),
+                ),
+            )
+    });
+
+    Some(weak)
 }
 
 pub fn open_prefs_window(

@@ -11,13 +11,33 @@ from __future__ import annotations
 import json
 import os
 import re
+import tarfile
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CARGO_HOME = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
+CRATES_CACHE = ROOT / ".cache/crates-io"
 COMPONENT_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-component-0.11.0/src"))
 BASE_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-base-0.11.0/src"))
 ASSETS_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-kit-assets-0.11.0"))
+
+
+def fetch_crate_src(crate_name: str, version: str = "0.11.0") -> Path:
+    dest_root = CRATES_CACHE / f"{crate_name}-{version}"
+    src_dir = dest_root / "src"
+    if src_dir.exists():
+        return src_dir
+    CRATES_CACHE.mkdir(parents=True, exist_ok=True)
+    url = f"https://crates.io/api/v1/crates/{crate_name}/{version}/download"
+    req = urllib.request.Request(url, headers={"User-Agent": "KitDesigner-SpecGen/1.0"})
+    archive_path = CRATES_CACHE / f"{crate_name}-{version}.crate"
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        archive_path.write_bytes(resp.read())
+    with tarfile.open(archive_path, "r:gz") as tf:
+        tf.extractall(CRATES_CACHE)
+    return src_dir
+
 
 COMPONENT_SRC = (
     COMPONENT_CANDIDATES[0]
@@ -129,12 +149,18 @@ GROUPS = {
         "List",
         "Tree",
         "TextView",
-        "Chart",
+        "LineChart",
+        "BarChart",
+        "AreaChart",
+        "PieChart",
         "Carousel",
         "Command",
         "Diff",
         "Dock",
         "Settings",
+        "SettingPage",
+        "SettingGroup",
+        "SettingItem",
         "Questionnaire",
         "VirtualList",
     ],
@@ -190,10 +216,16 @@ ALIASES = {
     "VirtualList": ("virtual_list.rs", "VirtualList"),
     "Command": ("command/command.rs", "Command"),
     "Settings": ("setting/settings.rs", "Settings"),
+    "SettingPage": ("setting/page.rs", "SettingPage"),
+    "SettingGroup": ("setting/group.rs", "SettingGroup"),
+    "SettingItem": ("setting/item.rs", "SettingItem"),
     "Menu": ("menu/popup_menu.rs", "PopupMenu"),
     "List": ("list/list.rs", "List"),
     "Tree": ("tree.rs", "Tree"),
-    "Chart": ("chart/line_chart.rs", "LineChart"),
+    "LineChart": ("chart/line_chart.rs", "LineChart"),
+    "BarChart": ("chart/bar_chart.rs", "BarChart"),
+    "AreaChart": ("chart/area_chart.rs", "AreaChart"),
+    "PieChart": ("chart/pie_chart.rs", "PieChart"),
     "Carousel": ("carousel/carousel.rs", "Carousel"),
     "TextView": ("text/compat.rs", "TextView"),
     "ShimmerText": ("shimmer.rs", "ShimmerText"),
@@ -248,6 +280,13 @@ CONTAINERS = {
     "Root",
     "Theme",
     "Carousel",
+    "LineChart",
+    "BarChart",
+    "AreaChart",
+    "PieChart",
+    "Settings",
+    "SettingPage",
+    "SettingGroup",
 }
 
 CHILD_TAGS = {
@@ -275,6 +314,13 @@ CHILD_TAGS = {
     "HoverCard": ["Trigger", "Content"],
     "Collapsible": ["Trigger", "Content"],
     "StatusBar": ["Left", "Right"],
+    "LineChart": ["Point"],
+    "BarChart": ["Point"],
+    "AreaChart": ["Point"],
+    "PieChart": ["Point"],
+    "Settings": ["SettingPage"],
+    "SettingPage": ["SettingGroup"],
+    "SettingGroup": ["SettingItem"],
 }
 
 RETAINED_STATE = {
@@ -657,6 +703,103 @@ SPECIAL_ATTRIBUTES = {
         {"key": "collapsed", "label": "Collapsed", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".collapsed(value)"},
         {"key": "collapsible", "label": "Collapsible", "type": "boolean", "default": True, "group": "Behavior", "storage": "attribute", "rust": ".collapsible(value)"},
     ],
+    "LineChart": [
+        {"key": "color", "label": "Stroke color", "type": "color", "default": None, "group": "Component", "storage": "attribute", "rust_method": "stroke"},
+        {"key": "curve", "label": "Curve", "type": "enum", "default": "linear", "options": ["linear", "natural", "step_after"], "group": "Component", "storage": "attribute", "rust_method": "curve"},
+        {"key": "dot", "label": "Show dots", "type": "boolean", "default": False, "group": "Component", "storage": "attribute", "rust_method": "dot"},
+        {"key": "x_axis", "label": "X axis", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "x_axis"},
+        {"key": "y_axis", "label": "Y axis", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "y_axis"},
+        {"key": "grid", "label": "Show grid", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "grid"},
+        {"key": "grid_dashed", "label": "Dashed grid", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "grid_dashed"},
+        {"key": "tick_margin", "label": "Tick margin", "type": "number", "default": 1, "group": "Component", "storage": "attribute", "rust_method": "tick_margin"},
+        {"key": "interactive", "label": "Interactive", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "interactive"},
+    ],
+    "BarChart": [
+        {"key": "color", "label": "Fill color", "type": "color", "default": None, "group": "Component", "storage": "attribute", "rust_method": "fill"},
+        {"key": "label_axis", "label": "Label axis", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "label_axis"},
+        {"key": "value_axis", "label": "Value axis", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "value_axis"},
+        {"key": "grid", "label": "Show grid", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "grid"},
+        {"key": "grid_dashed", "label": "Dashed grid", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "grid_dashed"},
+        {"key": "tick_margin", "label": "Tick margin", "type": "number", "default": 1, "group": "Component", "storage": "attribute", "rust_method": "tick_margin"},
+        {"key": "padding_inner", "label": "Inner padding", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "padding_inner"},
+        {"key": "padding_outer", "label": "Outer padding", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "padding_outer"},
+        {"key": "min_length", "label": "Min bar length", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "min_length"},
+        {"key": "interactive", "label": "Interactive", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "interactive"},
+    ],
+    "AreaChart": [
+        {"key": "color", "label": "Stroke color", "type": "color", "default": None, "group": "Component", "storage": "attribute", "rust_method": "stroke"},
+        {"key": "fill", "label": "Fill color", "type": "color", "default": None, "group": "Component", "storage": "attribute", "rust_method": "fill"},
+        {"key": "curve", "label": "Curve", "type": "enum", "default": "linear", "options": ["linear", "natural", "step_after"], "group": "Component", "storage": "attribute", "rust_method": "curve"},
+        {"key": "x_axis", "label": "X axis", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "x_axis"},
+        {"key": "y_axis", "label": "Y axis", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "y_axis"},
+        {"key": "grid", "label": "Show grid", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "grid"},
+        {"key": "grid_dashed", "label": "Dashed grid", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "grid_dashed"},
+        {"key": "tick_margin", "label": "Tick margin", "type": "number", "default": 1, "group": "Component", "storage": "attribute", "rust_method": "tick_margin"},
+        {"key": "interactive", "label": "Interactive", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "interactive"},
+    ],
+    "PieChart": [
+        {"key": "color", "label": "Slice color", "type": "color", "default": None, "group": "Component", "storage": "attribute", "rust_method": "color"},
+        {"key": "inner_radius", "label": "Inner radius", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "inner_radius"},
+        {"key": "outer_radius", "label": "Outer radius", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "outer_radius"},
+        {"key": "pad_angle", "label": "Pad angle", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "pad_angle"},
+        {"key": "label_gap", "label": "Label gap", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "label_gap"},
+        {"key": "interactive", "label": "Interactive", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "interactive"},
+    ],
+    "ColorPicker": [
+        {"key": "value", "label": "Value", "type": "color", "default": None, "group": "Component", "storage": "attribute", "rust_method": "default_value"},
+        {"key": "label", "label": "Label", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "label"},
+        {"key": "icon", "label": "Icon", "type": "icon", "default": None, "group": "Component", "storage": "attribute", "rust_method": "icon"},
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Component", "storage": "attribute", "rust_method": "with_size"},
+        {"key": "anchor", "label": "Anchor", "type": "enum", "default": "top_left", "options": ["top_left", "top_right", "bottom_left", "bottom_right"], "group": "Component", "storage": "attribute", "rust_method": "anchor"},
+        {"key": "featured_colors", "label": "Featured colors", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "featured_colors"},
+    ],
+    "AlertDialog": [
+        {"key": "title", "label": "Title", "type": "string", "default": "Are you sure?", "group": "Component", "storage": "attribute", "rust_method": "title"},
+        {"key": "description", "label": "Description", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "description"},
+        {"key": "trigger", "label": "Trigger label", "type": "string", "default": "Delete…", "group": "Component", "storage": "attribute", "rust_method": "trigger"},
+        {"key": "icon", "label": "Icon", "type": "icon", "default": None, "group": "Component", "storage": "attribute", "rust_method": "icon"},
+        {"key": "ok_text", "label": "OK text", "type": "string", "default": "OK", "group": "Component", "storage": "attribute", "rust_method": "ok_text"},
+        {"key": "ok_variant", "label": "OK variant", "type": "enum", "default": "primary", "options": ["primary", "secondary", "danger", "warning", "success", "info", "ghost", "link", "text"], "group": "Component", "storage": "attribute", "rust_method": "ok_variant"},
+        {"key": "cancel_text", "label": "Cancel text", "type": "string", "default": "Cancel", "group": "Component", "storage": "attribute", "rust_method": "cancel_text"},
+        {"key": "show_cancel", "label": "Show cancel", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "show_cancel"},
+        {"key": "close_button", "label": "Close button", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "close_button"},
+        {"key": "keyboard", "label": "Escape to close", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "keyboard"},
+        {"key": "centered", "label": "Centered", "type": "boolean", "default": False, "group": "Component", "storage": "attribute", "rust_method": "centered"},
+        {"key": "confirm", "label": "Confirm mode", "type": "boolean", "default": False, "group": "Component", "storage": "attribute", "rust_method": "confirm"},
+    ],
+    "Attachment": [
+        {"key": "title", "label": "Title", "type": "string", "default": "design.gxml", "group": "Component", "storage": "attribute", "rust_method": "content"},
+        {"key": "description", "label": "Description", "type": "string", "default": "4.2 KB", "group": "Component", "storage": "attribute", "rust_method": "content"},
+        {"key": "status", "label": "Status", "type": "enum", "default": "complete", "options": ["pending", "uploading", "processing", "complete", "failed"], "group": "Component", "storage": "attribute", "rust_method": "status"},
+        {"key": "progress", "label": "Progress", "type": "number", "default": None, "group": "Component", "storage": "attribute", "rust_method": "progress"},
+        {"key": "tooltip", "label": "Tooltip", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "tooltip"},
+        {"key": "axis", "label": "Axis", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Component", "storage": "attribute", "rust_method": "axis"},
+    ],
+    "Settings": [
+        {"key": "sidebar_width", "label": "Sidebar width", "type": "number", "default": 220, "group": "Component", "storage": "attribute", "rust_method": "sidebar_width"},
+        {"key": "group_variant", "label": "Group variant", "type": "enum", "default": "outline", "options": ["normal", "outline", "fill"], "group": "Component", "storage": "attribute", "rust_method": "with_group_variant"},
+    ],
+    "SettingPage": [
+        {"key": "title", "label": "Title", "type": "string", "default": "General", "group": "Component", "storage": "attribute", "rust_method": "title"},
+        {"key": "description", "label": "Description", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "description"},
+        {"key": "icon", "label": "Icon", "type": "icon", "default": None, "group": "Component", "storage": "attribute", "rust_method": "icon"},
+        {"key": "default_open", "label": "Default open", "type": "boolean", "default": False, "group": "Component", "storage": "attribute", "rust_method": "default_open"},
+        {"key": "resettable", "label": "Resettable", "type": "boolean", "default": True, "group": "Component", "storage": "attribute", "rust_method": "resettable"},
+    ],
+    "SettingGroup": [
+        {"key": "title", "label": "Title", "type": "string", "default": "General", "group": "Component", "storage": "attribute", "rust_method": "title"},
+        {"key": "description", "label": "Description", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "description"},
+        {"key": "variant", "label": "Variant", "type": "enum", "default": None, "options": ["normal", "outline", "fill"], "group": "Component", "storage": "attribute", "rust_method": "variant"},
+    ],
+    "SettingItem": [
+        {"key": "title", "label": "Title", "type": "string", "default": "Option", "group": "Component", "storage": "attribute", "rust_method": "title"},
+        {"key": "description", "label": "Description", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "description"},
+        {"key": "kind", "label": "Field kind", "type": "enum", "default": "switch", "options": ["switch", "checkbox", "input", "number", "dropdown"], "group": "Component", "storage": "attribute", "rust_method": "field"},
+        {"key": "value", "label": "Value", "type": "string", "default": "true", "group": "Component", "storage": "attribute", "rust_method": "value"},
+        {"key": "options", "label": "Dropdown options", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "options"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Component", "storage": "attribute", "rust_method": "disabled"},
+        {"key": "layout", "label": "Layout", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Component", "storage": "attribute", "rust_method": "layout"},
+    ],
 }
 
 
@@ -819,6 +962,18 @@ def extract_api(path: str, type_name: str, sources: dict[str, str], enums: dict[
     return methods, callbacks
 
 
+DOCS_URL_OVERRIDES = {
+    "VStack": "https://docs.rs/gpui-component/0.11.0/gpui_component/fn.v_flex.html",
+    "HStack": "https://docs.rs/gpui-component/0.11.0/gpui_component/fn.h_flex.html",
+    "Root": "https://docs.rs/gpui-component/0.11.0/gpui_component/struct.Root.html",
+    "ButtonIcon": "https://docs.rs/gpui-component/0.11.0/gpui_component/button/struct.Button.html#method.icon",
+    "Image": "https://docs.rs/gpui-kit/0.11.0/gpui_kit/fn.img.html",
+    "DatePicker": "https://docs.rs/gpui-component/0.11.0/gpui_component/date_picker/struct.DatePicker.html",
+    "TimeField": "https://docs.rs/gpui-component/0.11.0/gpui_component/time_field/struct.TimeField.html",
+    "Calendar": "https://docs.rs/gpui-component/0.11.0/gpui_component/calendar/struct.Calendar.html",
+}
+
+
 def normalize_component(name: str, category: str, sources: dict[str, str], structs: dict[str, str], enums: dict[str, list[str]]):
     path, rust_type = ALIASES.get(name, (structs.get(name, ""), name))
     crate_component = bool(
@@ -863,6 +1018,8 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
             docs_url = f"https://docs.rs/gpui-component/0.11.0/gpui_component/{name.lower()}/struct.{rust_type}.html"
             constructor = f"gpui_kit::component::{name}"
 
+    docs_url = DOCS_URL_OVERRIDES.get(name, docs_url)
+
     all_attributes = [dict(item) for item in COMMON] + curated
     deduped = []
     seen = set()
@@ -890,17 +1047,17 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
 
 
 def main():
-    if not COMPONENT_SRC.exists():
-        raise SystemExit(f"gpui-component 0.11.0 source not found at {COMPONENT_SRC}")
+    comp_src = COMPONENT_SRC if COMPONENT_SRC.exists() else fetch_crate_src("gpui-component")
+    base_src = BASE_SRC if BASE_SRC.exists() else fetch_crate_src("gpui-base")
     sources: dict[str, str] = {}
-    for root in (BASE_SRC, COMPONENT_SRC):
+    for root in (base_src, comp_src):
         if root.exists():
             for path in root.rglob("*.rs"):
                 rel = path.relative_to(root).as_posix()
                 sources.setdefault(rel, path.read_text(encoding="utf-8"))
     # Prefer gpui-component sources over gpui-base for matching relative paths
-    for path in COMPONENT_SRC.rglob("*.rs"):
-        rel = path.relative_to(COMPONENT_SRC).as_posix()
+    for path in comp_src.rglob("*.rs"):
+        rel = path.relative_to(comp_src).as_posix()
         sources[rel] = path.read_text(encoding="utf-8")
 
     structs = {}

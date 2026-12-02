@@ -3,7 +3,7 @@
   "xml_tag": "Root",
   "category": "Layout",
   "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/root/struct.Root.html",
+  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/struct.Root.html",
   "constructor": "gpui_kit::component::Root",
   "available_in_0_11_0": true,
   "accepts_children": true,

@@ -50,6 +50,9 @@ pub fn is_known_gxml_tag(canonical_tag: &str, catalog: &ComponentCatalog) -> boo
             | "TabItem"
             | "TabPanel"
             | "Panel"
+            | "SettingPage"
+            | "SettingGroup"
+            | "SettingItem"
     )
 }
 

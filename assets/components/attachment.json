@@ -296,6 +296,71 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".shadow_*()"
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "string",
+      "default": "design.gxml",
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content"
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "type": "string",
+      "default": "4.2 KB",
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "content"
+    },
+    {
+      "key": "status",
+      "label": "Status",
+      "type": "enum",
+      "default": "complete",
+      "options": [
+        "pending",
+        "uploading",
+        "processing",
+        "complete",
+        "failed"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "status"
+    },
+    {
+      "key": "progress",
+      "label": "Progress",
+      "type": "number",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "progress"
+    },
+    {
+      "key": "tooltip",
+      "label": "Tooltip",
+      "type": "string",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "tooltip"
+    },
+    {
+      "key": "axis",
+      "label": "Axis",
+      "type": "enum",
+      "default": "horizontal",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "axis"
     }
   ],
   "shortcuts": [],
@@ -311,64 +376,6 @@
       "rust_method": "id",
       "rust_type": "impl Into<ElementId>",
       "description": "Set a stable identity for the built-in controls: the whole-card click layer, the remove control, and the retry control.",
-      "editor": "readonly"
-    },
-    {
-      "key": "progress",
-      "label": "Report upload progress as a percentage from 0 to 100",
-      "type": "number",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "progress",
-      "rust_type": "f32",
-      "description": "Report upload progress as a percentage from 0 to 100.  While [`AttachmentStatus::Uploading`], the media shows a progress ring instead of the spinner, a horizontal card draws a thin bar along its bottom edge, and a typed description gains the percentage.",
-      "editor": "readonly"
-    },
-    {
-      "key": "tooltip",
-      "label": "Show a tooltip while the card is hovered, e",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "tooltip",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Show a tooltip while the card is hovered, e.g. the reason an upload failed. It takes effect only together with [`Self::id`].",
-      "editor": "readonly"
-    },
-    {
-      "key": "status",
-      "label": "Set the attachment lifecycle status",
-      "type": "enum",
-      "default": null,
-      "options": [
-        "pending",
-        "uploading",
-        "processing",
-        "failed",
-        "complete"
-      ],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "status",
-      "rust_type": "AttachmentStatus",
-      "description": "Set the attachment lifecycle status.",
-      "editor": "readonly"
-    },
-    {
-      "key": "axis",
-      "label": "Set the attachment layout axis",
-      "type": "enum_or_custom",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "axis",
-      "rust_type": "Axis",
-      "description": "Set the attachment layout axis.",
       "editor": "readonly"
     },
     {

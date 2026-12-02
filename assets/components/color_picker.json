@@ -296,49 +296,76 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".shadow_*()"
+    },
+    {
+      "key": "value",
+      "label": "Value",
+      "type": "color",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "default_value"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "string",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "label"
+    },
+    {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "icon"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_size"
+    },
+    {
+      "key": "anchor",
+      "label": "Anchor",
+      "type": "enum",
+      "default": "top_left",
+      "options": [
+        "top_left",
+        "top_right",
+        "bottom_left",
+        "bottom_right"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "anchor"
+    },
+    {
+      "key": "featured_colors",
+      "label": "Featured colors",
+      "type": "string",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "featured_colors"
     }
   ],
   "shortcuts": [],
   "api_attributes": [
-    {
-      "key": "featured_colors",
-      "label": "Set the featured colors to be displayed in the color picker",
-      "type": "color",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "featured_colors",
-      "rust_type": "Vec<Hsla>",
-      "description": "Set the featured colors to be displayed in the color picker.  This is used to display a set of colors that the user can quickly select from, for example provided user's last used colors.",
-      "editor": "readonly"
-    },
-    {
-      "key": "icon",
-      "label": "Set the icon to the color picker button",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "icon",
-      "rust_type": "impl Into<Icon>",
-      "description": "Set the icon to the color picker button.  If this is set the color picker button will display the icon. Else it will display the square color of the current value.",
-      "editor": "readonly"
-    },
-    {
-      "key": "label",
-      "label": "Set the label to be displayed above the color picker",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "label",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Set the label to be displayed above the color picker.  Default is `None`.",
-      "editor": "readonly"
-    },
     {
       "key": "accessibility_label",
       "label": "Set the name a screen reader announces, when the visible label is not it",
@@ -350,19 +377,6 @@
       "rust_method": "accessibility_label",
       "rust_type": "impl Into<SharedString>",
       "description": "Set the name a screen reader announces, when the visible label is not it.  A color picker's name comes from its [`label`](Self::label) by default. Setting this replaces the announced name without changing the visible label.",
-      "editor": "readonly"
-    },
-    {
-      "key": "anchor",
-      "label": "Set the anchor corner of the color picker",
-      "type": "enum_or_custom",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "anchor",
-      "rust_type": "Anchor",
-      "description": "Set the anchor corner of the color picker.  Default is `Anchor::TopLeft`.",
       "editor": "readonly"
     }
   ],

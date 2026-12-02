@@ -296,6 +296,125 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".shadow_*()"
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "string",
+      "default": "Are you sure?",
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "title"
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "type": "string",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "description"
+    },
+    {
+      "key": "trigger",
+      "label": "Trigger label",
+      "type": "string",
+      "default": "Delete…",
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "trigger"
+    },
+    {
+      "key": "icon",
+      "label": "Icon",
+      "type": "icon",
+      "default": null,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "icon"
+    },
+    {
+      "key": "ok_text",
+      "label": "OK text",
+      "type": "string",
+      "default": "OK",
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "ok_text"
+    },
+    {
+      "key": "ok_variant",
+      "label": "OK variant",
+      "type": "enum",
+      "default": "primary",
+      "options": [
+        "primary",
+        "secondary",
+        "danger",
+        "warning",
+        "success",
+        "info",
+        "ghost",
+        "link",
+        "text"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "ok_variant"
+    },
+    {
+      "key": "cancel_text",
+      "label": "Cancel text",
+      "type": "string",
+      "default": "Cancel",
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "cancel_text"
+    },
+    {
+      "key": "show_cancel",
+      "label": "Show cancel",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "show_cancel"
+    },
+    {
+      "key": "close_button",
+      "label": "Close button",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "close_button"
+    },
+    {
+      "key": "keyboard",
+      "label": "Escape to close",
+      "type": "boolean",
+      "default": true,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "keyboard"
+    },
+    {
+      "key": "centered",
+      "label": "Centered",
+      "type": "boolean",
+      "default": false,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "centered"
+    },
+    {
+      "key": "confirm",
+      "label": "Confirm mode",
+      "type": "boolean",
+      "default": false,
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "confirm"
     }
   ],
   "shortcuts": [
@@ -317,19 +436,6 @@
     }
   ],
   "api_attributes": [
-    {
-      "key": "trigger",
-      "label": "Sets the trigger element for the alert dialog",
-      "type": "content",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "trigger",
-      "rust_type": "impl IntoElement",
-      "description": "Sets the trigger element for the alert dialog.  When a trigger is set, the dialog will render as a trigger element that opens the dialog when clicked.  **Note**: When using `.trigger()`, you should also use `.content()` to define the dialog content declaratively instead of using `.title()`, `.description()`, etc.  The `title`, `description`, `icon`, and `button_props` will be ignored when used together with `.trigger()`.",
-      "editor": "readonly"
-    },
     {
       "key": "content",
       "label": "Sets the content builder for declarative API",
@@ -357,45 +463,6 @@
       "editor": "readonly"
     },
     {
-      "key": "icon",
-      "label": "Icon",
-      "type": "content",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "icon",
-      "rust_type": "impl IntoElement",
-      "description": "",
-      "editor": "readonly"
-    },
-    {
-      "key": "title",
-      "label": "Title",
-      "type": "content",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "title",
-      "rust_type": "impl IntoElement",
-      "description": "",
-      "editor": "readonly"
-    },
-    {
-      "key": "description",
-      "label": "Description",
-      "type": "content",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "description",
-      "rust_type": "impl IntoElement",
-      "description": "",
-      "editor": "readonly"
-    },
-    {
       "key": "button_props",
       "label": "Button props",
       "type": "enum_or_custom",
@@ -406,45 +473,6 @@
       "rust_method": "button_props",
       "rust_type": "DialogButtonProps",
       "description": "",
-      "editor": "readonly"
-    },
-    {
-      "key": "ok_text",
-      "label": "Sets the text of the OK button",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "ok_text",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Sets the text of the OK button. Default is `OK`.",
-      "editor": "readonly"
-    },
-    {
-      "key": "ok_variant",
-      "label": "Sets the variant of the OK button",
-      "type": "enum_or_custom",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "ok_variant",
-      "rust_type": "ButtonVariant",
-      "description": "Sets the variant of the OK button. Default is `ButtonVariant::Primary`.",
-      "editor": "readonly"
-    },
-    {
-      "key": "cancel_text",
-      "label": "Sets the text of the Cancel button",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "cancel_text",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Sets the text of the Cancel button. Default is `Cancel`.",
       "editor": "readonly"
     },
     {
@@ -474,19 +502,6 @@
       "editor": "readonly"
     },
     {
-      "key": "show_cancel",
-      "label": "Show cancel button",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "show_cancel",
-      "rust_type": "bool",
-      "description": "Show cancel button. Default is false.",
-      "editor": "readonly"
-    },
-    {
       "key": "overlay_closable",
       "label": "Overlay closable",
       "type": "boolean",
@@ -497,32 +512,6 @@
       "rust_method": "overlay_closable",
       "rust_type": "bool",
       "description": "",
-      "editor": "readonly"
-    },
-    {
-      "key": "close_button",
-      "label": "Set the close button of the alert dialog, defaults to `false`",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "close_button",
-      "rust_type": "bool",
-      "description": "Set the close button of the alert dialog, defaults to `false`.",
-      "editor": "readonly"
-    },
-    {
-      "key": "keyboard",
-      "label": "Set whether to support keyboard esc to close the dialog, defaults to `true`",
-      "type": "boolean",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "keyboard",
-      "rust_type": "bool",
-      "description": "Set whether to support keyboard esc to close the dialog, defaults to `true`.",
       "editor": "readonly"
     },
     {
