@@ -168,6 +168,9 @@ pub struct Workbench {
     pub outline_collapsed: bool,
     pub inspector_collapsed: bool,
     pub upgrade_status: crate::upgrade::UpgradeStatus,
+    upgrade_check_interactive: bool,
+    about_dialog_open: Rc<Cell<bool>>,
+    upgrade_dialog_open: Rc<Cell<bool>>,
     pub last_artboard_bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
 }
 
@@ -287,6 +290,9 @@ impl Workbench {
             outline_collapsed: false,
             inspector_collapsed: false,
             upgrade_status: crate::upgrade::UpgradeStatus::Idle,
+            upgrade_check_interactive: false,
+            about_dialog_open: Rc::new(Cell::new(false)),
+            upgrade_dialog_open: Rc::new(Cell::new(false)),
             last_artboard_bounds: Rc::new(Cell::new(None)),
         }
     }
@@ -467,7 +473,13 @@ impl Workbench {
     }
 
     pub fn open_about(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        crate::ui::about::open_about_dialog(window, cx);
+        crate::ui::about::open_about_dialog(cx.entity(), self.about_dialog_open.clone(), window, cx);
+    }
+
+    fn close_about_dialog_if_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.about_dialog_open.replace(false) {
+            window.close_dialog(cx);
+        }
     }
 
     pub fn show_upgrade_release(
@@ -481,9 +493,12 @@ impl Workbench {
             crate::upgrade::UpgradeStatus::Downloading { .. }
                 | crate::upgrade::UpgradeStatus::ReadyToInstall { .. }
         ) {
+            self.close_about_dialog_if_open(window, cx);
+            self.open_upgrade_dialog(window, cx);
             return;
         }
         self.upgrade_status = crate::upgrade::UpgradeStatus::Available(release);
+        self.close_about_dialog_if_open(window, cx);
         self.open_upgrade_dialog(window, cx);
     }
 
@@ -496,22 +511,44 @@ impl Workbench {
         use crate::upgrade::{UpgradeStatus, check_for_upgrade};
         if cfg!(debug_assertions) {
             if interactive {
-                window.push_notification(
-                    "Update check is only available in release builds.",
-                    cx,
-                );
+                if self.about_dialog_open.get() {
+                    self.upgrade_status = UpgradeStatus::Error {
+                        release: None,
+                        message: "Only available in release builds.".to_owned(),
+                    };
+                    cx.notify();
+                } else {
+                    window.push_notification(
+                        "Update check is only available in release builds.",
+                        cx,
+                    );
+                }
             }
             return;
         }
         if matches!(
             self.upgrade_status,
-            UpgradeStatus::Checking
-                | UpgradeStatus::Downloading { .. }
-                | UpgradeStatus::ReadyToInstall { .. }
+            UpgradeStatus::Downloading { .. } | UpgradeStatus::ReadyToInstall { .. }
         ) {
+            if interactive {
+                self.close_about_dialog_if_open(window, cx);
+                self.open_upgrade_dialog(window, cx);
+            }
             return;
         }
+        if matches!(self.upgrade_status, UpgradeStatus::Checking) {
+            self.upgrade_check_interactive |= interactive;
+            cx.notify();
+            return;
+        }
+        if interactive && matches!(self.upgrade_status, UpgradeStatus::Available(_)) {
+            self.close_about_dialog_if_open(window, cx);
+            self.open_upgrade_dialog(window, cx);
+            return;
+        }
+
         let current_version = env!("CARGO_PKG_VERSION").to_owned();
+        self.upgrade_check_interactive = interactive;
         self.upgrade_status = UpgradeStatus::Checking;
         cx.notify();
 
@@ -536,14 +573,22 @@ impl Workbench {
             };
 
             _ = weak_self.update_in(cx, |this, window, cx| {
+                if matches!(
+                    this.upgrade_status,
+                    UpgradeStatus::Downloading { .. } | UpgradeStatus::ReadyToInstall { .. }
+                ) {
+                    return;
+                }
+                let interactive = std::mem::take(&mut this.upgrade_check_interactive);
                 match outcome {
                     Ok(Ok(res)) if res.has_upgrade => {
                         this.upgrade_status = UpgradeStatus::Available(res.latest);
+                        this.close_about_dialog_if_open(window, cx);
                         this.open_upgrade_dialog(window, cx);
                     }
                     Ok(Ok(res)) => {
                         this.upgrade_status = UpgradeStatus::UpToDate;
-                        if interactive {
+                        if interactive && !this.about_dialog_open.get() {
                             window.push_notification(
                                 format!("Kit Designer is up to date (v{}).", res.current_version),
                                 cx,
@@ -556,10 +601,12 @@ impl Workbench {
                                 release: None,
                                 message: err.clone(),
                             };
-                            window.push_notification(
-                                format!("Update check failed: {err}"),
-                                cx,
-                            );
+                            if !this.about_dialog_open.get() {
+                                window.push_notification(
+                                    format!("Update check failed: {err}"),
+                                    cx,
+                                );
+                            }
                         } else {
                             this.upgrade_status = UpgradeStatus::Idle;
                             crate::logger::warn("upgrade", &format!("Background update check failed: {err}"));
@@ -692,6 +739,11 @@ impl Workbench {
 
     pub fn open_upgrade_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use crate::upgrade::{UpgradeStatus, format_bytes};
+        if self.upgrade_dialog_open.get() {
+            return;
+        }
+        self.upgrade_dialog_open.set(true);
+        let upgrade_open_close = self.upgrade_dialog_open.clone();
         let wb_entity = cx.entity();
         let current_version = format!("v{}", env!("CARGO_PKG_VERSION"));
 
@@ -700,12 +752,16 @@ impl Workbench {
             let wb_download = wb_entity.clone();
             let wb_install = wb_entity.clone();
             let wb_retry = wb_entity.clone();
+            let upgrade_open_for_close = upgrade_open_close.clone();
 
             let Some(release) = status.active_release().cloned() else {
                 return dialog
                     .title("Software Update")
                     .width(px(480.))
                     .overlay_closable(false)
+                    .on_close(move |_, _, _| {
+                        upgrade_open_for_close.set(false);
+                    })
                     .child(
                         div()
                             .text_sm()
@@ -1015,7 +1071,11 @@ impl Workbench {
                 .title(format!("Update Available ({})", release.tag_name))
                 .width(px(480.))
                 .overlay_closable(false)
+                .keyboard(!is_downloading)
                 .close_button(!is_downloading)
+                .on_close(move |_, _, _| {
+                    upgrade_open_for_close.set(false);
+                })
                 .child(body)
                 .footer(footer)
         });

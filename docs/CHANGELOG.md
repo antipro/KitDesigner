@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.7.0] - 2026-12-02
+
+### Added
+
+- **Separate Chart Components**: Split `Chart` into dedicated **`LineChart`**, **`BarChart`**, **`AreaChart`**, and **`PieChart`** components in [`assets/component-properties.json`](../assets/component-properties.json) and [`catalog.rs`](../crates/kit-designer/src/catalog.rs), each with per-type properties in the Inspector and full rendering support in [`data.rs`](../crates/gxml-render/src/components/data.rs) (`curve`, `dot`, `x_axis`, `y_axis`, `grid`, `grid_dashed`, `tick_margin`, `fill`, `label_axis`, `value_axis`, `padding_inner`, `padding_outer`, `min_length`, `inner_radius`, `outer_radius`, `pad_angle`, `label_gap`, `interactive`).
+
+### Changed
+
+- **Rate-Limit-Free Update Checking**: Switched [`upgrade.rs`](../crates/kit-designer/src/upgrade.rs) from `api.github.com` (60 req/hr unauthenticated limit) to GitHub's `releases.atom` feed paired with `releases/expanded_assets/<tag>`.
+- **Documentation**: Renamed `AGENT.md` to [`AGENTS.md`](../AGENTS.md).
+
+### Fixed
+
+- **Update Dialog & Check Coordination**: Unified update check state between [`ui/about.rs`](../crates/kit-designer/src/ui/about.rs) and [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs) so background and manual update checks no longer conflict or stack duplicate dialogs, and hardened the upgrade modal with `.keyboard(!is_downloading)` and `on_close` state tracking.
+
 ## [v0.6.0] - 2026-12-02
 
 ### Added

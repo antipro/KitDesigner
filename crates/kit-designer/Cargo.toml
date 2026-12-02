@@ -14,6 +14,7 @@ lsp-types = "0.97.0"
 rfd.workspace = true
 ropey = "2.0.0-beta.1"
 image.workspace = true
+quick-xml.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

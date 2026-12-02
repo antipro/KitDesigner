@@ -5032,7 +5032,7 @@
           "storage": "attribute",
           "rust_method": "accessibility_label",
           "rust_type": "impl Into<SharedString>",
-          "description": "Set the name a screen reader announces, when the visible content is not it.  A button's name comes from its [`label`](Self::label) by default, which is right for the ordinary case and wrong for two: an icon-only button has no label to read, and a button whose content is a row of cells — a table row that is also a control — would be read out cell by cell with no statement of what pressing it does. Setting this replaces the announced name without adding anything to the screen.",
+          "description": "Set the name a screen reader announces, when the visible content is not it.  A button's name comes from its [`label`](Self::label) by default, which is right for the ordinary case and wrong for two: an icon-only button has no label to read, and a button whose content is a row of cells \u2014 a table row that is also a control \u2014 would be read out cell by cell with no statement of what pressing it does. Setting this replaces the announced name without adding anything to the screen.",
           "editor": "readonly"
         },
         {
@@ -12175,7 +12175,7 @@
           "key": "text",
           "label": "Text",
           "type": "string",
-          "default": "Thinking…",
+          "default": "Thinking\u2026",
           "group": "Content",
           "storage": "attribute",
           "rust": "ShimmerText::new(value)"
@@ -16165,7 +16165,7 @@
           "key": "placeholder",
           "label": "Placeholder",
           "type": "string",
-          "default": "Enter text…",
+          "default": "Enter text\u2026",
           "group": "Content",
           "storage": "attribute",
           "rust": "InputState::placeholder(value)"
@@ -16801,7 +16801,7 @@
           "key": "placeholder",
           "label": "Placeholder",
           "type": "string",
-          "default": "Enter text…",
+          "default": "Enter text\u2026",
           "group": "Content",
           "storage": "attribute",
           "rust": "TextareaState::placeholder(value)"
@@ -16954,7 +16954,7 @@
         },
         {
           "method": "context_menu",
-          "description": "Replace the built-in context menu shown on right-click.  The closure receives an empty menu and returns the one to show, so it decides entirely what appears — the default items are not added. It shows only while the state's context menu is enabled, which is the default."
+          "description": "Replace the built-in context menu shown on right-click.  The closure receives an empty menu and returns the one to show, so it decides entirely what appears \u2014 the default items are not added. It shows only while the state's context menu is enabled, which is the default."
         },
         {
           "method": "on_paste",
@@ -17412,7 +17412,7 @@
       "callbacks": [
         {
           "method": "context_menu",
-          "description": "Replace the built-in context menu shown on right-click.  The closure receives an empty menu and returns the one to show, so it decides entirely what appears — the default items are not added. It shows only while the state's context menu is enabled, which is the default."
+          "description": "Replace the built-in context menu shown on right-click.  The closure receives an empty menu and returns the one to show, so it decides entirely what appears \u2014 the default items are not added. It shows only while the state's context menu is enabled, which is the default."
         },
         {
           "method": "on_paste",
@@ -18873,7 +18873,7 @@
           "key": "placeholder",
           "label": "Placeholder",
           "type": "string",
-          "default": "Select an option…",
+          "default": "Select an option\u2026",
           "group": "Content",
           "storage": "attribute",
           "rust": ".placeholder(value)"
@@ -18998,7 +18998,7 @@
           "storage": "attribute",
           "rust_method": "title_prefix",
           "rust_type": "impl Into<SharedString>",
-          "description": "Set a label prefix shown before the selected title in the trigger.  e.g. `title_prefix(\"Country: \")` → \"Country: United States\"",
+          "description": "Set a label prefix shown before the selected title in the trigger.  e.g. `title_prefix(\"Country: \")` \u2192 \"Country: United States\"",
           "editor": "readonly"
         },
         {
@@ -19367,7 +19367,7 @@
           "key": "placeholder",
           "label": "Placeholder",
           "type": "string",
-          "default": "Search or select…",
+          "default": "Search or select\u2026",
           "group": "Content",
           "storage": "attribute",
           "rust": ".placeholder(value)"
@@ -19376,7 +19376,7 @@
           "key": "search_placeholder",
           "label": "Search placeholder",
           "type": "string",
-          "default": "Search…",
+          "default": "Search\u2026",
           "group": "Content",
           "storage": "attribute",
           "rust": ".search_placeholder(value)"
@@ -25665,7 +25665,7 @@
         },
         {
           "method": "rebuild",
-          "description": "Replace all menu items by re-running a builder on this menu, keeping its identity (focus, parent menu, layer priority).  For menus whose content arrives asynchronously after the menu is shown, e.g. swapping a \"loading…\" placeholder for the loaded items:  ```ignore cx.spawn_in(window, async move |menu, cx| { let items = fetch_items().await; _ = menu.update_in(cx, |menu, window, cx| { menu.rebuild(window, cx, |menu, _, _| { items.into_iter().fold(menu, |menu, item| { menu.menu(item.label, Box::new(item.action)) }) }); }); }) .detach(); ```"
+          "description": "Replace all menu items by re-running a builder on this menu, keeping its identity (focus, parent menu, layer priority).  For menus whose content arrives asynchronously after the menu is shown, e.g. swapping a \"loading\u2026\" placeholder for the loaded items:  ```ignore cx.spawn_in(window, async move |menu, cx| { let items = fetch_items().await; _ = menu.update_in(cx, |menu, window, cx| { menu.rebuild(window, cx, |menu, _, _| { items.into_iter().fold(menu, |menu, item| { menu.menu(item.label, Box::new(item.action)) }) }); }); }) .detach(); ```"
         }
       ]
     },
@@ -27656,7 +27656,7 @@
           "storage": "attribute",
           "rust_method": "footer",
           "rust_type": "impl IntoElement",
-          "description": "Sets the footer of the dialog, the footer will render at the bottom of the dialog, usually for action buttons.  A plain `Dialog` never renders buttons from `button_props`: the props only install the callbacks behind the `Confirm` and `Cancel` actions. Compose the action buttons yourself — typically with a [`DialogFooter`](crate::dialog::DialogFooter) — or use an [`AlertDialog`](crate::dialog::AlertDialog), which builds a default footer from `button_props` when no footer is set.",
+          "description": "Sets the footer of the dialog, the footer will render at the bottom of the dialog, usually for action buttons.  A plain `Dialog` never renders buttons from `button_props`: the props only install the callbacks behind the `Confirm` and `Cancel` actions. Compose the action buttons yourself \u2014 typically with a [`DialogFooter`](crate::dialog::DialogFooter) \u2014 or use an [`AlertDialog`](crate::dialog::AlertDialog), which builds a default footer from `button_props` when no footer is set.",
           "editor": "readonly"
         },
         {
@@ -30437,7 +30437,7 @@
           "storage": "attribute",
           "rust_method": "with_bottom_fade",
           "rust_type": "impl Into<Hsla>",
-          "description": "Fade the transcript's bottom edge into `color`.  A partially visible row melts into the surface behind the scroller instead of clipping mid-line. The fade shows only while the reader is away from the live edge — at the bottom nothing is clipped. Pass the color of that surface; the fade is off by default and sits under the jump button.",
+          "description": "Fade the transcript's bottom edge into `color`.  A partially visible row melts into the surface behind the scroller instead of clipping mid-line. The fade shows only while the reader is away from the live edge \u2014 at the bottom nothing is clipped. Pass the color of that surface; the fade is off by default and sits under the jump button.",
           "editor": "readonly"
         }
       ],
@@ -33343,659 +33343,6 @@
         }
       ]
     },
-    "Chart": {
-      "name": "Chart",
-      "xml_tag": "Chart",
-      "category": "Advanced",
-      "crate": "gpui-kit@0.11.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.LineChart.html",
-      "constructor": "gpui_kit::component::chart::LineChart",
-      "available_in_0_11_0": true,
-      "accepts_children": false,
-      "child_tags": [],
-      "state_model": "configured_element",
-      "attributes": [
-        {
-          "key": "width",
-          "label": "Width",
-          "type": "string",
-          "default": null,
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".w(...)"
-        },
-        {
-          "key": "height",
-          "label": "Height",
-          "type": "string",
-          "default": null,
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".h(...)"
-        },
-        {
-          "key": "min_width",
-          "label": "Min width",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".min_w(px(value))"
-        },
-        {
-          "key": "max_width",
-          "label": "Max width",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".max_w(px(value))"
-        },
-        {
-          "key": "min_height",
-          "label": "Min height",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".min_h(px(value))"
-        },
-        {
-          "key": "max_height",
-          "label": "Max height",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".max_h(px(value))"
-        },
-        {
-          "key": "padding",
-          "label": "Padding",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".p(px(value))"
-        },
-        {
-          "key": "margin",
-          "label": "Margin",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".m(px(value))"
-        },
-        {
-          "key": "gap",
-          "label": "Gap",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".gap(px(value))"
-        },
-        {
-          "key": "flex_direction",
-          "label": "Flex direction",
-          "type": "enum",
-          "default": null,
-          "options": [
-            "col",
-            "row"
-          ],
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".flex_col() / .flex_row()"
-        },
-        {
-          "key": "justify",
-          "label": "Justify content",
-          "type": "enum",
-          "default": null,
-          "options": [
-            "start",
-            "center",
-            "end",
-            "between",
-            "around"
-          ],
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".justify_*()"
-        },
-        {
-          "key": "items",
-          "label": "Align items",
-          "type": "enum",
-          "default": null,
-          "options": [
-            "start",
-            "center",
-            "end",
-            "stretch"
-          ],
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".items_*()"
-        },
-        {
-          "key": "flex_1",
-          "label": "Flex grow (flex_1)",
-          "type": "boolean",
-          "default": false,
-          "group": "Layout",
-          "storage": "attribute",
-          "rust": ".flex_1()"
-        },
-        {
-          "key": "font_size",
-          "label": "Font size",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Typography",
-          "storage": "attribute",
-          "rust": ".text_size(px(value))"
-        },
-        {
-          "key": "font_family",
-          "label": "Font family",
-          "type": "string",
-          "default": null,
-          "group": "Typography",
-          "storage": "attribute",
-          "rust": ".font_family(value)"
-        },
-        {
-          "key": "font_weight",
-          "label": "Font weight",
-          "type": "number",
-          "default": null,
-          "min": 100,
-          "max": 900,
-          "step": 100,
-          "group": "Typography",
-          "storage": "attribute",
-          "rust": ".font_weight(FontWeight(value))"
-        },
-        {
-          "key": "font_style",
-          "label": "Font style",
-          "type": "enum",
-          "default": "normal",
-          "options": [
-            "normal",
-            "italic"
-          ],
-          "group": "Typography",
-          "storage": "attribute",
-          "rust": ".italic() / .not_italic()"
-        },
-        {
-          "key": "text_decoration",
-          "label": "Text decoration",
-          "type": "enum",
-          "default": "none",
-          "options": [
-            "none",
-            "underline",
-            "line_through"
-          ],
-          "group": "Typography",
-          "storage": "attribute",
-          "rust": ".underline() / .line_through()"
-        },
-        {
-          "key": "text_align",
-          "label": "Text alignment",
-          "type": "enum",
-          "default": "left",
-          "options": [
-            "left",
-            "center",
-            "right"
-          ],
-          "group": "Typography",
-          "storage": "attribute",
-          "rust": ".text_align(...)"
-        },
-        {
-          "key": "text_color",
-          "label": "Text color",
-          "type": "color",
-          "default": null,
-          "group": "Style",
-          "storage": "attribute",
-          "rust": ".text_color(color)"
-        },
-        {
-          "key": "bg_color",
-          "label": "Background",
-          "type": "color",
-          "default": null,
-          "group": "Style",
-          "storage": "attribute",
-          "rust": ".bg(color)"
-        },
-        {
-          "key": "border_width",
-          "label": "Border width",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Style",
-          "storage": "attribute",
-          "rust": ".border(px(value))"
-        },
-        {
-          "key": "border_color",
-          "label": "Border color",
-          "type": "color",
-          "default": null,
-          "group": "Style",
-          "storage": "attribute",
-          "rust": ".border_color(color)"
-        },
-        {
-          "key": "border_radius",
-          "label": "Border radius",
-          "type": "number",
-          "default": null,
-          "unit": "px",
-          "group": "Style",
-          "storage": "attribute",
-          "rust": ".rounded(px(value))"
-        },
-        {
-          "key": "opacity",
-          "label": "Opacity",
-          "type": "number",
-          "default": null,
-          "min": 0.0,
-          "max": 1.0,
-          "step": 0.05,
-          "group": "Style",
-          "storage": "attribute",
-          "rust": ".opacity(value)"
-        },
-        {
-          "key": "shadow",
-          "label": "Shadow",
-          "type": "enum",
-          "default": null,
-          "options": [
-            "none",
-            "sm",
-            "md",
-            "lg"
-          ],
-          "group": "Style",
-          "storage": "attribute",
-          "rust": ".shadow_*()"
-        }
-      ],
-      "shortcuts": [
-        {
-          "key": "natural",
-          "label": "Natural",
-          "type": "boolean",
-          "value": true,
-          "rust_method": "natural",
-          "source": "gpui-component@0.11.0"
-        },
-        {
-          "key": "linear",
-          "label": "Linear",
-          "type": "boolean",
-          "value": true,
-          "rust_method": "linear",
-          "source": "gpui-component@0.11.0"
-        },
-        {
-          "key": "step_after",
-          "label": "Step after",
-          "type": "boolean",
-          "value": true,
-          "rust_method": "step_after",
-          "source": "gpui-component@0.11.0"
-        },
-        {
-          "key": "dot",
-          "label": "Dot",
-          "type": "boolean",
-          "value": true,
-          "rust_method": "dot",
-          "source": "gpui-component@0.11.0"
-        }
-      ],
-      "api_attributes": [
-        {
-          "key": "id",
-          "label": "Name this chart's [`ElementId`], replacing the default taken from the construction site",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "id",
-          "rust_type": "impl Into<ElementId>",
-          "description": "Name this chart's [`ElementId`], replacing the default taken from the construction site.  Pass one where a single construction site renders several of these charts as siblings: they share the default id, and with it one hover state and one path cache. The id must be unique among those siblings.",
-          "editor": "readonly"
-        },
-        {
-          "key": "interactive",
-          "label": "Turn this chart's interactive layer on or off",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "interactive",
-          "rust_type": "bool",
-          "description": "Turn this chart's interactive layer on or off. On by default.  The layer is the hitbox under the cursor and what it drives: a crosshair and a dot mark the hovered point, and a tooltip shows its value. Turn it off for a chart that only decorates, or one an element above it wants the cursor for: without a hitbox it neither answers the mouse nor takes the hover from what sits over it.",
-          "editor": "readonly"
-        },
-        {
-          "key": "appear",
-          "label": "Draw the data in the first time this chart is painted",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "appear",
-          "rust_type": "bool",
-          "description": "Draw the data in the first time this chart is painted. On by default.  The theme sets how long it takes, and the system's reduced-motion setting skips it. Turn it off for a chart that is painted again and again as it scrolls in and out of view, such as one in each row of a long list, where it would draw in every time.",
-          "editor": "readonly"
-        },
-        {
-          "key": "appear_key",
-          "label": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows",
-          "type": "enum_or_custom",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "appear_key",
-          "rust_type": "impl Hash",
-          "description": "Draw the data in again whenever `key` changes, such as the symbol or period a chart shows.  Without one the data draws in once, and later data paints in place.",
-          "editor": "readonly"
-        },
-        {
-          "key": "name",
-          "label": "Set the series name shown in the hover tooltip row (e",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "name",
-          "rust_type": "impl Into<SharedString>",
-          "description": "Set the series name shown in the hover tooltip row (e.g. \"Desktop\").",
-          "editor": "readonly"
-        },
-        {
-          "key": "tooltip_title",
-          "label": "Set the hover tooltip's title for a datum, instead of its x value",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "tooltip_title",
-          "rust_type": "impl Fn(&T) -> SharedString + 'static",
-          "description": "Set the hover tooltip's title for a datum, instead of its x value.",
-          "editor": "readonly"
-        },
-        {
-          "key": "tooltip_value",
-          "label": "Set the text of the tooltip row's value; the raw number by default",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "tooltip_value",
-          "rust_type": "impl Fn(&T, f64) -> SharedString + 'static",
-          "description": "Set the text of the tooltip row's value; the raw number by default.  The closure receives the datum and the value the row reads.",
-          "editor": "readonly"
-        },
-        {
-          "key": "tooltip_value_color",
-          "label": "Color the tooltip row's value, such as green or red by its sign; the tooltip's text color by default",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "tooltip_value_color",
-          "rust_type": "impl Fn(&T, f64) -> H + 'static",
-          "description": "Color the tooltip row's value, such as green or red by its sign; the tooltip's text color by default.  The closure receives the same arguments as [`tooltip_value`](Self::tooltip_value).",
-          "editor": "readonly"
-        },
-        {
-          "key": "stroke",
-          "label": "Stroke",
-          "type": "string",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "stroke",
-          "rust_type": "impl Into<Hsla>",
-          "description": "",
-          "editor": "readonly"
-        },
-        {
-          "key": "tick_margin",
-          "label": "Tick margin",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "tick_margin",
-          "rust_type": "usize",
-          "description": "",
-          "editor": "readonly"
-        },
-        {
-          "key": "x_axis",
-          "label": "Show or hide the x-axis line and labels",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "x_axis",
-          "rust_type": "bool",
-          "description": "Show or hide the x-axis line and labels.  Default is true.",
-          "editor": "readonly"
-        },
-        {
-          "key": "grid",
-          "label": "Grid",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "grid",
-          "rust_type": "bool",
-          "description": "",
-          "editor": "readonly"
-        },
-        {
-          "key": "y_domain",
-          "label": "Pin the y axis to `min",
-          "type": "enum_or_custom",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "y_domain",
-          "rust_type": "Y",
-          "description": "Pin the y axis to `min..=max` instead of fitting the line from zero.  Pin it where zero is not a meaningful baseline, such as a price line that would otherwise be pressed flat against the top. The range keeps the `y_padding` headroom above `max`, 10px by default, and the line is clipped to the plot, so a value outside the range stops at its edge. Nothing is drawn when `min` equals `max`.",
-          "editor": "readonly"
-        },
-        {
-          "key": "point_count",
-          "label": "Lay the x axis out for `count` evenly spaced points instead of the data's own length",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "point_count",
-          "rust_type": "usize",
-          "description": "Lay the x axis out for `count` evenly spaced points instead of the data's own length.  The data takes the leading points in order, the i-th item on the i-th point, and the rest stay empty, as an intraday chart does before the close. The data has to be contiguous from the first point: a missing item shifts every later one a point to the left. A `count` below the data's length has no effect.",
-          "editor": "readonly"
-        },
-        {
-          "key": "y_axis",
-          "label": "Show the y axis's tick labels, one at each of the `y_tick_count` ticks",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "y_axis",
-          "rust_type": "bool",
-          "description": "Show the y axis's tick labels, one at each of the `y_tick_count` ticks.  Default is false.",
-          "editor": "readonly"
-        },
-        {
-          "key": "y_axis_label_placement",
-          "label": "Set where the y-axis tick labels sit: in a gutter left of the plot, or inside it beside their grid lines",
-          "type": "enum",
-          "default": null,
-          "options": [
-            "outside",
-            "inside"
-          ],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "y_axis_label_placement",
-          "rust_type": "AxisLabelPlacement",
-          "description": "Set where the y-axis tick labels sit: in a gutter left of the plot, or inside it beside their grid lines.  Default is [`AxisLabelPlacement::Outside`].",
-          "editor": "readonly"
-        },
-        {
-          "key": "y_tick_count",
-          "label": "Set how many ticks the y axis carries, evenly spaced from the baseline to the top edge with both ends included",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "y_tick_count",
-          "rust_type": "usize",
-          "description": "Set how many ticks the y axis carries, evenly spaced from the baseline to the top edge with both ends included.  The ticks place the horizontal grid lines and the tick labels, and each label reads the value the scale puts at its height. Values below 2 are raised to 2.  Default is 5.",
-          "editor": "readonly"
-        },
-        {
-          "key": "y_tick_format",
-          "label": "Set the text of each y-axis tick label from the value at its tick",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "y_tick_format",
-          "rust_type": "impl Fn(f64) -> S + 'static",
-          "description": "Set the text of each y-axis tick label from the value at its tick.",
-          "editor": "readonly"
-        },
-        {
-          "key": "x_tick_count",
-          "label": "Label `count` of the x values, spread evenly from the first to the last, instead of every `tick_margin`-th",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "x_tick_count",
-          "rust_type": "usize",
-          "description": "Label `count` of the x values, spread evenly from the first to the last, instead of every `tick_margin`-th.  With [`Self::point_count`] set, the labels spread over all the points the axis is laid out for, so they keep their places as the data grows; one that falls past the data is not drawn yet.",
-          "editor": "readonly"
-        },
-        {
-          "key": "grid_columns",
-          "label": "Divide the plot into `count` columns with vertical grid lines, the first on its left edge",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "grid_columns",
-          "rust_type": "usize",
-          "description": "Divide the plot into `count` columns with vertical grid lines, the first on its left edge.  Default is 0, no vertical lines.",
-          "editor": "readonly"
-        },
-        {
-          "key": "grid_dashed",
-          "label": "Draw the grid dashed or solid",
-          "type": "boolean",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "grid_dashed",
-          "rust_type": "bool",
-          "description": "Draw the grid dashed or solid.  Default is true.",
-          "editor": "readonly"
-        },
-        {
-          "key": "reference_line",
-          "label": "Draw a dashed line across the plot at `value`, such as a previous close",
-          "type": "enum_or_custom",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "reference_line",
-          "rust_type": "Y",
-          "description": "Draw a dashed line across the plot at `value`, such as a previous close.  Call again for more lines. A value outside the y axis is not drawn.",
-          "editor": "readonly"
-        },
-        {
-          "key": "y_padding",
-          "label": "Set the space kept clear above the highest value and below the lowest, in pixels",
-          "type": "number",
-          "default": null,
-          "options": [],
-          "group": "Component",
-          "storage": "attribute",
-          "rust_method": "y_padding",
-          "rust_type": "f32",
-          "description": "Set the space kept clear above the highest value and below the lowest, in pixels.  Default is 10px above and none below.",
-          "editor": "readonly"
-        }
-      ],
-      "callbacks": [
-        {
-          "method": "tooltip_content",
-          "description": "Draw the tooltip box's content for a datum yourself, in place of the title and rows, for a layout they cannot express such as a table.  The crosshair, the dots and where the box sits stay the chart's, and [`tooltip_title`](Self::tooltip_title), [`tooltip_value`](Self::tooltip_value) and [`tooltip_value_color`](Self::tooltip_value_color) no longer apply."
-        },
-        {
-          "method": "x",
-          "description": ""
-        },
-        {
-          "method": "y",
-          "description": ""
-        }
-      ]
-    },
     "Carousel": {
       "name": "Carousel",
       "xml_tag": "Carousel",
@@ -36802,6 +36149,1690 @@
       "shortcuts": [],
       "api_attributes": [],
       "callbacks": []
+    },
+    "LineChart": {
+      "name": "LineChart",
+      "xml_tag": "LineChart",
+      "category": "Advanced",
+      "crate": "gpui-kit@0.11.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.LineChart.html",
+      "constructor": "gpui_kit::component::chart::LineChart",
+      "available_in_0_11_0": true,
+      "accepts_children": true,
+      "child_tags": [
+        "Point"
+      ],
+      "state_model": "configured_element",
+      "attributes": [
+        {
+          "key": "width",
+          "label": "Width",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".w(...)"
+        },
+        {
+          "key": "height",
+          "label": "Height",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".h(...)"
+        },
+        {
+          "key": "min_width",
+          "label": "Min width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_w(px(value))"
+        },
+        {
+          "key": "max_width",
+          "label": "Max width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_w(px(value))"
+        },
+        {
+          "key": "min_height",
+          "label": "Min height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_h(px(value))"
+        },
+        {
+          "key": "max_height",
+          "label": "Max height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_h(px(value))"
+        },
+        {
+          "key": "padding",
+          "label": "Padding",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".p(px(value))"
+        },
+        {
+          "key": "margin",
+          "label": "Margin",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".m(px(value))"
+        },
+        {
+          "key": "gap",
+          "label": "Gap",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".gap(px(value))"
+        },
+        {
+          "key": "flex_direction",
+          "label": "Flex direction",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "col",
+            "row"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_col() / .flex_row()"
+        },
+        {
+          "key": "justify",
+          "label": "Justify content",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "between",
+            "around"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".justify_*()"
+        },
+        {
+          "key": "items",
+          "label": "Align items",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".items_*()"
+        },
+        {
+          "key": "flex_1",
+          "label": "Flex grow (flex_1)",
+          "type": "boolean",
+          "default": false,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_1()"
+        },
+        {
+          "key": "font_size",
+          "label": "Font size",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_size(px(value))"
+        },
+        {
+          "key": "font_family",
+          "label": "Font family",
+          "type": "string",
+          "default": null,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_family(value)"
+        },
+        {
+          "key": "font_weight",
+          "label": "Font weight",
+          "type": "number",
+          "default": null,
+          "min": 100,
+          "max": 900,
+          "step": 100,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_weight(FontWeight(value))"
+        },
+        {
+          "key": "font_style",
+          "label": "Font style",
+          "type": "enum",
+          "default": "normal",
+          "options": [
+            "normal",
+            "italic"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".italic() / .not_italic()"
+        },
+        {
+          "key": "text_decoration",
+          "label": "Text decoration",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            "none",
+            "underline",
+            "line_through"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".underline() / .line_through()"
+        },
+        {
+          "key": "text_align",
+          "label": "Text alignment",
+          "type": "enum",
+          "default": "left",
+          "options": [
+            "left",
+            "center",
+            "right"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_align(...)"
+        },
+        {
+          "key": "text_color",
+          "label": "Text color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".text_color(color)"
+        },
+        {
+          "key": "bg_color",
+          "label": "Background",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".bg(color)"
+        },
+        {
+          "key": "border_width",
+          "label": "Border width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border(px(value))"
+        },
+        {
+          "key": "border_color",
+          "label": "Border color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border_color(color)"
+        },
+        {
+          "key": "border_radius",
+          "label": "Border radius",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".rounded(px(value))"
+        },
+        {
+          "key": "opacity",
+          "label": "Opacity",
+          "type": "number",
+          "default": null,
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.05,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".opacity(value)"
+        },
+        {
+          "key": "shadow",
+          "label": "Shadow",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".shadow_*()"
+        },
+        {
+          "key": "color",
+          "label": "Stroke color",
+          "type": "color",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "stroke",
+          "rust_type": "Hsla",
+          "description": "Line stroke color or $theme token."
+        },
+        {
+          "key": "curve",
+          "label": "Curve",
+          "type": "enum",
+          "default": "linear",
+          "options": [
+            "linear",
+            "natural",
+            "step_after"
+          ],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "curve",
+          "rust_type": "enum",
+          "description": "Line interpolation style."
+        },
+        {
+          "key": "dot",
+          "label": "Show dots",
+          "type": "boolean",
+          "default": false,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "dot",
+          "rust_type": "bool",
+          "description": "Draw a dot at each data point."
+        },
+        {
+          "key": "x_axis",
+          "label": "X axis",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "x_axis",
+          "rust_type": "bool",
+          "description": "Show the X axis."
+        },
+        {
+          "key": "y_axis",
+          "label": "Y axis",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "y_axis",
+          "rust_type": "bool",
+          "description": "Show the Y axis."
+        },
+        {
+          "key": "grid",
+          "label": "Show grid",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "grid",
+          "rust_type": "bool",
+          "description": "Show horizontal grid lines."
+        },
+        {
+          "key": "grid_dashed",
+          "label": "Dashed grid",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "grid_dashed",
+          "rust_type": "bool",
+          "description": "Draw grid lines dashed or solid."
+        },
+        {
+          "key": "tick_margin",
+          "label": "Tick margin",
+          "type": "number",
+          "default": 1,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "tick_margin",
+          "rust_type": "usize",
+          "description": "X-axis label tick stride."
+        },
+        {
+          "key": "interactive",
+          "label": "Interactive",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "interactive",
+          "rust_type": "bool",
+          "description": "Enable hover crosshair and tooltips."
+        }
+      ],
+      "callbacks": [
+        {
+          "method": "tooltip_content",
+          "description": "Draw the tooltip box's content for a datum yourself, in place of the title and rows, for a layout they cannot express such as a table.  The crosshair, the dots and where the box sits stay the chart's, and [`tooltip_title`](Self::tooltip_title), [`tooltip_value`](Self::tooltip_value) and [`tooltip_value_color`](Self::tooltip_value_color) no longer apply."
+        },
+        {
+          "method": "x",
+          "description": ""
+        },
+        {
+          "method": "y",
+          "description": ""
+        }
+      ]
+    },
+    "BarChart": {
+      "name": "BarChart",
+      "xml_tag": "BarChart",
+      "category": "Advanced",
+      "crate": "gpui-kit@0.11.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.BarChart.html",
+      "constructor": "gpui_kit::component::chart::BarChart",
+      "available_in_0_11_0": true,
+      "accepts_children": true,
+      "child_tags": [
+        "Point"
+      ],
+      "state_model": "configured_element",
+      "attributes": [
+        {
+          "key": "width",
+          "label": "Width",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".w(...)"
+        },
+        {
+          "key": "height",
+          "label": "Height",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".h(...)"
+        },
+        {
+          "key": "min_width",
+          "label": "Min width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_w(px(value))"
+        },
+        {
+          "key": "max_width",
+          "label": "Max width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_w(px(value))"
+        },
+        {
+          "key": "min_height",
+          "label": "Min height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_h(px(value))"
+        },
+        {
+          "key": "max_height",
+          "label": "Max height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_h(px(value))"
+        },
+        {
+          "key": "padding",
+          "label": "Padding",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".p(px(value))"
+        },
+        {
+          "key": "margin",
+          "label": "Margin",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".m(px(value))"
+        },
+        {
+          "key": "gap",
+          "label": "Gap",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".gap(px(value))"
+        },
+        {
+          "key": "flex_direction",
+          "label": "Flex direction",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "col",
+            "row"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_col() / .flex_row()"
+        },
+        {
+          "key": "justify",
+          "label": "Justify content",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "between",
+            "around"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".justify_*()"
+        },
+        {
+          "key": "items",
+          "label": "Align items",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".items_*()"
+        },
+        {
+          "key": "flex_1",
+          "label": "Flex grow (flex_1)",
+          "type": "boolean",
+          "default": false,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_1()"
+        },
+        {
+          "key": "font_size",
+          "label": "Font size",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_size(px(value))"
+        },
+        {
+          "key": "font_family",
+          "label": "Font family",
+          "type": "string",
+          "default": null,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_family(value)"
+        },
+        {
+          "key": "font_weight",
+          "label": "Font weight",
+          "type": "number",
+          "default": null,
+          "min": 100,
+          "max": 900,
+          "step": 100,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_weight(FontWeight(value))"
+        },
+        {
+          "key": "font_style",
+          "label": "Font style",
+          "type": "enum",
+          "default": "normal",
+          "options": [
+            "normal",
+            "italic"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".italic() / .not_italic()"
+        },
+        {
+          "key": "text_decoration",
+          "label": "Text decoration",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            "none",
+            "underline",
+            "line_through"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".underline() / .line_through()"
+        },
+        {
+          "key": "text_align",
+          "label": "Text alignment",
+          "type": "enum",
+          "default": "left",
+          "options": [
+            "left",
+            "center",
+            "right"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_align(...)"
+        },
+        {
+          "key": "text_color",
+          "label": "Text color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".text_color(color)"
+        },
+        {
+          "key": "bg_color",
+          "label": "Background",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".bg(color)"
+        },
+        {
+          "key": "border_width",
+          "label": "Border width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border(px(value))"
+        },
+        {
+          "key": "border_color",
+          "label": "Border color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border_color(color)"
+        },
+        {
+          "key": "border_radius",
+          "label": "Border radius",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".rounded(px(value))"
+        },
+        {
+          "key": "opacity",
+          "label": "Opacity",
+          "type": "number",
+          "default": null,
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.05,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".opacity(value)"
+        },
+        {
+          "key": "shadow",
+          "label": "Shadow",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".shadow_*()"
+        },
+        {
+          "key": "color",
+          "label": "Fill color",
+          "type": "color",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "fill",
+          "rust_type": "Hsla",
+          "description": "Uniform bar fill color or $theme token."
+        },
+        {
+          "key": "label_axis",
+          "label": "Label axis",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "label_axis",
+          "rust_type": "bool",
+          "description": "Show the band/label axis."
+        },
+        {
+          "key": "value_axis",
+          "label": "Value axis",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "value_axis",
+          "rust_type": "bool",
+          "description": "Show the value axis."
+        },
+        {
+          "key": "grid",
+          "label": "Show grid",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "grid",
+          "rust_type": "bool",
+          "description": "Show horizontal grid lines."
+        },
+        {
+          "key": "grid_dashed",
+          "label": "Dashed grid",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "grid_dashed",
+          "rust_type": "bool",
+          "description": "Draw grid lines dashed or solid."
+        },
+        {
+          "key": "tick_margin",
+          "label": "Tick margin",
+          "type": "number",
+          "default": 1,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "tick_margin",
+          "rust_type": "usize",
+          "description": "Band-axis label tick stride."
+        },
+        {
+          "key": "padding_inner",
+          "label": "Inner padding",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "padding_inner",
+          "rust_type": "f32",
+          "description": "Spacing ratio between bars (0.0 - 1.0)."
+        },
+        {
+          "key": "padding_outer",
+          "label": "Outer padding",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "padding_outer",
+          "rust_type": "f32",
+          "description": "Spacing ratio at outer edges (0.0 - 1.0)."
+        },
+        {
+          "key": "min_length",
+          "label": "Min bar length",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "min_length",
+          "rust_type": "f32",
+          "description": "Minimum bar length in pixels for small values."
+        },
+        {
+          "key": "interactive",
+          "label": "Interactive",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "interactive",
+          "rust_type": "bool",
+          "description": "Enable hover highlight and tooltips."
+        }
+      ],
+      "callbacks": [
+        {
+          "method": "tooltip_content",
+          "description": "Draw the tooltip box's content for a datum yourself, in place of the title and rows, for a layout they cannot express such as a table.  The crosshair, the dots and where the box sits stay the chart's, and [`tooltip_title`](Self::tooltip_title), [`tooltip_value`](Self::tooltip_value) and [`tooltip_value_color`](Self::tooltip_value_color) no longer apply."
+        },
+        {
+          "method": "x",
+          "description": ""
+        },
+        {
+          "method": "y",
+          "description": ""
+        }
+      ]
+    },
+    "AreaChart": {
+      "name": "AreaChart",
+      "xml_tag": "AreaChart",
+      "category": "Advanced",
+      "crate": "gpui-kit@0.11.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.AreaChart.html",
+      "constructor": "gpui_kit::component::chart::AreaChart",
+      "available_in_0_11_0": true,
+      "accepts_children": true,
+      "child_tags": [
+        "Point"
+      ],
+      "state_model": "configured_element",
+      "attributes": [
+        {
+          "key": "width",
+          "label": "Width",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".w(...)"
+        },
+        {
+          "key": "height",
+          "label": "Height",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".h(...)"
+        },
+        {
+          "key": "min_width",
+          "label": "Min width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_w(px(value))"
+        },
+        {
+          "key": "max_width",
+          "label": "Max width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_w(px(value))"
+        },
+        {
+          "key": "min_height",
+          "label": "Min height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_h(px(value))"
+        },
+        {
+          "key": "max_height",
+          "label": "Max height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_h(px(value))"
+        },
+        {
+          "key": "padding",
+          "label": "Padding",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".p(px(value))"
+        },
+        {
+          "key": "margin",
+          "label": "Margin",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".m(px(value))"
+        },
+        {
+          "key": "gap",
+          "label": "Gap",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".gap(px(value))"
+        },
+        {
+          "key": "flex_direction",
+          "label": "Flex direction",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "col",
+            "row"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_col() / .flex_row()"
+        },
+        {
+          "key": "justify",
+          "label": "Justify content",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "between",
+            "around"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".justify_*()"
+        },
+        {
+          "key": "items",
+          "label": "Align items",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".items_*()"
+        },
+        {
+          "key": "flex_1",
+          "label": "Flex grow (flex_1)",
+          "type": "boolean",
+          "default": false,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_1()"
+        },
+        {
+          "key": "font_size",
+          "label": "Font size",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_size(px(value))"
+        },
+        {
+          "key": "font_family",
+          "label": "Font family",
+          "type": "string",
+          "default": null,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_family(value)"
+        },
+        {
+          "key": "font_weight",
+          "label": "Font weight",
+          "type": "number",
+          "default": null,
+          "min": 100,
+          "max": 900,
+          "step": 100,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_weight(FontWeight(value))"
+        },
+        {
+          "key": "font_style",
+          "label": "Font style",
+          "type": "enum",
+          "default": "normal",
+          "options": [
+            "normal",
+            "italic"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".italic() / .not_italic()"
+        },
+        {
+          "key": "text_decoration",
+          "label": "Text decoration",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            "none",
+            "underline",
+            "line_through"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".underline() / .line_through()"
+        },
+        {
+          "key": "text_align",
+          "label": "Text alignment",
+          "type": "enum",
+          "default": "left",
+          "options": [
+            "left",
+            "center",
+            "right"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_align(...)"
+        },
+        {
+          "key": "text_color",
+          "label": "Text color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".text_color(color)"
+        },
+        {
+          "key": "bg_color",
+          "label": "Background",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".bg(color)"
+        },
+        {
+          "key": "border_width",
+          "label": "Border width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border(px(value))"
+        },
+        {
+          "key": "border_color",
+          "label": "Border color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border_color(color)"
+        },
+        {
+          "key": "border_radius",
+          "label": "Border radius",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".rounded(px(value))"
+        },
+        {
+          "key": "opacity",
+          "label": "Opacity",
+          "type": "number",
+          "default": null,
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.05,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".opacity(value)"
+        },
+        {
+          "key": "shadow",
+          "label": "Shadow",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".shadow_*()"
+        },
+        {
+          "key": "color",
+          "label": "Stroke color",
+          "type": "color",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "stroke",
+          "rust_type": "Hsla",
+          "description": "Area stroke and default fill color."
+        },
+        {
+          "key": "fill",
+          "label": "Fill color",
+          "type": "color",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "fill",
+          "rust_type": "Background",
+          "description": "Explicit area fill color or $theme token."
+        },
+        {
+          "key": "curve",
+          "label": "Curve",
+          "type": "enum",
+          "default": "linear",
+          "options": [
+            "linear",
+            "natural",
+            "step_after"
+          ],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "curve",
+          "rust_type": "enum",
+          "description": "Area curve interpolation style."
+        },
+        {
+          "key": "x_axis",
+          "label": "X axis",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "x_axis",
+          "rust_type": "bool",
+          "description": "Show the X axis."
+        },
+        {
+          "key": "y_axis",
+          "label": "Y axis",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "y_axis",
+          "rust_type": "bool",
+          "description": "Show the Y axis."
+        },
+        {
+          "key": "grid",
+          "label": "Show grid",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "grid",
+          "rust_type": "bool",
+          "description": "Show horizontal grid lines."
+        },
+        {
+          "key": "grid_dashed",
+          "label": "Dashed grid",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "grid_dashed",
+          "rust_type": "bool",
+          "description": "Draw grid lines dashed or solid."
+        },
+        {
+          "key": "tick_margin",
+          "label": "Tick margin",
+          "type": "number",
+          "default": 1,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "tick_margin",
+          "rust_type": "usize",
+          "description": "X-axis label tick stride."
+        },
+        {
+          "key": "interactive",
+          "label": "Interactive",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "interactive",
+          "rust_type": "bool",
+          "description": "Enable hover crosshair and tooltips."
+        }
+      ],
+      "callbacks": [
+        {
+          "method": "tooltip_content",
+          "description": "Draw the tooltip box's content for a datum yourself, in place of the title and rows, for a layout they cannot express such as a table.  The crosshair, the dots and where the box sits stay the chart's, and [`tooltip_title`](Self::tooltip_title), [`tooltip_value`](Self::tooltip_value) and [`tooltip_value_color`](Self::tooltip_value_color) no longer apply."
+        },
+        {
+          "method": "x",
+          "description": ""
+        },
+        {
+          "method": "y",
+          "description": ""
+        }
+      ]
+    },
+    "PieChart": {
+      "name": "PieChart",
+      "xml_tag": "PieChart",
+      "category": "Advanced",
+      "crate": "gpui-kit@0.11.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.PieChart.html",
+      "constructor": "gpui_kit::component::chart::PieChart",
+      "available_in_0_11_0": true,
+      "accepts_children": true,
+      "child_tags": [
+        "Point"
+      ],
+      "state_model": "configured_element",
+      "attributes": [
+        {
+          "key": "width",
+          "label": "Width",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".w(...)"
+        },
+        {
+          "key": "height",
+          "label": "Height",
+          "type": "string",
+          "default": null,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".h(...)"
+        },
+        {
+          "key": "min_width",
+          "label": "Min width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_w(px(value))"
+        },
+        {
+          "key": "max_width",
+          "label": "Max width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_w(px(value))"
+        },
+        {
+          "key": "min_height",
+          "label": "Min height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".min_h(px(value))"
+        },
+        {
+          "key": "max_height",
+          "label": "Max height",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".max_h(px(value))"
+        },
+        {
+          "key": "padding",
+          "label": "Padding",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".p(px(value))"
+        },
+        {
+          "key": "margin",
+          "label": "Margin",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".m(px(value))"
+        },
+        {
+          "key": "gap",
+          "label": "Gap",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".gap(px(value))"
+        },
+        {
+          "key": "flex_direction",
+          "label": "Flex direction",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "col",
+            "row"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_col() / .flex_row()"
+        },
+        {
+          "key": "justify",
+          "label": "Justify content",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "between",
+            "around"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".justify_*()"
+        },
+        {
+          "key": "items",
+          "label": "Align items",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".items_*()"
+        },
+        {
+          "key": "flex_1",
+          "label": "Flex grow (flex_1)",
+          "type": "boolean",
+          "default": false,
+          "group": "Layout",
+          "storage": "attribute",
+          "rust": ".flex_1()"
+        },
+        {
+          "key": "font_size",
+          "label": "Font size",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_size(px(value))"
+        },
+        {
+          "key": "font_family",
+          "label": "Font family",
+          "type": "string",
+          "default": null,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_family(value)"
+        },
+        {
+          "key": "font_weight",
+          "label": "Font weight",
+          "type": "number",
+          "default": null,
+          "min": 100,
+          "max": 900,
+          "step": 100,
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".font_weight(FontWeight(value))"
+        },
+        {
+          "key": "font_style",
+          "label": "Font style",
+          "type": "enum",
+          "default": "normal",
+          "options": [
+            "normal",
+            "italic"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".italic() / .not_italic()"
+        },
+        {
+          "key": "text_decoration",
+          "label": "Text decoration",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            "none",
+            "underline",
+            "line_through"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".underline() / .line_through()"
+        },
+        {
+          "key": "text_align",
+          "label": "Text alignment",
+          "type": "enum",
+          "default": "left",
+          "options": [
+            "left",
+            "center",
+            "right"
+          ],
+          "group": "Typography",
+          "storage": "attribute",
+          "rust": ".text_align(...)"
+        },
+        {
+          "key": "text_color",
+          "label": "Text color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".text_color(color)"
+        },
+        {
+          "key": "bg_color",
+          "label": "Background",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".bg(color)"
+        },
+        {
+          "key": "border_width",
+          "label": "Border width",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border(px(value))"
+        },
+        {
+          "key": "border_color",
+          "label": "Border color",
+          "type": "color",
+          "default": null,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".border_color(color)"
+        },
+        {
+          "key": "border_radius",
+          "label": "Border radius",
+          "type": "number",
+          "default": null,
+          "unit": "px",
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".rounded(px(value))"
+        },
+        {
+          "key": "opacity",
+          "label": "Opacity",
+          "type": "number",
+          "default": null,
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.05,
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".opacity(value)"
+        },
+        {
+          "key": "shadow",
+          "label": "Shadow",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "group": "Style",
+          "storage": "attribute",
+          "rust": ".shadow_*()"
+        },
+        {
+          "key": "color",
+          "label": "Slice color",
+          "type": "color",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "color",
+          "rust_type": "Hsla",
+          "description": "Uniform slice color or $theme token."
+        },
+        {
+          "key": "inner_radius",
+          "label": "Inner radius",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "inner_radius",
+          "rust_type": "f32",
+          "description": "Inner radius in px (> 0 creates a donut chart)."
+        },
+        {
+          "key": "outer_radius",
+          "label": "Outer radius",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "outer_radius",
+          "rust_type": "f32",
+          "description": "Outer radius in px."
+        },
+        {
+          "key": "pad_angle",
+          "label": "Pad angle",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "pad_angle",
+          "rust_type": "f32",
+          "description": "Gap angle between slices in radians."
+        },
+        {
+          "key": "label_gap",
+          "label": "Label gap",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "label_gap",
+          "rust_type": "f32",
+          "description": "Distance between outer radius and labels in px."
+        },
+        {
+          "key": "interactive",
+          "label": "Interactive",
+          "type": "boolean",
+          "default": true,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "interactive",
+          "rust_type": "bool",
+          "description": "Enable hover highlight and tooltips."
+        }
+      ],
+      "callbacks": [
+        {
+          "method": "tooltip_content",
+          "description": "Draw the tooltip box's content for a datum yourself, in place of the title and rows, for a layout they cannot express such as a table.  The crosshair, the dots and where the box sits stay the chart's, and [`tooltip_title`](Self::tooltip_title), [`tooltip_value`](Self::tooltip_value) and [`tooltip_value_color`](Self::tooltip_value_color) no longer apply."
+        },
+        {
+          "method": "x",
+          "description": ""
+        },
+        {
+          "method": "y",
+          "description": ""
+        }
+      ]
     }
   }
 }

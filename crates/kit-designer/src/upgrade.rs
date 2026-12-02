@@ -7,6 +7,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
+/// GitHub Releases Atom feed (not subject to the unauthenticated REST API rate limit).
+pub const GITHUB_RELEASES_ATOM: &str = "https://github.com/antipro/KitDesigner/releases.atom";
+
+/// GitHub expanded assets fragment endpoint for a release tag.
+pub const GITHUB_EXPANDED_ASSETS_BASE: &str =
+    "https://github.com/antipro/KitDesigner/releases/expanded_assets";
+
 /// GitHub REST API endpoint for the latest Kit Designer release.
 pub const GITHUB_RELEASES_LATEST_API: &str =
     "https://api.github.com/repos/antipro/KitDesigner/releases/latest";
@@ -308,9 +315,373 @@ fn parse_release_payload(payload: GitHubReleasePayload) -> Option<ReleaseInfo> {
     })
 }
 
-/// Checks GitHub Releases for a newer version of Kit Designer (blocking HTTP).
+/// Checks GitHub Releases Atom feed for a newer version of Kit Designer (blocking HTTP).
 pub fn check_for_upgrade(current_version: &str) -> Result<UpgradeCheckResult, String> {
-    check_for_upgrade_from_url(GITHUB_RELEASES_LATEST_API, current_version)
+    check_for_upgrade_from_atom(
+        GITHUB_RELEASES_ATOM,
+        GITHUB_EXPANDED_ASSETS_BASE,
+        current_version,
+    )
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct AtomReleaseEntry {
+    tag_name: String,
+    name: String,
+    body: String,
+    html_url: String,
+}
+
+fn strip_html_to_text(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut in_tag = false;
+    let mut tag_name = String::new();
+    let mut collecting_tag_name = false;
+
+    for ch in html.chars() {
+        if ch == '<' {
+            in_tag = true;
+            tag_name.clear();
+            collecting_tag_name = true;
+            continue;
+        }
+        if in_tag {
+            if ch == '>' {
+                in_tag = false;
+                collecting_tag_name = false;
+                let lower = tag_name.to_ascii_lowercase();
+                if matches!(
+                    lower.as_str(),
+                    "br" | "br/" | "/p" | "/li" | "/h1" | "/h2" | "/h3" | "/h4" | "/tr"
+                ) && !out.ends_with('\n')
+                {
+                    out.push('\n');
+                }
+                if lower == "li" && (out.is_empty() || out.ends_with('\n')) {
+                    out.push_str("- ");
+                }
+            } else if collecting_tag_name {
+                if ch.is_whitespace() {
+                    collecting_tag_name = false;
+                } else {
+                    tag_name.push(ch);
+                }
+            }
+            continue;
+        }
+        out.push(ch);
+    }
+
+    let decoded = out
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'");
+
+    let mut lines = Vec::new();
+    let mut blank_run = 0usize;
+    for line in decoded.lines() {
+        let trimmed = line.trim_end();
+        if trimmed.is_empty() {
+            blank_run += 1;
+            if blank_run <= 1 && !lines.is_empty() {
+                lines.push("");
+            }
+        } else {
+            blank_run = 0;
+            lines.push(trimmed);
+        }
+    }
+    lines.join("\n").trim().to_string()
+}
+
+fn parse_releases_atom(xml: &str) -> Result<Vec<AtomReleaseEntry>, String> {
+    use quick_xml::Reader;
+    use quick_xml::events::Event;
+
+    let mut reader = Reader::from_str(xml);
+    reader.config_mut().trim_text(false);
+
+    let mut entries = Vec::new();
+    let mut current: Option<AtomReleaseEntry> = None;
+    let mut active_field: Option<&'static str> = None;
+    let mut entry_id = String::new();
+
+    loop {
+        match reader.read_event() {
+            Ok(Event::Start(ref e)) => {
+                let name = e.name();
+                let local = name.local_name();
+                match local.as_ref() {
+                    "entry" => {
+                        current = Some(AtomReleaseEntry {
+                            tag_name: String::new(),
+                            name: String::new(),
+                            body: String::new(),
+                            html_url: String::new(),
+                        });
+                        entry_id.clear();
+                    }
+                    "title" if current.is_some() => active_field = Some("title"),
+                    "content" if current.is_some() => active_field = Some("content"),
+                    "id" if current.is_some() => active_field = Some("id"),
+                    "link" if current.is_some() => {
+                        if let Some(entry) = current.as_mut() {
+                            for attr in e.attributes().flatten() {
+                                if attr.key.as_ref() == "href"
+                                    && let Ok(val) = attr.normalized_value(quick_xml::XmlVersion::Implicit1_0)
+                                {
+                                    let href = val.into_owned();
+                                    if href.contains("/releases/tag/") {
+                                        entry.html_url = href;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Ok(Event::Empty(ref e)) => {
+                if e.name().local_name().as_ref() == "link"
+                    && let Some(entry) = current.as_mut()
+                {
+                    for attr in e.attributes().flatten() {
+                        if attr.key.as_ref() == "href"
+                            && let Ok(val) = attr.normalized_value(quick_xml::XmlVersion::Implicit1_0)
+                        {
+                            let href = val.into_owned();
+                            if href.contains("/releases/tag/") {
+                                entry.html_url = href;
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(Event::Text(e)) => {
+                if let (Some(entry), Some(field)) = (current.as_mut(), active_field) {
+                    let txt = e.xml_content(quick_xml::XmlVersion::Implicit1_0);
+                    match field {
+                        "title" => entry.name.push_str(&txt),
+                        "content" => entry.body.push_str(&txt),
+                        "id" => entry_id.push_str(&txt),
+                        _ => {}
+                    }
+                }
+            }
+            Ok(Event::GeneralRef(e)) => {
+                if let (Some(entry), Some(field)) = (current.as_mut(), active_field) {
+                    let decoded = match e.as_ref() {
+                        "lt" => "<".to_string(),
+                        "gt" => ">".to_string(),
+                        "amp" => "&".to_string(),
+                        "quot" => "\"".to_string(),
+                        "apos" => "'".to_string(),
+                        raw => {
+                            if let Some(hex) = raw.strip_prefix("#x") {
+                                u32::from_str_radix(hex, 16)
+                                    .ok()
+                                    .and_then(char::from_u32)
+                                    .map(|c| c.to_string())
+                                    .unwrap_or_default()
+                            } else if let Some(dec) = raw.strip_prefix('#') {
+                                dec.parse::<u32>()
+                                    .ok()
+                                    .and_then(char::from_u32)
+                                    .map(|c| c.to_string())
+                                    .unwrap_or_default()
+                            } else {
+                                format!("&{raw};")
+                            }
+                        }
+                    };
+                    match field {
+                        "title" => entry.name.push_str(&decoded),
+                        "content" => entry.body.push_str(&decoded),
+                        "id" => entry_id.push_str(&decoded),
+                        _ => {}
+                    }
+                }
+            }
+            Ok(Event::CData(e)) => {
+                if let (Some(entry), Some(field)) = (current.as_mut(), active_field) {
+                    let txt: &str = e.as_ref();
+                    match field {
+                        "title" => entry.name.push_str(txt),
+                        "content" => entry.body.push_str(txt),
+                        "id" => entry_id.push_str(txt),
+                        _ => {}
+                    }
+                }
+            }
+            Ok(Event::End(ref e)) => {
+                let name = e.name();
+                let local = name.local_name();
+                if local.as_ref() == "entry" {
+                    if let Some(mut entry) = current.take() {
+                        let tag_from_url = entry
+                            .html_url
+                            .split("/releases/tag/")
+                            .nth(1)
+                            .map(|s| s.split(['?', '#']).next().unwrap_or(s).trim().to_string())
+                            .filter(|s| !s.is_empty());
+                        let tag_from_id = entry_id
+                            .rsplit('/')
+                            .next()
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .map(str::to_string);
+                        if let Some(tag) = tag_from_url.or(tag_from_id) {
+                            entry.tag_name = tag;
+                            entry.name = entry.name.trim().to_string();
+                            if entry.name.is_empty() {
+                                entry.name = entry.tag_name.clone();
+                            }
+                            if entry.html_url.is_empty() {
+                                entry.html_url =
+                                    format!("{GITHUB_RELEASES_PAGE}/tag/{}", entry.tag_name);
+                            }
+                            entry.body = strip_html_to_text(&entry.body);
+                            entries.push(entry);
+                        }
+                    }
+                } else if matches!(local.as_ref(), "title" | "content" | "id") {
+                    active_field = None;
+                }
+            }
+            Ok(Event::Eof) => break,
+            Err(err) => return Err(format!("Invalid GitHub releases Atom feed: {err}")),
+            _ => {}
+        }
+    }
+
+    Ok(entries)
+}
+
+fn parse_human_size(text: &str) -> Option<u64> {
+    let trimmed = text.trim();
+    let (num_str, mult) = if let Some(s) = trimmed.strip_suffix("GB") {
+        (s.trim(), 1024.0 * 1024.0 * 1024.0)
+    } else if let Some(s) = trimmed.strip_suffix("MB") {
+        (s.trim(), 1024.0 * 1024.0)
+    } else if let Some(s) = trimmed.strip_suffix("KB") {
+        (s.trim(), 1024.0)
+    } else if let Some(s) = trimmed.strip_suffix("Bytes") {
+        (s.trim(), 1.0)
+    } else if let Some(s) = trimmed.strip_suffix('B') {
+        (s.trim(), 1.0)
+    } else {
+        return None;
+    };
+    let val: f64 = num_str.parse().ok()?;
+    (val >= 0.0).then_some((val * mult).round() as u64)
+}
+
+fn parse_expanded_assets_html(html: &str) -> Vec<ReleaseAsset> {
+    let mut assets = Vec::new();
+    let mut rest = html;
+    while let Some(idx) = rest.find("href=\"") {
+        let after_quote = &rest[idx + 6..];
+        let Some(end_quote) = after_quote.find('"') else {
+            break;
+        };
+        let href = &after_quote[..end_quote];
+        rest = &after_quote[end_quote + 1..];
+
+        if !href.contains("/releases/download/") {
+            continue;
+        }
+        let Some(file_name) = href.rsplit('/').next().filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let download_url = if href.starts_with("http://") || href.starts_with("https://") {
+            href.to_string()
+        } else {
+            format!("https://github.com{href}")
+        };
+
+        // Try to read the human-readable size in the same <li> row before </li>.
+        let row_slice = rest.split("</li>").next().unwrap_or("");
+        let size = row_slice
+            .split('>')
+            .filter_map(|seg| seg.split('<').next())
+            .find_map(parse_human_size)
+            .unwrap_or(0);
+
+        assets.push(ReleaseAsset {
+            name: file_name.to_string(),
+            download_url,
+            size,
+        });
+    }
+    assets
+}
+
+/// Checks a GitHub Releases Atom feed + expanded_assets endpoint for a newer version.
+pub fn check_for_upgrade_from_atom(
+    atom_url: &str,
+    expanded_assets_base: &str,
+    current_version: &str,
+) -> Result<UpgradeCheckResult, String> {
+    let client = reqwest::blocking::Client::builder()
+        .user_agent(format!("KitDesigner/{current_version}"))
+        .timeout(std::time::Duration::from_secs(15))
+        .build()
+        .map_err(|err| format!("Failed creating HTTP client: {err}"))?;
+
+    let resp = client
+        .get(atom_url)
+        .header("Accept", "application/atom+xml, application/xml, text/xml")
+        .send()
+        .map_err(|err| format!("Failed checking for updates: {err}"))?;
+
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let body = resp.text().unwrap_or_default();
+        return Err(format!("GitHub releases feed returned {status}: {body}"));
+    }
+
+    let xml = resp
+        .text()
+        .map_err(|err| format!("Failed reading GitHub releases feed: {err}"))?;
+    let entries = parse_releases_atom(&xml)?;
+    let latest_entry = entries
+        .into_iter()
+        .find(|entry| {
+            parse_version(&entry.tag_name)
+                .map(|v| v.prerelease.is_none())
+                .unwrap_or(false)
+        })
+        .ok_or_else(|| "No stable release found in GitHub releases feed".to_string())?;
+
+    let assets_url = format!(
+        "{}/{}",
+        expanded_assets_base.trim_end_matches('/'),
+        latest_entry.tag_name
+    );
+    let assets = match client.get(&assets_url).send() {
+        Ok(r) if r.status().is_success() => r
+            .text()
+            .map(|html| parse_expanded_assets_html(&html))
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    };
+
+    let release = ReleaseInfo {
+        tag_name: latest_entry.tag_name.clone(),
+        name: latest_entry.name,
+        body: latest_entry.body,
+        html_url: latest_entry.html_url,
+        asset: select_platform_asset(&assets),
+    };
+    let has_upgrade = is_newer_version(current_version, &release.tag_name);
+
+    Ok(UpgradeCheckResult {
+        current_version: current_version.to_string(),
+        latest: release,
+        has_upgrade,
+    })
 }
 
 /// Checks a specific GitHub Releases JSON endpoint for a newer version (blocking HTTP).
@@ -588,5 +959,61 @@ mod tests {
                 .name,
             "KitDesigner-0.2.0-linux-aarch64.rpm"
         );
+    }
+
+    #[test]
+    fn parses_releases_atom_and_expanded_assets_html() {
+        let atom = r#"<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>tag:github.com,2008:Repository/1/v0.7.0-rc.1</id>
+    <link rel="alternate" type="text/html" href="https://github.com/antipro/KitDesigner/releases/tag/v0.7.0-rc.1"/>
+    <title>Kit Designer v0.7.0-rc.1</title>
+    <content type="html">&lt;p&gt;Prerelease&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/1/v0.6.0</id>
+    <link rel="alternate" type="text/html" href="https://github.com/antipro/KitDesigner/releases/tag/v0.6.0"/>
+    <title>Kit Designer v0.6.0</title>
+    <content type="html">&lt;h3&gt;Added&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Auto-completion &amp;amp; charts&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+</feed>"#;
+
+        let entries = parse_releases_atom(atom).expect("parse atom");
+        assert_eq!(entries.len(), 2);
+        let stable = entries
+            .iter()
+            .find(|e| parse_version(&e.tag_name).is_some_and(|v| v.prerelease.is_none()))
+            .expect("stable release");
+        assert_eq!(stable.tag_name, "v0.6.0");
+        assert_eq!(stable.name, "Kit Designer v0.6.0");
+        assert!(stable.body.contains("Added"));
+        assert!(stable.body.contains("- Auto-completion & charts"));
+
+        let html = r#"
+        <ul>
+          <li>
+            <a href="/antipro/KitDesigner/releases/download/v0.6.0/KitDesigner-0.6.0-macos-universal.dmg">
+              <span>KitDesigner-0.6.0-macos-universal.dmg</span>
+            </a>
+            <span>18.4 MB</span>
+          </li>
+          <li>
+            <a href="/antipro/KitDesigner/releases/download/v0.6.0/KitDesigner-0.6.0-windows-x86_64.msi">
+              <span>KitDesigner-0.6.0-windows-x86_64.msi</span>
+            </a>
+            <span>12.0 MB</span>
+          </li>
+        </ul>"#;
+
+        let assets = parse_expanded_assets_html(html);
+        assert_eq!(assets.len(), 2);
+        assert_eq!(assets[0].name, "KitDesigner-0.6.0-macos-universal.dmg");
+        assert_eq!(
+            assets[0].download_url,
+            "https://github.com/antipro/KitDesigner/releases/download/v0.6.0/KitDesigner-0.6.0-macos-universal.dmg"
+        );
+        assert!(assets[0].size > 18_000_000);
+        assert_eq!(assets[1].name, "KitDesigner-0.6.0-windows-x86_64.msi");
     }
 }

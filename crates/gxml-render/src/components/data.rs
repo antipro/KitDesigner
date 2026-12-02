@@ -299,33 +299,138 @@ fn render_chart(
     };
 
     let primary = chart_color.unwrap_or(t.chart_1);
+    let fill_color = node
+        .attr("fill")
+        .and_then(|s| resolve_color(s, cx))
+        .unwrap_or_else(|| primary.opacity(0.28));
     let id = ctx.node_element_id(node, path);
     let chart_el = match kind {
-        "bar" => BarChart::new(data)
-            .id(id)
-            .band(|d| d.label.clone())
-            .value(|d| d.value)
-            .fill(move |d, _, _, _| d.color)
-            .into_any_element(),
-        "area" => AreaChart::new(data)
-            .id(id)
-            .x(|d| d.label.clone())
-            .y(|d| d.value)
-            .stroke(primary)
-            .fill(primary.opacity(0.28))
-            .into_any_element(),
-        "pie" => PieChart::new(data)
-            .id(id)
-            .value(|d| d.value as f32)
-            .label(|d| d.label.clone().into())
-            .color(move |d| d.color)
-            .into_any_element(),
-        _ => LineChart::new(data)
-            .id(id)
-            .x(|d| d.label.clone())
-            .y(|d| d.value)
-            .stroke(primary)
-            .into_any_element(),
+        "bar" => {
+            let mut chart = BarChart::new(data)
+                .id(id)
+                .band(|d| d.label.clone())
+                .value(|d| d.value)
+                .fill(move |d, _, _, _| d.color);
+            if let Some(v) = node.attr_bool(&["label_axis"]) {
+                chart = chart.label_axis(v);
+            }
+            if let Some(v) = node.attr_bool(&["value_axis"]) {
+                chart = chart.value_axis(v);
+            }
+            if let Some(v) = node.attr_bool(&["grid"]) {
+                chart = chart.grid(v);
+            }
+            if let Some(v) = node.attr_bool(&["grid_dashed"]) {
+                chart = chart.grid_dashed(v);
+            }
+            if let Some(v) = node.attr_usize(&["tick_margin"]) {
+                chart = chart.tick_margin(v);
+            }
+            if let Some(v) = node.attr_f32(&["padding_inner"]) {
+                chart = chart.padding_inner(v);
+            }
+            if let Some(v) = node.attr_f32(&["padding_outer"]) {
+                chart = chart.padding_outer(v);
+            }
+            if let Some(v) = node.attr_f32(&["min_length"]) {
+                chart = chart.min_length(v);
+            }
+            if let Some(v) = node.attr_bool(&["interactive"]) {
+                chart = chart.interactive(v);
+            }
+            chart.into_any_element()
+        }
+        "area" => {
+            let mut chart = AreaChart::new(data)
+                .id(id)
+                .x(|d| d.label.clone())
+                .y(|d| d.value)
+                .stroke(primary)
+                .fill(fill_color);
+            match node.attr("curve") {
+                Some("natural") => chart = chart.natural(),
+                Some("step_after") => chart = chart.step_after(),
+                Some("linear") => chart = chart.linear(),
+                _ => {}
+            }
+            if let Some(v) = node.attr_bool(&["x_axis"]) {
+                chart = chart.x_axis(v);
+            }
+            if let Some(v) = node.attr_bool(&["y_axis"]) {
+                chart = chart.y_axis(v);
+            }
+            if let Some(v) = node.attr_bool(&["grid"]) {
+                chart = chart.grid(v);
+            }
+            if let Some(v) = node.attr_bool(&["grid_dashed"]) {
+                chart = chart.grid_dashed(v);
+            }
+            if let Some(v) = node.attr_usize(&["tick_margin"]) {
+                chart = chart.tick_margin(v);
+            }
+            if let Some(v) = node.attr_bool(&["interactive"]) {
+                chart = chart.interactive(v);
+            }
+            chart.into_any_element()
+        }
+        "pie" => {
+            let mut chart = PieChart::new(data)
+                .id(id)
+                .value(|d| d.value as f32)
+                .label(|d| d.label.clone().into())
+                .color(move |d| d.color);
+            if let Some(v) = node.attr_f32(&["inner_radius"]) {
+                chart = chart.inner_radius(v);
+            }
+            if let Some(v) = node.attr_f32(&["outer_radius"]) {
+                chart = chart.outer_radius(v);
+            }
+            if let Some(v) = node.attr_f32(&["pad_angle"]) {
+                chart = chart.pad_angle(v);
+            }
+            if let Some(v) = node.attr_f32(&["label_gap"]) {
+                chart = chart.label_gap(v);
+            }
+            if let Some(v) = node.attr_bool(&["interactive"]) {
+                chart = chart.interactive(v);
+            }
+            chart.into_any_element()
+        }
+        _ => {
+            let mut chart = LineChart::new(data)
+                .id(id)
+                .x(|d| d.label.clone())
+                .y(|d| d.value)
+                .stroke(primary);
+            match node.attr("curve") {
+                Some("natural") => chart = chart.natural(),
+                Some("step_after") => chart = chart.step_after(),
+                Some("linear") => chart = chart.linear(),
+                _ => {}
+            }
+            if node.attr_bool(&["dot"]) == Some(true) {
+                chart = chart.dot();
+            }
+            if let Some(v) = node.attr_bool(&["x_axis"]) {
+                chart = chart.x_axis(v);
+            }
+            if let Some(v) = node.attr_bool(&["y_axis"]) {
+                chart = chart.y_axis(v);
+            }
+            if let Some(v) = node.attr_bool(&["grid"]) {
+                chart = chart.grid(v);
+            }
+            if let Some(v) = node.attr_bool(&["grid_dashed"]) {
+                chart = chart.grid_dashed(v);
+            }
+            if let Some(v) = node.attr_usize(&["tick_margin"]) {
+                chart = chart.tick_margin(v);
+            }
+            if let Some(v) = node.attr_bool(&["interactive"]) {
+                chart = chart.interactive(v);
+            }
+            chart.into_any_element()
+        }
     };
 
     let host = div()

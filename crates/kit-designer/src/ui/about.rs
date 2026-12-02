@@ -247,16 +247,25 @@ impl Render for AboutView {
 }
 
 /// Opens the About modal dialog on the given workbench window.
-pub fn open_about_dialog(window: &mut Window, cx: &mut App) {
-    let about_entity: Entity<AboutView> = cx.new(|_| AboutView::new());
+pub fn open_about_dialog(
+    wb_entity: Entity<crate::ui::Workbench>,
+    about_open: std::rc::Rc<std::cell::Cell<bool>>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    if about_open.get() {
+        return;
+    }
+    about_open.set(true);
+    let about_open_close = about_open.clone();
     let version = env!("CARGO_PKG_VERSION");
     let license = env!("CARGO_PKG_LICENSE");
     let component_count = catalog().components.len();
 
     window.open_dialog(cx, move |dialog, _, cx| {
-        let state = about_entity.read(cx);
-        let checking = matches!(state.upgrade_status, UpgradeStatus::Checking);
-        let status_note: Option<(String, bool)> = match &state.upgrade_status {
+        let status = wb_entity.read(cx).upgrade_status.clone();
+        let checking = matches!(status, UpgradeStatus::Checking);
+        let status_note: Option<(String, bool)> = match &status {
             UpgradeStatus::UpToDate => Some((format!("You are up to date (v{version})."), false)),
             UpgradeStatus::Available(r) => {
                 Some((format!("Update available: {}", r.tag_name), false))
@@ -266,7 +275,8 @@ pub fn open_about_dialog(window: &mut Window, cx: &mut App) {
             }
             _ => None,
         };
-        let about_for_check = about_entity.clone();
+        let wb_for_check = wb_entity.clone();
+        let about_open_for_close = about_open_close.clone();
 
         let body = v_flex()
             .id("about-dialog-body")
@@ -356,10 +366,10 @@ pub fn open_about_dialog(window: &mut Window, cx: &mut App) {
                         "Check for Updates"
                     })
                     .on_click(move |_, window, cx| {
-                        let about_ent = about_for_check.clone();
+                        let wb = wb_for_check.clone();
                         window.defer(cx, move |window, cx| {
-                            about_ent.update(cx, |this, cx| {
-                                this.check_updates(window, cx);
+                            wb.update(cx, |this, cx| {
+                                this.check_for_updates(true, window, cx);
                             });
                         });
                     }),
@@ -379,6 +389,9 @@ pub fn open_about_dialog(window: &mut Window, cx: &mut App) {
             .title(tr("about.title"))
             .width(px(460.))
             .overlay_closable(false)
+            .on_close(move |_, _, _| {
+                about_open_for_close.set(false);
+            })
             .child(body)
             .footer(footer)
     });

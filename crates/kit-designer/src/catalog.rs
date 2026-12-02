@@ -203,7 +203,9 @@ pub fn try_component_icon(tag: &str) -> Option<AssetIconName> {
         "Attachment" => AssetIconName::Paperclip,
         "Bubble" => AssetIconName::MessageCircle,
         "Carousel" => AssetIconName::GalleryHorizontal,
-        "Chart" | "Point" => AssetIconName::ChartBar,
+        "Chart" | "LineChart" | "BarChart" | "AreaChart" | "PieChart" | "Point" => {
+            AssetIconName::ChartBar
+        }
         "DataTable" => AssetIconName::Table2,
         "Diff" => AssetIconName::GitCompare,
         "List" | "Item" => AssetIconName::List,
@@ -438,8 +440,10 @@ pub fn create_default_node(name: &str) -> GxmlNode {
         "TextView" => {
             node.set_attr("markdown", "### Heading\n\nRich **Markdown** block.");
         }
-        "Chart" => {
-            node.set_attr("kind", "line");
+        "Chart" | "LineChart" | "BarChart" | "AreaChart" | "PieChart" => {
+            if node.tag == "Chart" {
+                node.set_attr("kind", "line");
+            }
             node.children.push(GxmlNode::new("Point").with_attr("x", "Mon").with_attr("y", "24"));
             node.children.push(GxmlNode::new("Point").with_attr("x", "Tue").with_attr("y", "58"));
             node.children.push(GxmlNode::new("Point").with_attr("x", "Wed").with_attr("y", "45"));

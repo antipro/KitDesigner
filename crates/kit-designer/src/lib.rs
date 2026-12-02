@@ -215,7 +215,8 @@ mod tests {
     fn catalog_loads_all_91_upgraded_0_11_0_specs() {
         let cat = catalog::catalog();
         assert_eq!(cat.api, "gpui-kit 0.11.0");
-        assert_eq!(cat.components.len(), 91);
+        assert_eq!(cat.components.len(), 94);
+        assert!(!cat.components.contains_key("Chart"));
         for required in [
             "VStack",
             "HStack",
@@ -227,9 +228,17 @@ mod tests {
             "Table",
             "DataTable",
             "GridLayout",
+            "LineChart",
+            "BarChart",
+            "AreaChart",
+            "PieChart",
         ] {
             assert!(cat.components.contains_key(required), "missing {required}");
         }
+        assert!(cat.components["LineChart"].attributes.iter().any(|a| a.key == "dot"));
+        assert!(cat.components["BarChart"].attributes.iter().any(|a| a.key == "padding_inner"));
+        assert!(cat.components["AreaChart"].attributes.iter().any(|a| a.key == "fill"));
+        assert!(cat.components["PieChart"].attributes.iter().any(|a| a.key == "inner_radius"));
         for (name, spec) in &cat.components {
             assert!(
                 catalog::try_component_icon(name).is_some(),
@@ -1358,6 +1367,77 @@ mod tests {
         })
         .unwrap();
         assert_eq!(cx.windows().len(), 1);
+    }
+
+    #[gpui_kit::test]
+    fn upgrade_dialog_ignores_outside_clicks_and_replaces_about_without_stacking(
+        cx: &mut TestAppContext,
+    ) {
+        use gpui_kit::component::WindowExt as _;
+        cx.update(crate::init);
+        let (handle, workbench) = cx.update(|cx| {
+            gpui_kit::open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                        None,
+                        size(px(1400.), px(880.)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                cx,
+                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
+            )
+            .expect("open workbench window")
+        });
+
+        let release = crate::upgrade::ReleaseInfo {
+            tag_name: "v9.9.9".to_owned(),
+            name: "v9.9.9".to_owned(),
+            body: "Test release notes".to_owned(),
+            html_url: "https://github.com/antipro/KitDesigner/releases/tag/v9.9.9".to_owned(),
+            asset: None,
+        };
+
+        // Open About, then trigger upgrade release — About should close and only 1 upgrade dialog opens.
+        cx.update_window(handle, |_, window, cx| {
+            workbench.update(cx, |wb, cx| wb.open_about(window, cx));
+            window.render_frame(cx);
+            assert!(window.has_active_dialog(cx));
+
+            workbench.update(cx, |wb, cx| wb.show_upgrade_release(release.clone(), window, cx));
+            window.render_frame(cx);
+            assert!(window.has_active_dialog(cx));
+
+            // Calling show_upgrade_release a second time must not stack a duplicate dialog.
+            workbench.update(cx, |wb, cx| wb.show_upgrade_release(release.clone(), window, cx));
+            window.render_frame(cx);
+        })
+        .unwrap();
+
+        // Clicking outside the dialog (on the backdrop and titlebar area) must not dismiss it.
+        let mut vcx = gpui_kit::VisualTestContext::from_window(handle.into(), cx);
+        vcx.simulate_click(gpui_kit::point(px(40.), px(120.)), gpui_kit::Modifiers::default());
+        vcx.simulate_click(gpui_kit::point(px(40.), px(16.)), gpui_kit::Modifiers::default());
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            assert!(
+                window.has_active_dialog(cx),
+                "upgrade dialog must stay open when clicking outside"
+            );
+            window.click("upgrade-later-btn", cx);
+        })
+        .unwrap();
+
+        cx.background_executor.advance_clock(std::time::Duration::from_millis(500));
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            assert!(
+                !window.has_active_dialog(cx),
+                "closing the single upgrade dialog should leave no stacked dialogs"
+            );
+        })
+        .unwrap();
     }
 
     #[gpui_kit::test]
