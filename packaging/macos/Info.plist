@@ -35,6 +35,8 @@
             </array>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>
+            <key>CFBundleTypeIconFile</key>
+            <string>GxmlDocument</string>
             <key>LSHandlerRank</key>
             <string>Owner</string>
         </dict>

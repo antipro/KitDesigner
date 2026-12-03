@@ -1858,6 +1858,9 @@ mod tests {
             assert!(bundle_dir
                 .join("Contents/Resources/KitDesigner.icns")
                 .is_file());
+            assert!(bundle_dir
+                .join("Contents/Resources/GxmlDocument.icns")
+                .is_file());
         }
 
         let _ = std::fs::remove_dir_all(&temp_dir);
@@ -1868,6 +1871,8 @@ mod tests {
         assert!(plist.contains("<string>Kit Designer</string>"));
         assert!(plist.contains("<key>CFBundleIconFile</key>"));
         assert!(plist.contains("<string>KitDesigner</string>"));
+        assert!(plist.contains("<key>CFBundleTypeIconFile</key>"));
+        assert!(plist.contains("<string>GxmlDocument</string>"));
         assert!(plist.contains("<string>gxml</string>"));
         assert!(plist.contains("<string>kit-designer</string>"));
 
@@ -1891,6 +1896,9 @@ mod tests {
         assert!(reg_cmds
             .iter()
             .any(|c| c.iter().any(|a| a.contains("kit-designer.exe") && a.contains("%1"))));
+        assert!(reg_cmds
+            .iter()
+            .any(|c| c.iter().any(|a| a.contains("kit-designer.exe\",1"))));
     }
 
     #[gpui_kit::test]

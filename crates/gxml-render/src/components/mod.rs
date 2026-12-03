@@ -22,6 +22,7 @@ pub struct RenderCtx<'a> {
     pub bindings: &'a GxmlBindings,
     pub interactive: bool,
     pub include_margin: bool,
+    pub embedded: bool,
 }
 
 impl<'a> RenderCtx<'a> {

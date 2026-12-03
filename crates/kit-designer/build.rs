@@ -3,6 +3,7 @@ use std::path::PathBuf;
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../../assets/icons/KitDesigner.ico");
+    println!("cargo:rerun-if-changed=../../assets/icons/GxmlDocument.ico");
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos")
         && let Ok(out_dir) = std::env::var("OUT_DIR")
@@ -51,6 +52,7 @@ fn main() {
 
         let mut res = winresource::WindowsResource::new();
         res.set_icon("../../assets/icons/KitDesigner.ico")
+            .set_icon_with_id("../../assets/icons/GxmlDocument.ico", "2")
             .set("ProductName", "Kit Designer")
             .set(
                 "FileDescription",

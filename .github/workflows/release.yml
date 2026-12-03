@@ -118,6 +118,7 @@ jobs:
             -output "${APP_DIR}/Contents/MacOS/kit-designer"
           strip -x "${APP_DIR}/Contents/MacOS/kit-designer"
           cp assets/icons/KitDesigner.icns "${APP_DIR}/Contents/Resources/KitDesigner.icns"
+          cp assets/icons/GxmlDocument.icns "${APP_DIR}/Contents/Resources/GxmlDocument.icns"
           cp packaging/macos/Info.plist "${APP_DIR}/Contents/Info.plist"
 
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" "${APP_DIR}/Contents/Info.plist"

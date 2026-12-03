@@ -185,6 +185,7 @@ impl Workbench {
         let initial_xml = doc.to_xml_string();
         let history = HistoryStack::new(&doc);
         let mut runtime = GxmlRuntime::new(doc);
+        runtime.set_embedded(true);
 
         let entity_weak = cx.entity().downgrade();
         crate::register_workbench(entity_weak.clone(), false, cx);

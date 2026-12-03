@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Document gradients & shadow -->
+    <linearGradient id="docPaper" x1="72" y1="32" x2="432" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="docFold" x1="328" y1="32" x2="432" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="docShadow" x="-10%" y="-8%" width="124%" height="122%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+    <filter id="badgeShadow" x="-14%" y="-12%" width="132%" height="132%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.28"/>
+    </filter>
+
+    <!-- Kit Designer badge gradients -->
+    <linearGradient id="kdBgGrad" x1="48" y1="36" x2="464" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="kdCyanCard" x1="208" y1="126" x2="410" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="kdMintCard" x1="208" y1="262" x2="300" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="kdVioletCard" x1="318" y1="262" x2="410" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Document Sheet -->
+  <g filter="url(#docShadow)">
+    <path d="M116 32H328L436 140V444C436 463.882 419.882 480 400 480H116C96.1177 480 80 463.882 80 444V68C80 48.1177 96.1177 32 116 32Z"
+          fill="url(#docPaper)" stroke="#CBD5E1" stroke-width="5"/>
+  </g>
+
+  <!-- Folded Top-Right Corner -->
+  <path d="M328 32V112C328 127.464 340.536 140 356 140H436L328 32Z"
+        fill="url(#docFold)" stroke="#CBD5E1" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Subtle GXML Markup & UI Wireframe Lines on Document -->
+  <rect x="120" y="84" width="112" height="32" rx="10" fill="#DBEAFE"/>
+  <text x="176" y="106" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#1D4ED8">GXML</text>
+
+  <!-- Wireframe / XML content lines -->
+  <rect x="120" y="148" width="176" height="16" rx="8" fill="#94A3B8" fill-opacity="0.45"/>
+  <rect x="148" y="182" width="236" height="14" rx="7" fill="#38BDF8" fill-opacity="0.45"/>
+  <rect x="148" y="212" width="196" height="14" rx="7" fill="#CBD5E1"/>
+  <rect x="148" y="242" width="220" height="14" rx="7" fill="#CBD5E1"/>
+
+  <!-- Right-side mini UI preview cards -->
+  <rect x="278" y="284" width="114" height="68" rx="14" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="3"/>
+  <rect x="294" y="302" width="54" height="10" rx="5" fill="#0284C7" fill-opacity="0.7"/>
+  <rect x="294" y="322" width="82" height="10" rx="5" fill="#38BDF8" fill-opacity="0.7"/>
+
+  <rect x="278" y="370" width="114" height="68" rx="14" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="3"/>
+  <rect x="294" y="388" width="66" height="10" rx="5" fill="#7C3AED" fill-opacity="0.7"/>
+  <rect x="294" y="408" width="48" height="10" rx="5" fill="#A78BFA" fill-opacity="0.7"/>
+
+  <!-- Kit Designer Icon Badge on Bottom-Left -->
+  <g filter="url(#badgeShadow)" transform="translate(22, 254) scale(0.465)">
+    <!-- White halo frame for clean separation from document edge -->
+    <rect x="10" y="10" width="492" height="492" rx="118" fill="#FFFFFF"/>
+
+    <!-- Base Rounded Tile -->
+    <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#kdBgGrad)"/>
+    <rect x="25.5" y="25.5" width="461" height="461" rx="106.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3"/>
+
+    <!-- Subtle Blueprint Grid Lines -->
+    <g stroke="#E0F2FE" stroke-opacity="0.18" stroke-width="2.5">
+      <line x1="128" y1="56" x2="128" y2="456"/>
+      <line x1="256" y1="56" x2="256" y2="456"/>
+      <line x1="384" y1="56" x2="384" y2="456"/>
+      <line x1="56" y1="128" x2="456" y2="128"/>
+      <line x1="56" y1="256" x2="456" y2="256"/>
+      <line x1="56" y1="384" x2="456" y2="384"/>
+    </g>
+
+    <!-- Frosted Sidebar Canvas Panel -->
+    <rect x="92" y="114" width="90" height="284" rx="22" fill="#F8FAFC" fill-opacity="0.94"/>
+    <rect x="112" y="142" width="50" height="14" rx="7" fill="#6366F1"/>
+    <rect x="112" y="176" width="50" height="12" rx="6" fill="#CBD5E1"/>
+    <rect x="112" y="204" width="38" height="12" rx="6" fill="#CBD5E1"/>
+    <rect x="112" y="232" width="46" height="12" rx="6" fill="#94A3B8"/>
+    <rect x="112" y="346" width="50" height="24" rx="8" fill="#E0E7FF"/>
+
+    <!-- Cyan Header Block -->
+    <rect x="206" y="122" width="208" height="114" rx="24" fill="url(#kdCyanCard)" stroke="#E0F2FE" stroke-opacity="0.75" stroke-width="3"/>
+    <rect x="230" y="148" width="84" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="230" y="176" width="142" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.55"/>
+    <rect x="230" y="198" width="98" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.4"/>
+
+    <!-- Selection Corner Handles on Cyan Block -->
+    <g fill="#FFFFFF" stroke="#0284C7" stroke-width="3">
+      <rect x="198" y="114" width="14" height="14" rx="3.5"/>
+      <rect x="408" y="114" width="14" height="14" rx="3.5"/>
+      <rect x="198" y="230" width="14" height="14" rx="3.5"/>
+      <rect x="408" y="230" width="14" height="14" rx="3.5"/>
+    </g>
+
+    <!-- Emerald & Violet Bottom Blocks -->
+    <rect x="206" y="262" width="94" height="136" rx="24" fill="url(#kdMintCard)" stroke="#D1FAE5" stroke-opacity="0.65" stroke-width="2.5"/>
+    <circle cx="238" cy="296" r="14" fill="#FFFFFF" fill-opacity="0.88"/>
+    <rect x="224" y="328" width="58" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.75"/>
+    <rect x="224" y="348" width="42" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.5"/>
+
+    <rect x="320" y="262" width="94" height="136" rx="24" fill="url(#kdVioletCard)" stroke="#EDE9FE" stroke-opacity="0.65" stroke-width="2.5"/>
+    <rect x="338" y="286" width="58" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.28"/>
+    <rect x="338" y="344" width="58" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.8"/>
+    <rect x="338" y="364" width="38" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.5"/>
+  </g>
+</svg>

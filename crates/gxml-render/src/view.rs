@@ -54,6 +54,7 @@ pub struct GxmlRuntime {
     pub document: GxmlDocument,
     pub states: StateStore,
     pub bindings: GxmlBindings,
+    embedded: bool,
 }
 
 impl GxmlRuntime {
@@ -62,7 +63,14 @@ impl GxmlRuntime {
             document,
             states: StateStore::new(),
             bindings: GxmlBindings::new(),
+            embedded: false,
         }
+    }
+
+    /// Marks this runtime as embedded inside a host canvas (e.g. a designer
+    /// drawing pane), disabling OS window-control actions on `<TitleBar>`.
+    pub fn set_embedded(&mut self, embedded: bool) {
+        self.embedded = embedded;
     }
 
     pub fn from_str(xml: &str) -> Result<Self, GxmlError> {
@@ -141,6 +149,7 @@ impl GxmlRuntime {
             bindings: &self.bindings,
             interactive,
             include_margin,
+            embedded: self.embedded,
         };
         render_subtree(&self.document.root, "0", true, &ctx, decorator, window, cx)
     }

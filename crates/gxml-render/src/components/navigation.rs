@@ -4,7 +4,8 @@ use crate::controller::GxmlEventPayload;
 use crate::style::{apply_common_style, parse_size, resolve_icon};
 use gpui_kit::component::menu::DropdownMenu as _;
 use gpui_kit::component::{
-    Side, Sizable as _, StyledExt as _, TitleBar, v_flex,
+    ActiveTheme as _, Icon, IconName, Side, Sizable as _, StyledExt as _, TitleBar, h_flex,
+    v_flex,
     accordion::Accordion,
     breadcrumb::{Breadcrumb, BreadcrumbItem},
     button::Button,
@@ -676,6 +677,70 @@ fn render_title_bar(
     cx: &mut App,
 ) -> AnyElement {
     let children = render_all_children(node, path, render_child, window, cx);
+    if ctx.embedded {
+        // Render a non-window-controlling preview so clicking the TitleBar's
+        // close/min/max controls or dragging it never affects the host window.
+        let left_pad = if cfg!(target_os = "macos") {
+            px(80.)
+        } else {
+            px(12.)
+        };
+        let mut content = h_flex().flex_1().h_full().items_center().justify_between();
+        if let Some(title) = node.attr("title").filter(|s| !s.is_empty()) {
+            content = content.child(div().px_2().font_semibold().child(title.to_owned()));
+        }
+        content = content.children(children);
+
+        let mut bar = h_flex()
+            .id(ctx.node_element_id(node, path))
+            .w_full()
+            .h(px(34.))
+            .flex_shrink_0()
+            .items_center()
+            .justify_between()
+            .pl(left_pad)
+            .border_b_1()
+            .border_color(cx.theme().title_bar_border)
+            .bg(cx.theme().title_bar)
+            .text_color(cx.theme().foreground)
+            .child(content);
+
+        if !cfg!(target_os = "macos") {
+            let ctrl_btn = |icon: IconName, is_close: bool| {
+                let hover_bg = if is_close {
+                    cx.theme().danger
+                } else {
+                    cx.theme().secondary_hover
+                };
+                let hover_fg = if is_close {
+                    cx.theme().danger_foreground
+                } else {
+                    cx.theme().secondary_foreground
+                };
+                div()
+                    .flex()
+                    .w(px(34.))
+                    .h_full()
+                    .flex_shrink_0()
+                    .justify_center()
+                    .items_center()
+                    .text_color(cx.theme().foreground)
+                    .hover(move |s| s.bg(hover_bg).text_color(hover_fg))
+                    .child(Icon::new(icon).small())
+            };
+            bar = bar.child(
+                h_flex()
+                    .h_full()
+                    .flex_shrink_0()
+                    .child(ctrl_btn(IconName::WindowMinimize, false))
+                    .child(ctrl_btn(IconName::WindowMaximize, false))
+                    .child(ctrl_btn(IconName::WindowClose, true)),
+            );
+        }
+
+        return apply_common_style(bar, node, cx, ctx.include_margin).into_any_element();
+    }
+
     let mut bar = TitleBar::new();
     if let Some(title) = node.attr("title").filter(|s| !s.is_empty()) {
         bar = bar.child(div().px_2().font_semibold().child(title.to_owned()));

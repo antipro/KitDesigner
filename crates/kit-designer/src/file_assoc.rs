@@ -64,7 +64,7 @@ pub fn macos_wrapper_plist(exe: &Path) -> String {
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>CFBundleTypeIconFile</key>
-      <string>KitDesigner</string>
+      <string>GxmlDocument</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeExtensions</key>
@@ -106,16 +106,23 @@ pub fn macos_wrapper_plist(exe: &Path) -> String {
 
 #[cfg(unix)]
 const MACOS_ICON_ICNS: &[u8] = include_bytes!("../../../assets/icons/KitDesigner.icns");
+#[cfg(unix)]
+const MACOS_GXML_ICON_ICNS: &[u8] = include_bytes!("../../../assets/icons/GxmlDocument.icns");
 
 #[cfg(unix)]
 fn write_macos_bundle_icon(contents_dir: &Path) -> Result<(), String> {
     let resources_dir = contents_dir.join("Resources");
     std::fs::create_dir_all(&resources_dir)
         .map_err(|e| format!("Failed to create app bundle Resources directory: {e}"))?;
-    let icon_path = resources_dir.join("KitDesigner.icns");
-    if std::fs::read(&icon_path).ok().as_deref() != Some(MACOS_ICON_ICNS) {
-        std::fs::write(&icon_path, MACOS_ICON_ICNS)
-            .map_err(|e| format!("Failed to write KitDesigner.icns: {e}"))?;
+    for (filename, bytes) in [
+        ("KitDesigner.icns", MACOS_ICON_ICNS),
+        ("GxmlDocument.icns", MACOS_GXML_ICON_ICNS),
+    ] {
+        let icon_path = resources_dir.join(filename);
+        if std::fs::read(&icon_path).ok().as_deref() != Some(bytes) {
+            std::fs::write(&icon_path, bytes)
+                .map_err(|e| format!("Failed to write {filename}: {e}"))?;
+        }
     }
     Ok(())
 }
@@ -174,7 +181,7 @@ pub fn linux_mime_xml() -> &'static str {
 pub fn windows_reg_commands(exe: &Path) -> Vec<Vec<String>> {
     let exe_str = exe.display().to_string();
     let open_cmd = format!("\"{exe_str}\" \"%1\"");
-    let icon_val = format!("\"{exe_str}\",0");
+    let icon_val = format!("\"{exe_str}\",1");
     vec![
         vec![
             "add".into(),
@@ -444,11 +451,46 @@ const LINUX_SVG_ICON: &[u8] =
     include_bytes!("../../../assets/icons/hicolor/scalable/apps/kit-designer.svg");
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const LINUX_GXML_PNG_ICONS: &[(&str, &[u8])] = &[
+    (
+        "16x16",
+        include_bytes!("../../../assets/icons/hicolor/16x16/mimetypes/application-x-gxml.png"),
+    ),
+    (
+        "32x32",
+        include_bytes!("../../../assets/icons/hicolor/32x32/mimetypes/application-x-gxml.png"),
+    ),
+    (
+        "48x48",
+        include_bytes!("../../../assets/icons/hicolor/48x48/mimetypes/application-x-gxml.png"),
+    ),
+    (
+        "128x128",
+        include_bytes!("../../../assets/icons/hicolor/128x128/mimetypes/application-x-gxml.png"),
+    ),
+    (
+        "256x256",
+        include_bytes!("../../../assets/icons/hicolor/256x256/mimetypes/application-x-gxml.png"),
+    ),
+    (
+        "512x512",
+        include_bytes!("../../../assets/icons/hicolor/512x512/mimetypes/application-x-gxml.png"),
+    ),
+];
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const LINUX_GXML_SVG_ICON: &[u8] =
+    include_bytes!("../../../assets/icons/hicolor/scalable/mimetypes/application-x-gxml.svg");
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 fn linux_icon_targets(data_home: &Path) -> Vec<(PathBuf, &'static [u8])> {
     let hicolor = data_home.join("icons/hicolor");
-    let mut targets = Vec::with_capacity(LINUX_PNG_ICONS.len() * 2 + 2);
+    let mut targets =
+        Vec::with_capacity(LINUX_PNG_ICONS.len() + LINUX_GXML_PNG_ICONS.len() + 2);
     for &(size, bytes) in LINUX_PNG_ICONS {
         targets.push((hicolor.join(size).join("apps/kit-designer.png"), bytes));
+    }
+    for &(size, bytes) in LINUX_GXML_PNG_ICONS {
         targets.push((
             hicolor.join(size).join("mimetypes/application-x-gxml.png"),
             bytes,
@@ -460,7 +502,7 @@ fn linux_icon_targets(data_home: &Path) -> Vec<(PathBuf, &'static [u8])> {
     ));
     targets.push((
         hicolor.join("scalable/mimetypes/application-x-gxml.svg"),
-        LINUX_SVG_ICON,
+        LINUX_GXML_SVG_ICON,
     ));
     targets
 }

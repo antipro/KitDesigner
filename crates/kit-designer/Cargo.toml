@@ -38,6 +38,8 @@ assets = [
     ["../../packaging/linux/kit-designer.desktop", "usr/share/applications/", "644"],
     ["../../assets/icons/hicolor/512x512/apps/kit-designer.png", "usr/share/icons/hicolor/512x512/apps/kit-designer.png", "644"],
     ["../../assets/icons/hicolor/scalable/apps/kit-designer.svg", "usr/share/icons/hicolor/scalable/apps/kit-designer.svg", "644"],
+    ["../../assets/icons/hicolor/512x512/mimetypes/application-x-gxml.png", "usr/share/icons/hicolor/512x512/mimetypes/application-x-gxml.png", "644"],
+    ["../../assets/icons/hicolor/scalable/mimetypes/application-x-gxml.svg", "usr/share/icons/hicolor/scalable/mimetypes/application-x-gxml.svg", "644"],
     ["../../docs/SKILL.md", "usr/share/kit-designer/SKILL.md", "644"],
 ]
 
@@ -47,6 +49,8 @@ assets = [
     { source = "../../packaging/linux/kit-designer.desktop", dest = "/usr/share/applications/kit-designer.desktop", mode = "644" },
     { source = "../../assets/icons/hicolor/512x512/apps/kit-designer.png", dest = "/usr/share/icons/hicolor/512x512/apps/kit-designer.png", mode = "644" },
     { source = "../../assets/icons/hicolor/scalable/apps/kit-designer.svg", dest = "/usr/share/icons/hicolor/scalable/apps/kit-designer.svg", mode = "644" },
+    { source = "../../assets/icons/hicolor/512x512/mimetypes/application-x-gxml.png", dest = "/usr/share/icons/hicolor/512x512/mimetypes/application-x-gxml.png", mode = "644" },
+    { source = "../../assets/icons/hicolor/scalable/mimetypes/application-x-gxml.svg", dest = "/usr/share/icons/hicolor/scalable/mimetypes/application-x-gxml.svg", mode = "644" },
     { source = "../../docs/SKILL.md", dest = "/usr/share/kit-designer/SKILL.md", mode = "644" },
 ]
 post_install_script = "../../packaging/linux/postinst"
