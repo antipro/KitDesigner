@@ -357,14 +357,36 @@ impl NodeDecorator for DesignerDecorator {
             let inside_source_for_paint = self.hovering_inside_drag_source.clone();
             let node_bounds_for_paint = self.node_bounds.clone();
             let container_label: SharedString = info.node.display_title().into();
+            let first_child_uid = info.node.children.first().map(|c| c.uid);
             let last_child_uid = info.node.children.last().map(|c| c.uid);
-            let is_horizontal = matches!(
-                gxml_render::ast::canonical_tag_name(&info.node.tag),
+            let canonical_tag = gxml_render::ast::canonical_tag_name(&info.node.tag);
+            let explicit_axis = info
+                .node
+                .attr_any(&["flex_direction", "direction", "layout", "axis"])
+                .map(str::trim);
+            let is_horizontal_tag = matches!(
+                canonical_tag,
                 "HStack"
-            ) || matches!(
-                info.node.attr_any(&["flex_direction", "direction"]).map(str::trim),
-                Some("row" | "horizontal")
+                    | "Toolbar"
+                    | "TitleBar"
+                    | "StatusBar"
+                    | "TabBar"
+                    | "Breadcrumb"
+                    | "Stepper"
+                    | "ButtonGroup"
+                    | "ToggleGroup"
+                    | "InputGroup"
+                    | "InputGroupAddon"
+                    | "AvatarGroup"
+                    | "TableRow"
+                    | "GridLayout"
             );
+            let is_horizontal_hint = match explicit_axis {
+                Some("row" | "horizontal") => Some(true),
+                Some("column" | "vertical") => Some(false),
+                _ if is_horizontal_tag => Some(true),
+                _ => None,
+            };
             content_frame = content_frame.child(
                 canvas(
                     |_, _, _| {},
@@ -418,8 +440,14 @@ impl NodeDecorator for DesignerDecorator {
                             let pill_w =
                                 (shaped.width + pad_x * 2.).min(square_bounds.size.width - px(8.));
                             let pill_h = line_height + pad_y * 2.;
-                            if pill_w > px(12.) && square_bounds.size.height > pill_h + px(6.) {
-                                let pill_origin = square_bounds.origin + point(px(4.), px(4.));
+                            if pill_w > px(12.) && square_bounds.size.height > px(12.) {
+                                let pill_origin = if !is_root
+                                    && square_bounds.origin.y > pill_h + px(4.)
+                                {
+                                    square_bounds.origin + point(px(0.), -(pill_h + px(2.)))
+                                } else {
+                                    square_bounds.origin + point(px(4.), px(4.))
+                                };
                                 window.paint_quad(quad(
                                     Bounds::new(pill_origin, size(pill_w, pill_h)),
                                     Corners::all(px(3.)),
@@ -439,8 +467,20 @@ impl NodeDecorator for DesignerDecorator {
                             }
 
                             // Insertion caret line at the end of children in the container
-                            let last_child_bounds = last_child_uid
-                                .and_then(|cid| node_bounds_for_paint.borrow().get(&cid).copied());
+                            let bounds_map = node_bounds_for_paint.borrow();
+                            let first_child_bounds =
+                                first_child_uid.and_then(|cid| bounds_map.get(&cid).copied());
+                            let last_child_bounds =
+                                last_child_uid.and_then(|cid| bounds_map.get(&cid).copied());
+                            let is_horizontal = is_horizontal_hint.unwrap_or_else(|| {
+                                match (first_child_bounds, last_child_bounds) {
+                                    (Some(fb), Some(lb)) if first_child_uid != last_child_uid => {
+                                        (lb.origin.y - fb.origin.y).abs() <= px(4.)
+                                            && lb.origin.x > fb.origin.x + px(4.)
+                                    }
+                                    _ => false,
+                                }
+                            });
                             if is_horizontal {
                                 let caret_x = match last_child_bounds {
                                     Some(cb) => (cb.origin.x + cb.size.width + px(4.)).min(
@@ -449,18 +489,16 @@ impl NodeDecorator for DesignerDecorator {
                                     None => square_bounds.origin.x + px(10.),
                                 };
                                 let caret_y = match last_child_bounds {
-                                    Some(cb) => cb.origin.y.max(square_bounds.origin.y + px(6.)),
-                                    None => (square_bounds.origin.y + px(26.)).min(
-                                        square_bounds.origin.y + square_bounds.size.height - px(6.),
-                                    ),
+                                    Some(cb) => cb.origin.y.max(square_bounds.origin.y + px(4.)),
+                                    None => square_bounds.origin.y + px(6.),
                                 };
                                 let caret_h = match last_child_bounds {
                                     Some(cb) => cb
                                         .size
                                         .height
-                                        .min(square_bounds.size.height - px(12.))
+                                        .min(square_bounds.size.height - px(8.))
                                         .max(px(14.)),
-                                    None => (square_bounds.size.height - px(34.)).max(px(12.)),
+                                    None => (square_bounds.size.height - px(12.)).max(px(12.)),
                                 };
                                 window.paint_quad(quad(
                                     Bounds::new(point(caret_x, caret_y), size(px(2.5), caret_h)),
