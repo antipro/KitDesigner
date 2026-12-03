@@ -7,10 +7,12 @@ use gpui_kit::component::{
 use gpui_kit::{
     Action, AnyElement, App, AppContext as _, BorderStyle, Bounds, Context, Corners, Edges,
     FocusHandle, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
-    ParentElement as _, Pixels, Render, StatefulInteractiveElement as _, Styled, Window, canvas,
-    div, point, prelude::FluentBuilder as _, px, quad, rgb, size,
+    ParentElement as _, Pixels, Render, SharedString, StatefulInteractiveElement as _, Styled,
+    TextAlign, TextRun, Window, canvas, div, fill, point, prelude::FluentBuilder as _, px, quad,
+    rgb, size,
 };
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq, Action)]
@@ -100,6 +102,7 @@ pub struct DesignerDecorator {
     pub hovered_drop_container: Rc<Cell<Option<u64>>>,
     pub drag_item_active: Rc<Cell<bool>>,
     pub hovering_inside_drag_source: Rc<Cell<bool>>,
+    pub node_bounds: Rc<RefCell<HashMap<u64, Bounds<Pixels>>>>,
 }
 
 impl DesignerDecorator {
@@ -123,6 +126,7 @@ impl DesignerDecorator {
             hovered_drop_container: Rc::new(Cell::new(None)),
             drag_item_active: Rc::new(Cell::new(false)),
             hovering_inside_drag_source: Rc::new(Cell::new(false)),
+            node_bounds: Rc::new(RefCell::new(HashMap::new())),
         }
     }
 }
@@ -268,10 +272,11 @@ impl NodeDecorator for DesignerDecorator {
             is_root,
         );
 
-        if is_root || is_container {
+        {
             let hovered_drop_container = self.hovered_drop_container.clone();
             let drag_item_active = self.drag_item_active.clone();
             let hovering_inside_drag_source = self.hovering_inside_drag_source.clone();
+            let node_bounds = self.node_bounds.clone();
             content_frame = content_frame.child(
                 canvas(
                     move |bounds, window, cx| {
@@ -279,13 +284,16 @@ impl NodeDecorator for DesignerDecorator {
                             hovered_drop_container.set(None);
                             drag_item_active.set(false);
                             hovering_inside_drag_source.set(false);
+                            node_bounds.borrow_mut().clear();
                         }
-                        if is_container
-                            && cx.has_active_drag()
-                            && bounds.contains(&window.mouse_position())
-                            && window.content_mask().bounds.contains(&window.mouse_position())
-                        {
-                            hovered_drop_container.set(Some(uid));
+                        if cx.has_active_drag() {
+                            node_bounds.borrow_mut().insert(uid, bounds);
+                            if is_container
+                                && bounds.contains(&window.mouse_position())
+                                && window.content_mask().bounds.contains(&window.mouse_position())
+                            {
+                                hovered_drop_container.set(Some(uid));
+                            }
                         }
                     },
                     |_, _, _, _| {},
@@ -347,6 +355,16 @@ impl NodeDecorator for DesignerDecorator {
             let hovered_drop_for_paint = self.hovered_drop_container.clone();
             let drag_active_for_paint = self.drag_item_active.clone();
             let inside_source_for_paint = self.hovering_inside_drag_source.clone();
+            let node_bounds_for_paint = self.node_bounds.clone();
+            let container_label: SharedString = info.node.display_title().into();
+            let last_child_uid = info.node.children.last().map(|c| c.uid);
+            let is_horizontal = matches!(
+                gxml_render::ast::canonical_tag_name(&info.node.tag),
+                "HStack"
+            ) || matches!(
+                info.node.attr_any(&["flex_direction", "direction"]).map(str::trim),
+                Some("row" | "horizontal")
+            );
             content_frame = content_frame.child(
                 canvas(
                     |_, _, _| {},
@@ -368,14 +386,128 @@ impl NodeDecorator for DesignerDecorator {
                                 bounds.origin + point(inset, inset),
                                 bounds.size - size(inset * 2., inset * 2.),
                             );
+                            let accent = rgb(0x2563eb);
                             window.paint_quad(quad(
                                 square_bounds,
                                 Corners::all(px(4.)),
-                                rgb(0x2563eb).opacity(0.06),
+                                accent.opacity(0.06),
                                 Edges::all(px(1.5)),
-                                rgb(0x2563eb),
+                                accent,
                                 BorderStyle::Dashed,
                             ));
+
+                            // Target container label pill (Type #id)
+                            let font_size = px(11.);
+                            let line_height = px(14.);
+                            let run = TextRun {
+                                len: container_label.len(),
+                                font: window.text_style().font(),
+                                color: rgb(0xffffff).into(),
+                                background_color: None,
+                                underline: None,
+                                strikethrough: None,
+                            };
+                            let shaped = window.text_system().shape_line(
+                                container_label.clone(),
+                                font_size,
+                                &[run],
+                                None,
+                            );
+                            let pad_x = px(6.);
+                            let pad_y = px(2.);
+                            let pill_w =
+                                (shaped.width + pad_x * 2.).min(square_bounds.size.width - px(8.));
+                            let pill_h = line_height + pad_y * 2.;
+                            if pill_w > px(12.) && square_bounds.size.height > pill_h + px(6.) {
+                                let pill_origin = square_bounds.origin + point(px(4.), px(4.));
+                                window.paint_quad(quad(
+                                    Bounds::new(pill_origin, size(pill_w, pill_h)),
+                                    Corners::all(px(3.)),
+                                    accent,
+                                    Edges::default(),
+                                    accent,
+                                    BorderStyle::Solid,
+                                ));
+                                let _ = shaped.paint(
+                                    pill_origin + point(pad_x, pad_y),
+                                    line_height,
+                                    TextAlign::Left,
+                                    None,
+                                    window,
+                                    cx,
+                                );
+                            }
+
+                            // Insertion caret line at the end of children in the container
+                            let last_child_bounds = last_child_uid
+                                .and_then(|cid| node_bounds_for_paint.borrow().get(&cid).copied());
+                            if is_horizontal {
+                                let caret_x = match last_child_bounds {
+                                    Some(cb) => (cb.origin.x + cb.size.width + px(4.)).min(
+                                        square_bounds.origin.x + square_bounds.size.width - px(6.),
+                                    ),
+                                    None => square_bounds.origin.x + px(10.),
+                                };
+                                let caret_y = match last_child_bounds {
+                                    Some(cb) => cb.origin.y.max(square_bounds.origin.y + px(6.)),
+                                    None => (square_bounds.origin.y + px(26.)).min(
+                                        square_bounds.origin.y + square_bounds.size.height - px(6.),
+                                    ),
+                                };
+                                let caret_h = match last_child_bounds {
+                                    Some(cb) => cb
+                                        .size
+                                        .height
+                                        .min(square_bounds.size.height - px(12.))
+                                        .max(px(14.)),
+                                    None => (square_bounds.size.height - px(34.)).max(px(12.)),
+                                };
+                                window.paint_quad(quad(
+                                    Bounds::new(point(caret_x, caret_y), size(px(2.5), caret_h)),
+                                    Corners::all(px(1.25)),
+                                    accent,
+                                    Edges::default(),
+                                    accent,
+                                    BorderStyle::Solid,
+                                ));
+                                window.paint_quad(fill(
+                                    Bounds::new(
+                                        point(caret_x - px(1.75), caret_y - px(2.)),
+                                        size(px(6.), px(6.)),
+                                    ),
+                                    accent,
+                                ));
+                            } else {
+                                let caret_x = square_bounds.origin.x + px(8.);
+                                let caret_w = (square_bounds.size.width - px(16.)).max(px(16.));
+                                let caret_y = match last_child_bounds {
+                                    Some(cb) => (cb.origin.y + cb.size.height + px(4.)).min(
+                                        square_bounds.origin.y
+                                            + square_bounds.size.height
+                                            - px(6.),
+                                    ),
+                                    None => (square_bounds.origin.y + px(26.)).min(
+                                        square_bounds.origin.y
+                                            + square_bounds.size.height
+                                            - px(6.),
+                                    ),
+                                };
+                                window.paint_quad(quad(
+                                    Bounds::new(point(caret_x, caret_y), size(caret_w, px(2.5))),
+                                    Corners::all(px(1.25)),
+                                    accent,
+                                    Edges::default(),
+                                    accent,
+                                    BorderStyle::Solid,
+                                ));
+                                window.paint_quad(fill(
+                                    Bounds::new(
+                                        point(caret_x - px(2.), caret_y - px(1.75)),
+                                        size(px(6.), px(6.)),
+                                    ),
+                                    accent,
+                                ));
+                            }
                         }
                     },
                 )
@@ -557,6 +689,7 @@ mod tests {
         hovered_drop_container: Rc<Cell<Option<u64>>>,
         drag_item_active: Rc<Cell<bool>>,
         hovering_inside_drag_source: Rc<Cell<bool>>,
+        node_bounds: Rc<RefCell<HashMap<u64, Bounds<Pixels>>>>,
         dropped: Rc<RefCell<Option<(DraggedItem, u64)>>>,
         drag_payload: Rc<RefCell<DraggedItem>>,
     }
@@ -579,6 +712,7 @@ mod tests {
             self.hovered_drop_container = decorator.hovered_drop_container.clone();
             self.drag_item_active = decorator.drag_item_active.clone();
             self.hovering_inside_drag_source = decorator.hovering_inside_drag_source.clone();
+            self.node_bounds = decorator.node_bounds.clone();
 
             let canvas_el = self.runtime.render_with(false, false, &decorator, window, cx);
             let payload = self.drag_payload.borrow().clone();
@@ -615,6 +749,7 @@ mod tests {
         let runtime = GxmlRuntime::from_str(xml).expect("parse test xml");
         let root_uid = runtime.document.root.uid;
         let box_uid = runtime.document.root.find_by_id("box").unwrap().uid;
+        let btn_uid = runtime.document.root.find_by_id("btn").unwrap().uid;
         let dropped = Rc::new(RefCell::new(None));
         let drag_payload = Rc::new(RefCell::new(DraggedItem::Palette("Label".to_owned())));
 
@@ -635,6 +770,7 @@ mod tests {
                         hovered_drop_container: Rc::new(Cell::new(None)),
                         drag_item_active: Rc::new(Cell::new(false)),
                         hovering_inside_drag_source: Rc::new(Cell::new(false)),
+                        node_bounds: Rc::new(RefCell::new(HashMap::new())),
                         dropped: dropped.clone(),
                         drag_payload: drag_payload.clone(),
                     })
@@ -679,6 +815,10 @@ mod tests {
             );
             assert!(v.drag_item_active.get());
             assert!(!v.hovering_inside_drag_source.get());
+            assert!(
+                v.node_bounds.borrow().contains_key(&btn_uid),
+                "last child bounds should be tracked for insertion caret placement"
+            );
         });
 
         // Move outside GroupBox onto root padding: target container should become root_uid.
@@ -696,6 +836,10 @@ mod tests {
             assert_eq!(v.hovered_drop_container.get(), Some(root_uid));
             assert!(v.drag_item_active.get());
             assert!(!v.hovering_inside_drag_source.get());
+            assert!(
+                v.node_bounds.borrow().contains_key(&btn_uid),
+                "last child bounds should be tracked for insertion caret placement"
+            );
         });
 
         // Finish first drag, then verify dragging GroupBox over itself sets hovering_inside_drag_source.
