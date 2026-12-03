@@ -5,9 +5,10 @@ use gpui_kit::component::{
     menu::{ContextMenuExt as _, PopupMenu},
 };
 use gpui_kit::{
-    Action, AnyElement, App, AppContext as _, Context, FocusHandle, InteractiveElement as _,
-    IntoElement, MouseButton, MouseDownEvent, ParentElement as _, Pixels, Render,
-    StatefulInteractiveElement as _, Styled, Window, div, prelude::FluentBuilder as _, px, rgb,
+    Action, AnyElement, App, AppContext as _, BorderStyle, Bounds, Context, Corners, Edges,
+    FocusHandle, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
+    ParentElement as _, Pixels, Render, StatefulInteractiveElement as _, Styled, Window, canvas,
+    div, point, prelude::FluentBuilder as _, px, quad, rgb, size,
 };
 use std::cell::Cell;
 use std::rc::Rc;
@@ -96,6 +97,9 @@ pub struct DesignerDecorator {
     pub action_context: FocusHandle,
     pub pending_select: Rc<Cell<Option<u64>>>,
     pub select_scheduled: Rc<Cell<bool>>,
+    pub hovered_drop_container: Rc<Cell<Option<u64>>>,
+    pub drag_item_active: Rc<Cell<bool>>,
+    pub hovering_inside_drag_source: Rc<Cell<bool>>,
 }
 
 impl DesignerDecorator {
@@ -116,6 +120,9 @@ impl DesignerDecorator {
             action_context,
             pending_select: Rc::new(Cell::new(None)),
             select_scheduled: Rc::new(Cell::new(false)),
+            hovered_drop_container: Rc::new(Cell::new(None)),
+            drag_item_active: Rc::new(Cell::new(false)),
+            hovering_inside_drag_source: Rc::new(Cell::new(false)),
         }
     }
 }
@@ -250,6 +257,7 @@ impl NodeDecorator for DesignerDecorator {
         let selected = uid == self.selected_uid;
         let is_root = info.is_root;
 
+        let is_container = gxml_render::components::accepts_children(&info.node.tag);
         let mut content_frame = apply_inner_sizing(
             div()
                 .flex()
@@ -258,8 +266,36 @@ impl NodeDecorator for DesignerDecorator {
                 .relative(),
             info.node,
             is_root,
-        )
-        .child(element);
+        );
+
+        if is_root || is_container {
+            let hovered_drop_container = self.hovered_drop_container.clone();
+            let drag_item_active = self.drag_item_active.clone();
+            let hovering_inside_drag_source = self.hovering_inside_drag_source.clone();
+            content_frame = content_frame.child(
+                canvas(
+                    move |bounds, window, cx| {
+                        if is_root {
+                            hovered_drop_container.set(None);
+                            drag_item_active.set(false);
+                            hovering_inside_drag_source.set(false);
+                        }
+                        if is_container
+                            && cx.has_active_drag()
+                            && bounds.contains(&window.mouse_position())
+                            && window.content_mask().bounds.contains(&window.mouse_position())
+                        {
+                            hovered_drop_container.set(Some(uid));
+                        }
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute()
+                .inset_0(),
+            );
+        }
+
+        content_frame = content_frame.child(element);
 
         if !is_root && !info.has_decorated_children {
             let drag_label = format!("Move {}", info.node.display_title());
@@ -304,6 +340,47 @@ impl NodeDecorator for DesignerDecorator {
                     .border_1()
                     .border_dashed()
                     .border_color(rgb(0x60a5fa)),
+            );
+        }
+
+        if is_container {
+            let hovered_drop_for_paint = self.hovered_drop_container.clone();
+            let drag_active_for_paint = self.drag_item_active.clone();
+            let inside_source_for_paint = self.hovering_inside_drag_source.clone();
+            content_frame = content_frame.child(
+                canvas(
+                    |_, _, _| {},
+                    move |bounds, _, window, cx| {
+                        if cx.has_active_drag()
+                            && drag_active_for_paint.get()
+                            && !inside_source_for_paint.get()
+                            && hovered_drop_for_paint.get() == Some(uid)
+                            && bounds.size.width > px(0.)
+                            && bounds.size.height > px(0.)
+                        {
+                            let inset = if bounds.size.width > px(8.) && bounds.size.height > px(8.)
+                            {
+                                px(2.)
+                            } else {
+                                px(0.)
+                            };
+                            let square_bounds = Bounds::new(
+                                bounds.origin + point(inset, inset),
+                                bounds.size - size(inset * 2., inset * 2.),
+                            );
+                            window.paint_quad(quad(
+                                square_bounds,
+                                Corners::all(px(4.)),
+                                rgb(0x2563eb).opacity(0.06),
+                                Edges::all(px(1.5)),
+                                rgb(0x2563eb),
+                                BorderStyle::Dashed,
+                            ));
+                        }
+                    },
+                )
+                .absolute()
+                .inset_0(),
             );
         }
 
@@ -421,8 +498,18 @@ impl NodeDecorator for DesignerDecorator {
             }
         })
             .can_drop(|drag, _, _| drag.is::<DraggedItem>())
-            .drag_over::<DraggedItem>(|style, _, _, _| {
-                style.border_1().border_color(rgb(0x2563eb))
+            .drag_over::<DraggedItem>({
+                let drag_item_active = self.drag_item_active.clone();
+                let hovering_inside_drag_source = self.hovering_inside_drag_source.clone();
+                move |style, drag, _, _| {
+                    drag_item_active.set(true);
+                    if let DraggedItem::Node(source_uid) = drag
+                        && *source_uid == uid
+                    {
+                        hovering_inside_drag_source.set(true);
+                    }
+                    style
+                }
             })
             .on_drop(move |drag: &DraggedItem, window, cx| {
                 on_drop(drag, uid, window, cx);
@@ -454,4 +541,188 @@ pub fn default_resize_bounds(node: &GxmlNode) -> (Pixels, Pixels) {
     let w = node.attr_f32(&["w", "width"]).unwrap_or(200.0);
     let h = node.attr_f32(&["h", "height"]).unwrap_or(44.0);
     (px(w), px(h))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gxml_render::GxmlRuntime;
+    use gpui_kit::{
+        Bounds, TestAppContext, WindowBounds, WindowOptions, size, test::TestWindowExt as _,
+    };
+    use std::cell::RefCell;
+
+    struct DragTestView {
+        runtime: GxmlRuntime,
+        hovered_drop_container: Rc<Cell<Option<u64>>>,
+        drag_item_active: Rc<Cell<bool>>,
+        hovering_inside_drag_source: Rc<Cell<bool>>,
+        dropped: Rc<RefCell<Option<(DraggedItem, u64)>>>,
+        drag_payload: Rc<RefCell<DraggedItem>>,
+    }
+
+    impl Render for DragTestView {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let decorator = DesignerDecorator::new(
+                0,
+                None,
+                Rc::new(|_, _, _| {}),
+                {
+                    let dropped = self.dropped.clone();
+                    Rc::new(move |drag, target_uid, _, _| {
+                        *dropped.borrow_mut() = Some((drag.clone(), target_uid));
+                    })
+                },
+                Rc::new(|_, _, _, _, _| {}),
+                cx.focus_handle(),
+            );
+            self.hovered_drop_container = decorator.hovered_drop_container.clone();
+            self.drag_item_active = decorator.drag_item_active.clone();
+            self.hovering_inside_drag_source = decorator.hovering_inside_drag_source.clone();
+
+            let canvas_el = self.runtime.render_with(false, false, &decorator, window, cx);
+            let payload = self.drag_payload.borrow().clone();
+
+            div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .child(
+                    div()
+                        .id("test-drag-source")
+                        .w(px(120.))
+                        .h(px(32.))
+                        .on_drag(payload, |_, _, _, cx| {
+                            cx.new(|_| DragBadge {
+                                label: "Drag".to_owned(),
+                            })
+                        }),
+                )
+                .child(div().flex_1().size_full().child(canvas_el))
+        }
+    }
+
+    #[gpui_kit::test]
+    fn dotted_square_targets_innermost_container_and_skips_drag_source(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+        let xml = r#"<Gxml version="1">
+            <VStack id="root" w="full" h="full" p="24" gap="16">
+                <GroupBox id="box" title="Target" w="240" h="160">
+                    <Button id="btn" label="Click" />
+                </GroupBox>
+            </VStack>
+        </Gxml>"#;
+        let runtime = GxmlRuntime::from_str(xml).expect("parse test xml");
+        let root_uid = runtime.document.root.uid;
+        let box_uid = runtime.document.root.find_by_id("box").unwrap().uid;
+        let dropped = Rc::new(RefCell::new(None));
+        let drag_payload = Rc::new(RefCell::new(DraggedItem::Palette("Label".to_owned())));
+
+        let (handle, view) = cx.update(|cx| {
+            gpui_kit::open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                        None,
+                        size(px(600.), px(480.)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                cx,
+                |_, cx| {
+                    cx.new(|_| DragTestView {
+                        runtime,
+                        hovered_drop_container: Rc::new(Cell::new(None)),
+                        drag_item_active: Rc::new(Cell::new(false)),
+                        hovering_inside_drag_source: Rc::new(Cell::new(false)),
+                        dropped: dropped.clone(),
+                        drag_payload: drag_payload.clone(),
+                    })
+                },
+            )
+            .expect("open test window")
+        });
+
+        let mut vcx = gpui_kit::VisualTestContext::from_window(handle, cx);
+        vcx.run_until_parked();
+
+        let box_sel: &'static str = format!("designer-frame-{box_uid}").leak();
+        let box_bounds = vcx.debug_bounds(box_sel).expect("box bounds");
+        let root_sel: &'static str = format!("designer-frame-{root_uid}").leak();
+        let root_bounds = vcx.debug_bounds(root_sel).expect("root bounds");
+
+        // Start dragging from test-drag-source.
+        let src_pos = gpui_kit::point(px(20.), px(16.));
+        vcx.simulate_mouse_move(src_pos, None, gpui_kit::Modifiers::none());
+        vcx.simulate_mouse_down(src_pos, MouseButton::Left, gpui_kit::Modifiers::none());
+        vcx.simulate_mouse_move(
+            gpui_kit::point(px(34.), px(16.)),
+            Some(MouseButton::Left),
+            gpui_kit::Modifiers::none(),
+        );
+        vcx.run_until_parked();
+        assert!(vcx.read(|cx| cx.has_active_drag()));
+
+        // Move over the GroupBox container: innermost container should be box_uid, not root_uid.
+        let box_pos = box_bounds.center();
+        vcx.simulate_mouse_move(box_pos, Some(MouseButton::Left), gpui_kit::Modifiers::none());
+        vcx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+        vcx.read(|cx| {
+            let v = view.read(cx);
+            assert_eq!(
+                v.hovered_drop_container.get(),
+                Some(box_uid),
+                "expected box_uid={box_uid} (root_uid={root_uid}, box_bounds={box_bounds:?}, root_bounds={root_bounds:?}, box_pos={box_pos:?})"
+            );
+            assert!(v.drag_item_active.get());
+            assert!(!v.hovering_inside_drag_source.get());
+        });
+
+        // Move outside GroupBox onto root padding: target container should become root_uid.
+        let root_pos = gpui_kit::point(
+            root_bounds.origin.x + px(8.),
+            root_bounds.origin.y + px(8.),
+        );
+        vcx.simulate_mouse_move(root_pos, Some(MouseButton::Left), gpui_kit::Modifiers::none());
+        vcx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+        vcx.read(|cx| {
+            let v = view.read(cx);
+            assert_eq!(v.hovered_drop_container.get(), Some(root_uid));
+            assert!(v.drag_item_active.get());
+            assert!(!v.hovering_inside_drag_source.get());
+        });
+
+        // Finish first drag, then verify dragging GroupBox over itself sets hovering_inside_drag_source.
+        vcx.simulate_mouse_up(root_pos, MouseButton::Left, gpui_kit::Modifiers::none());
+        vcx.run_until_parked();
+
+        *drag_payload.borrow_mut() = DraggedItem::Node(box_uid);
+        vcx.update_window(handle, |_, window, cx| {
+            view.update(cx, |_, cx| cx.notify());
+            window.render_frame(cx);
+        })
+        .unwrap();
+        vcx.simulate_mouse_move(src_pos, None, gpui_kit::Modifiers::none());
+        vcx.simulate_mouse_down(src_pos, MouseButton::Left, gpui_kit::Modifiers::none());
+        vcx.simulate_mouse_move(
+            gpui_kit::point(px(34.), px(16.)),
+            Some(MouseButton::Left),
+            gpui_kit::Modifiers::none(),
+        );
+        vcx.simulate_mouse_move(box_pos, Some(MouseButton::Left), gpui_kit::Modifiers::none());
+        vcx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
+        vcx.read(|cx| {
+            let v = view.read(cx);
+            assert!(v.hovering_inside_drag_source.get());
+        });
+    }
 }
