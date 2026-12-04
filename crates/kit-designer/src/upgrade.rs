@@ -618,6 +618,25 @@ fn parse_expanded_assets_html(html: &str) -> Vec<ReleaseAsset> {
     assets
 }
 
+fn fetch_expanded_assets(
+    client: &reqwest::blocking::Client,
+    expanded_assets_base: &str,
+    tag_name: &str,
+) -> Vec<ReleaseAsset> {
+    let assets_url = format!(
+        "{}/{}",
+        expanded_assets_base.trim_end_matches('/'),
+        tag_name
+    );
+    match client.get(&assets_url).send() {
+        Ok(r) if r.status().is_success() => r
+            .text()
+            .map(|html| parse_expanded_assets_html(&html))
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    }
+}
+
 /// Checks a GitHub Releases Atom feed + expanded_assets endpoint for a newer version.
 pub fn check_for_upgrade_from_atom(
     atom_url: &str,
@@ -645,42 +664,64 @@ pub fn check_for_upgrade_from_atom(
     let xml = resp
         .text()
         .map_err(|err| format!("Failed reading GitHub releases feed: {err}"))?;
-    let entries = parse_releases_atom(&xml)?;
-    let latest_entry = entries
+    let stable_entries: Vec<_> = parse_releases_atom(&xml)?
         .into_iter()
-        .find(|entry| {
+        .filter(|entry| {
             parse_version(&entry.tag_name)
                 .map(|v| v.prerelease.is_none())
                 .unwrap_or(false)
         })
-        .ok_or_else(|| "No stable release found in GitHub releases feed".to_string())?;
+        .collect();
 
-    let assets_url = format!(
-        "{}/{}",
-        expanded_assets_base.trim_end_matches('/'),
-        latest_entry.tag_name
-    );
-    let assets = match client.get(&assets_url).send() {
-        Ok(r) if r.status().is_success() => r
-            .text()
-            .map(|html| parse_expanded_assets_html(&html))
-            .unwrap_or_default(),
-        _ => Vec::new(),
-    };
+    if stable_entries.is_empty() {
+        return Err("No stable release found in GitHub releases feed".to_string());
+    }
 
-    let release = ReleaseInfo {
-        tag_name: latest_entry.tag_name.clone(),
-        name: latest_entry.name,
-        body: latest_entry.body,
-        html_url: latest_entry.html_url,
-        asset: select_platform_asset(&assets),
-    };
-    let has_upgrade = is_newer_version(current_version, &release.tag_name);
+    // Skip newly-pushed tags whose release assets have not been published yet.
+    for entry in &stable_entries {
+        if !is_newer_version(current_version, &entry.tag_name) {
+            return Ok(UpgradeCheckResult {
+                current_version: current_version.to_string(),
+                latest: ReleaseInfo {
+                    tag_name: entry.tag_name.clone(),
+                    name: entry.name.clone(),
+                    body: entry.body.clone(),
+                    html_url: entry.html_url.clone(),
+                    asset: None,
+                },
+                has_upgrade: false,
+            });
+        }
 
+        let assets = fetch_expanded_assets(&client, expanded_assets_base, &entry.tag_name);
+        if assets.is_empty() {
+            continue;
+        }
+
+        return Ok(UpgradeCheckResult {
+            current_version: current_version.to_string(),
+            latest: ReleaseInfo {
+                tag_name: entry.tag_name.clone(),
+                name: entry.name.clone(),
+                body: entry.body.clone(),
+                html_url: entry.html_url.clone(),
+                asset: select_platform_asset(&assets),
+            },
+            has_upgrade: true,
+        });
+    }
+
+    let first = &stable_entries[0];
     Ok(UpgradeCheckResult {
         current_version: current_version.to_string(),
-        latest: release,
-        has_upgrade,
+        latest: ReleaseInfo {
+            tag_name: first.tag_name.clone(),
+            name: first.name.clone(),
+            body: first.body.clone(),
+            html_url: first.html_url.clone(),
+            asset: None,
+        },
+        has_upgrade: false,
     })
 }
 
@@ -1015,5 +1056,76 @@ mod tests {
         );
         assert!(assets[0].size > 18_000_000);
         assert_eq!(assets[1].name, "KitDesigner-0.6.0-windows-x86_64.msi");
+    }
+
+    #[test]
+    fn skips_newer_tag_without_assets_in_atom_feed() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+
+        let atom_body = r#"<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>tag:github.com,2008:Repository/1/v0.8.0</id>
+    <link rel="alternate" type="text/html" href="https://github.com/antipro/KitDesigner/releases/tag/v0.8.0"/>
+    <title>v0.8.0</title>
+    <content type="html">&lt;p&gt;Release v0.8.0&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/1/v0.7.0</id>
+    <link rel="alternate" type="text/html" href="https://github.com/antipro/KitDesigner/releases/tag/v0.7.0"/>
+    <title>Kit Designer v0.7.0</title>
+    <content type="html">&lt;p&gt;Published release&lt;/p&gt;</content>
+  </entry>
+</feed>"#;
+
+        let v070_assets = r#"<ul><li>
+          <a href="/antipro/KitDesigner/releases/download/v0.7.0/KitDesigner-0.7.0-macos-universal.dmg"><span>KitDesigner-0.7.0-macos-universal.dmg</span></a>
+          <span>18.4 MB</span>
+        </li></ul>"#;
+
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock server");
+        let addr = listener.local_addr().expect("local addr");
+        let handle = std::thread::spawn(move || {
+            // Serve 3 requests across the two check_for_upgrade_from_atom calls:
+            // Call 1 (current=0.7.0): /releases.atom, /expanded_assets/v0.8.0
+            // Call 2 (current=0.6.0): /releases.atom, /expanded_assets/v0.8.0, /expanded_assets/v0.7.0
+            for _ in 0..5 {
+                let (mut stream, _) = listener.accept().expect("accept");
+                let mut buf = [0u8; 2048];
+                let n = stream.read(&mut buf).unwrap_or(0);
+                let req = String::from_utf8_lossy(&buf[..n]);
+                let path = req
+                    .lines()
+                    .next()
+                    .and_then(|l| l.split_whitespace().nth(1))
+                    .unwrap_or("/");
+                let (content_type, body) = match path {
+                    "/releases.atom" => ("application/atom+xml", atom_body),
+                    "/expanded_assets/v0.7.0" => ("text/html", v070_assets),
+                    _ => ("text/html", "<ul></ul>"),
+                };
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = stream.write_all(resp.as_bytes());
+            }
+        });
+
+        let atom_url = format!("http://{addr}/releases.atom");
+        let assets_base = format!("http://{addr}/expanded_assets");
+
+        let on_070 = check_for_upgrade_from_atom(&atom_url, &assets_base, "0.7.0")
+            .expect("check from 0.7.0");
+        assert!(!on_070.has_upgrade);
+        assert_eq!(on_070.latest.tag_name, "v0.7.0");
+
+        let on_060 = check_for_upgrade_from_atom(&atom_url, &assets_base, "0.6.0")
+            .expect("check from 0.6.0");
+        assert!(on_060.has_upgrade);
+        assert_eq!(on_060.latest.tag_name, "v0.7.0");
+
+        handle.join().expect("server thread");
     }
 }
