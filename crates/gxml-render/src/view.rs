@@ -1,12 +1,14 @@
 use crate::ast::{GxmlDocument, GxmlNode};
 use crate::components::{self, RenderCtx};
 use crate::controller::{GxmlBindings, GxmlController, GxmlEventContext, GxmlEventPayload};
+use crate::css::StylesheetManager;
 use crate::error::GxmlError;
 use crate::state::StateStore;
 use gpui_kit::{
     AnyElement, App, Context, IntoElement, Render, Window,
 };
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 /// Metadata about a node passed to a [`NodeDecorator`].
 pub struct DecorateInfo<'a> {
@@ -54,6 +56,9 @@ pub struct GxmlRuntime {
     pub document: GxmlDocument,
     pub states: StateStore,
     pub bindings: GxmlBindings,
+    pub base_dir: Option<PathBuf>,
+    pub stylesheets: StylesheetManager,
+    last_css_poll: Option<Instant>,
     embedded: bool,
 }
 
@@ -63,6 +68,9 @@ impl GxmlRuntime {
             document,
             states: StateStore::new(),
             bindings: GxmlBindings::new(),
+            base_dir: None,
+            stylesheets: StylesheetManager::new(),
+            last_css_poll: None,
             embedded: false,
         }
     }
@@ -78,7 +86,80 @@ impl GxmlRuntime {
     }
 
     pub fn from_file(path: impl AsRef<Path>) -> Result<Self, GxmlError> {
-        Ok(Self::new(GxmlDocument::from_file(path)?))
+        let path = path.as_ref();
+        let mut runtime = Self::new(GxmlDocument::from_file(path)?);
+        runtime.base_dir = path.parent().map(Path::to_path_buf);
+        Ok(runtime)
+    }
+
+    /// Set the base directory used to resolve relative `stylesheets` paths.
+    pub fn set_base_dir(&mut self, dir: Option<PathBuf>) {
+        if self.base_dir != dir {
+            self.base_dir = dir;
+            self.stylesheets.invalidate_file_cache();
+        }
+    }
+
+    /// Apply or replace the default runtime CSS stylesheet string (takes effect on next render).
+    pub fn apply_css(&mut self, css: &str) {
+        self.stylesheets.set_runtime_stylesheet("runtime", css);
+    }
+
+    /// Append a CSS string as an additional runtime stylesheet without replacing existing ones.
+    pub fn append_css(&mut self, css: &str) {
+        let name = format!("runtime-{}", crate::ast::next_node_uid());
+        self.stylesheets.set_runtime_stylesheet(name, css);
+    }
+
+    /// Add or replace a named runtime CSS stylesheet string.
+    pub fn set_stylesheet(&mut self, name: impl Into<String>, css: &str) {
+        self.stylesheets.set_runtime_stylesheet(name, css);
+    }
+
+    /// Append an external `.css` file path at runtime (cascades after document stylesheets).
+    pub fn add_stylesheet_file(&mut self, path: impl AsRef<Path>) {
+        self.stylesheets
+            .add_stylesheet_file(path.as_ref().to_string_lossy().into_owned());
+    }
+
+    /// Remove a previously appended external `.css` file path.
+    pub fn remove_stylesheet_file(&mut self, path: impl AsRef<Path>) -> bool {
+        self.stylesheets
+            .remove_stylesheet_file(&path.as_ref().to_string_lossy())
+    }
+
+    /// Clear all runtime-appended external `.css` file paths.
+    pub fn clear_stylesheet_files(&mut self) {
+        self.stylesheets.clear_stylesheet_files();
+    }
+
+    /// Remove a named runtime CSS stylesheet.
+    pub fn remove_stylesheet(&mut self, name: &str) -> bool {
+        self.stylesheets.remove_runtime_stylesheet(name)
+    }
+
+    /// Remove all programmatic runtime CSS stylesheets.
+    pub fn clear_runtime_stylesheets(&mut self) {
+        self.stylesheets.clear_runtime_stylesheets();
+    }
+
+    /// Force-reload all external `.css` files referenced by `stylesheets` attributes.
+    pub fn reload_stylesheets(&mut self) {
+        self.stylesheets.invalidate_file_cache();
+    }
+
+    /// Check external `.css` files for changes on disk and reload any modified files.
+    /// Returns `true` if any stylesheet content changed.
+    pub fn reload_changed_stylesheets(&mut self) -> bool {
+        self.stylesheets.reload_changed()
+    }
+
+    pub fn has_file_stylesheets(&self) -> bool {
+        self.stylesheets.has_file_stylesheets()
+    }
+
+    pub fn last_css_errors(&self) -> &[String] {
+        self.stylesheets.last_errors()
     }
 
     pub fn set_document(&mut self, document: GxmlDocument) {
@@ -142,6 +223,16 @@ impl GxmlRuntime {
         cx: &mut App,
     ) -> AnyElement {
         self.prepare(window, cx);
+        if self.stylesheets.has_file_stylesheets() {
+            let now = Instant::now();
+            let should_poll = self
+                .last_css_poll
+                .is_none_or(|prev| now.duration_since(prev) >= Duration::from_millis(250));
+            if should_poll {
+                self.last_css_poll = Some(now);
+                self.stylesheets.reload_changed();
+            }
+        }
         self.states.unknown_tags.borrow_mut().clear();
         let ctx = RenderCtx {
             states: &self.states,
@@ -151,7 +242,11 @@ impl GxmlRuntime {
             include_margin,
             embedded: self.embedded,
         };
-        render_subtree(&self.document.root, "0", true, &ctx, decorator, window, cx)
+        let styled_root = self
+            .stylesheets
+            .resolve_document(&self.document, self.base_dir.as_deref());
+        let root = styled_root.as_ref().unwrap_or(&self.document.root);
+        render_subtree(root, "0", true, &ctx, decorator, window, cx)
     }
 
     /// Return any unknown GXML tags encountered during the most recent render pass.
@@ -200,17 +295,41 @@ fn render_subtree(
 /// mount it inside another GPUI container.
 pub struct GxmlView {
     pub runtime: GxmlRuntime,
+    watching_stylesheets: bool,
 }
 
 impl GxmlView {
     pub fn new(document: GxmlDocument) -> Self {
         Self {
             runtime: GxmlRuntime::new(document),
+            watching_stylesheets: false,
         }
     }
 
     pub fn from_str(xml: &str) -> Result<Self, GxmlError> {
         Ok(Self::new(GxmlDocument::from_str(xml)?))
+    }
+
+    pub fn from_file(path: impl AsRef<Path>) -> Result<Self, GxmlError> {
+        Ok(Self {
+            runtime: GxmlRuntime::from_file(path)?,
+            watching_stylesheets: false,
+        })
+    }
+
+    pub fn with_base_dir(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.runtime.set_base_dir(Some(dir.into()));
+        self
+    }
+
+    pub fn with_css(mut self, css: &str) -> Self {
+        self.runtime.apply_css(css);
+        self
+    }
+
+    pub fn with_stylesheet_file(mut self, path: impl AsRef<Path>) -> Self {
+        self.runtime.add_stylesheet_file(path);
+        self
     }
 
     pub fn with_controller(mut self, controller: impl GxmlController) -> Self {
@@ -231,10 +350,82 @@ impl GxmlView {
         self.runtime.set_document(document);
         cx.notify();
     }
+
+    /// Apply or replace the default runtime CSS stylesheet and re-render immediately.
+    pub fn apply_css(&mut self, css: &str, cx: &mut Context<Self>) {
+        self.runtime.apply_css(css);
+        cx.notify();
+    }
+
+    /// Append an additional CSS string without replacing existing stylesheets and re-render.
+    pub fn append_css(&mut self, css: &str, cx: &mut Context<Self>) {
+        self.runtime.append_css(css);
+        cx.notify();
+    }
+
+    /// Add or replace a named runtime CSS stylesheet and re-render immediately.
+    pub fn set_stylesheet(&mut self, name: impl Into<String>, css: &str, cx: &mut Context<Self>) {
+        self.runtime.set_stylesheet(name, css);
+        cx.notify();
+    }
+
+    /// Append an external `.css` file at runtime, watch it for hot-reload, and re-render immediately.
+    pub fn add_stylesheet_file(&mut self, path: impl AsRef<Path>, cx: &mut Context<Self>) {
+        self.runtime.add_stylesheet_file(path);
+        if !self.watching_stylesheets {
+            self.watch_stylesheets(cx);
+        }
+        cx.notify();
+    }
+
+    /// Remove a runtime-appended external `.css` file and re-render immediately.
+    pub fn remove_stylesheet_file(&mut self, path: impl AsRef<Path>, cx: &mut Context<Self>) -> bool {
+        let removed = self.runtime.remove_stylesheet_file(path);
+        if removed {
+            cx.notify();
+        }
+        removed
+    }
+
+    /// Force-reload external `.css` files and re-render immediately.
+    pub fn reload_stylesheets(&mut self, cx: &mut Context<Self>) {
+        self.runtime.reload_stylesheets();
+        cx.notify();
+    }
+
+    /// Start background hot-reload polling for linked `.css` files if not already running.
+    pub fn watch_stylesheets(&mut self, cx: &mut Context<Self>) {
+        if self.watching_stylesheets {
+            return;
+        }
+        self.watching_stylesheets = true;
+        cx.spawn(async move |weak, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(300))
+                    .await;
+                let keep_going = weak
+                    .update(cx, |this, cx| {
+                        if this.runtime.reload_changed_stylesheets() {
+                            cx.notify();
+                        }
+                    })
+                    .is_ok();
+                if !keep_going {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
 }
 
 impl Render for GxmlView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.runtime.render(window, cx)
+        let el = self.runtime.render(window, cx);
+        if !self.watching_stylesheets && self.runtime.has_file_stylesheets() {
+            self.watch_stylesheets(cx);
+        }
+        el
     }
 }

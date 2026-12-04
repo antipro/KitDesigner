@@ -19,10 +19,10 @@ struct ExportCanvasView {
 }
 
 impl ExportCanvasView {
-    fn new(document: GxmlDocument) -> Self {
-        Self {
-            runtime: GxmlRuntime::new(document),
-        }
+    fn new(document: GxmlDocument, base_dir: Option<&Path>) -> Self {
+        let mut runtime = GxmlRuntime::new(document);
+        runtime.set_base_dir(base_dir.map(Path::to_path_buf));
+        Self { runtime }
     }
 }
 
@@ -117,7 +117,17 @@ pub fn render_document_to_rgba(
     logical_size: Size<Pixels>,
     cx: &mut App,
 ) -> Result<RgbaImage, String> {
+    render_document_to_rgba_with_base_dir(document, None, logical_size, cx)
+}
+
+pub fn render_document_to_rgba_with_base_dir(
+    document: &GxmlDocument,
+    base_dir: Option<&Path>,
+    logical_size: Size<Pixels>,
+    cx: &mut App,
+) -> Result<RgbaImage, String> {
     let doc = document.clone();
+    let base_dir_owned = base_dir.map(Path::to_path_buf);
     let bounds = Bounds::new(Point::default(), logical_size);
     let (handle, _) = open_window(
         WindowOptions {
@@ -129,7 +139,7 @@ pub fn render_document_to_rgba(
             ..Default::default()
         },
         cx,
-        |_, cx| cx.new(|_| ExportCanvasView::new(doc)),
+        |_, cx| cx.new(|_| ExportCanvasView::new(doc, base_dir_owned.as_deref())),
     )
     .map_err(|err| format!("Failed to create export surface: {err}"))?;
 
@@ -157,7 +167,19 @@ pub fn export_document_to_png_file(
     path: &Path,
     cx: &mut App,
 ) -> Result<(u32, u32), String> {
-    let rgba = render_document_to_rgba(document, logical_size, cx)?;
+    export_document_to_png_file_with_base_dir(document, None, logical_size, path, cx)
+}
+
+/// Export `document` as a clean PNG image file at `path` with optional `base_dir` for resolving
+/// relative `stylesheets` paths.
+pub fn export_document_to_png_file_with_base_dir(
+    document: &GxmlDocument,
+    base_dir: Option<&Path>,
+    logical_size: Size<Pixels>,
+    path: &Path,
+    cx: &mut App,
+) -> Result<(u32, u32), String> {
+    let rgba = render_document_to_rgba_with_base_dir(document, base_dir, logical_size, cx)?;
     write_rgba_as_png(&rgba, path)
 }
 

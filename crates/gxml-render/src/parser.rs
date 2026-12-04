@@ -125,6 +125,10 @@ pub fn parse_gxml(xml: &str) -> Result<GxmlDocument, GxmlError> {
     if top.tag.eq_ignore_ascii_case("Gxml") {
         let version = top.attr("version").unwrap_or("1").to_owned();
         let controller = top.attr("controller").map(str::to_owned);
+        let stylesheets = top
+            .attr("stylesheets")
+            .map(crate::css::parse_stylesheet_refs)
+            .unwrap_or_default();
         if top.children.is_empty() {
             return Err(GxmlError::Document(
                 "<Gxml> envelope must contain a root UI element".to_owned(),
@@ -139,6 +143,7 @@ pub fn parse_gxml(xml: &str) -> Result<GxmlDocument, GxmlError> {
         Ok(GxmlDocument {
             version,
             controller,
+            stylesheets,
             has_wrapper: true,
             root,
         })
@@ -146,6 +151,7 @@ pub fn parse_gxml(xml: &str) -> Result<GxmlDocument, GxmlError> {
         Ok(GxmlDocument {
             version: "1".to_owned(),
             controller: None,
+            stylesheets: Vec::new(),
             has_wrapper: false,
             root: top,
         })

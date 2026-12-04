@@ -10,6 +10,10 @@ pub fn serialize_gxml(doc: &GxmlDocument) -> String {
         if let Some(controller) = &doc.controller {
             let _ = write!(out, " controller=\"{}\"", escape(controller));
         }
+        if !doc.stylesheets.is_empty() {
+            let joined = doc.stylesheets.join(", ");
+            let _ = write!(out, " stylesheets=\"{}\"", escape(&joined));
+        }
         out.push_str(">\n");
         write_node(&doc.root, 1, &mut out);
         out.push_str("</Gxml>\n");

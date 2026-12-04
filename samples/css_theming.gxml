@@ -1,0 +1,25 @@
+<Gxml version="1" stylesheets="css_theming.css">
+  <VStack id="root" w="full" h="full">
+    <VStack id="header" class="page-header">
+      <HStack justify="between" items="center">
+        <Label id="title" class="title" label="External CSS Styling Demo" />
+        <Badge id="badge_live" variant="success" label="Live CSS" />
+      </HStack>
+      <Label id="subtitle" class="subtitle" label="Edit samples/css_theming.css to see styles update in real time." />
+    </VStack>
+
+    <HStack id="cards" class="card-grid" w="full">
+      <VStack id="starter_card" class="card">
+        <Label id="starter_title" class="card-title" label="Class Selectors" />
+        <Label id="starter_desc" class="card-desc" label="Styled via .card and .card .card-desc descendant rules." />
+        <Button id="starter_btn" class="cta-secondary" label="Inspect Class" />
+      </VStack>
+
+      <VStack id="featured-card" class="card">
+        <Label id="featured_title" class="card-title" label="ID + Class Cascade" />
+        <Label id="featured_desc" class="card-desc" label="#featured-card overrides .card border color and width." />
+        <Button id="featured_btn" class="cta-primary" label="Apply Theme" />
+      </VStack>
+    </HStack>
+  </VStack>
+</Gxml>

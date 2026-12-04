@@ -64,6 +64,7 @@ pub const SAMPLES: &[(&str, &str)] = &[
     ("E-Commerce Catalog", include_str!("../../../../samples/ecommerce_catalog.gxml")),
     ("CRM Directory", include_str!("../../../../samples/crm_directory.gxml")),
     ("Analytics Suite", include_str!("../../../../samples/analytics_suite.gxml")),
+    ("CSS Theming", include_str!("../../../../samples/css_theming.gxml")),
 ];
 
 pub const DESIGNER_KEY_CONTEXT: &str = "KitDesigner";
@@ -258,6 +259,25 @@ impl Workbench {
             });
             false
         });
+
+        cx.spawn_in(window, async move |weak_self, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(std::time::Duration::from_millis(300))
+                    .await;
+                let keep_going = weak_self
+                    .update_in(cx, |this, _window, cx| {
+                        if this.runtime.reload_changed_stylesheets() {
+                            cx.notify();
+                        }
+                    })
+                    .is_ok();
+                if !keep_going {
+                    break;
+                }
+            }
+        })
+        .detach();
 
         Self {
             focus_handle,
@@ -1461,6 +1481,15 @@ impl Workbench {
     pub fn load_sample(&mut self, xml: &str, window: &mut Window, cx: &mut Context<Self>) {
         if let Ok(doc) = GxmlDocument::from_str(xml) {
             self.load_document(doc, None, window, cx);
+            let samples_dir = [
+                PathBuf::from("samples"),
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../samples"),
+            ]
+            .into_iter()
+            .find(|p| p.is_dir());
+            if samples_dir.is_some() {
+                self.runtime.set_base_dir(samples_dir);
+            }
         }
     }
 
@@ -1490,6 +1519,11 @@ impl Workbench {
         cx: &mut Context<Self>,
     ) {
         self.selected_uid = doc.root.uid;
+        self.runtime.set_base_dir(
+            path.as_deref()
+                .and_then(Path::parent)
+                .map(Path::to_path_buf),
+        );
         self.current_file = path;
         self.history.reset(&doc);
         self.runtime.set_document(doc);
@@ -1681,6 +1715,7 @@ impl Workbench {
                         }
                         crate::logger::info("file", &format!("Saved {}", path.display()));
                         this.record_recent_file(&path);
+                        this.runtime.set_base_dir(path.parent().map(Path::to_path_buf));
                         this.current_file = Some(path);
                         this.history.mark_saved(&this.runtime.document);
                         this.save_config_if_enabled(cx);
@@ -1722,8 +1757,17 @@ impl Workbench {
                     let Some(wb) = this.upgrade() else {
                         return;
                     };
-                    let doc = wb.read(cx).runtime.document.clone();
-                    match crate::export::export_document_to_png_file(&doc, export_size, &path, cx) {
+                    let (doc, base_dir) = {
+                        let r = wb.read(cx);
+                        (r.runtime.document.clone(), r.runtime.base_dir.clone())
+                    };
+                    match crate::export::export_document_to_png_file_with_base_dir(
+                        &doc,
+                        base_dir.as_deref(),
+                        export_size,
+                        &path,
+                        cx,
+                    ) {
                         Ok(dims) => Ok(dims),
                         Err(offscreen_err) => {
                             if can_crop_main_preview

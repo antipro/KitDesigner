@@ -31,6 +31,7 @@ impl GxmlAttr {
 pub struct GxmlDocument {
     pub version: String,
     pub controller: Option<String>,
+    pub stylesheets: Vec<String>,
     pub has_wrapper: bool,
     pub root: GxmlNode,
 }
@@ -46,6 +47,7 @@ impl Default for GxmlDocument {
         Self {
             version: "1".to_owned(),
             controller: None,
+            stylesheets: Vec::new(),
             has_wrapper: true,
             root,
         }
@@ -58,6 +60,7 @@ impl GxmlDocument {
         Self {
             version: "1".to_owned(),
             controller: None,
+            stylesheets: Vec::new(),
             has_wrapper: true,
             root,
         }
@@ -154,6 +157,49 @@ impl GxmlNode {
     /// Explicit GXML `id="..."` attribute if authored.
     pub fn id(&self) -> Option<&str> {
         self.attr("id")
+    }
+
+    /// Space-separated CSS classes from `class` (or `style_class` / `styleClass`).
+    pub fn classes(&self) -> impl Iterator<Item = &str> {
+        self.attr_any(&["class", "style_class", "styleClass"])
+            .into_iter()
+            .flat_map(|s| s.split_whitespace())
+    }
+
+    /// Returns whether this node has the given CSS class name.
+    pub fn has_class(&self, cls: &str) -> bool {
+        self.classes().any(|c| c == cls)
+    }
+
+    /// Add a CSS class to this node's `class` attribute if not already present.
+    pub fn add_class(&mut self, cls: &str) {
+        let cls = cls.trim();
+        if cls.is_empty() || self.has_class(cls) {
+            return;
+        }
+        let next = match self.attr("class").map(str::trim).filter(|s| !s.is_empty()) {
+            Some(existing) => format!("{existing} {cls}"),
+            None => cls.to_owned(),
+        };
+        self.set_attr("class", next);
+    }
+
+    /// Remove a CSS class from this node's `class` attribute.
+    pub fn remove_class(&mut self, cls: &str) -> bool {
+        let Some(existing) = self.attr("class") else {
+            return false;
+        };
+        let mut kept: Vec<&str> = existing.split_whitespace().filter(|&c| c != cls).collect();
+        if kept.len() == existing.split_whitespace().count() {
+            return false;
+        }
+        if kept.is_empty() {
+            self.remove_attr("class");
+        } else {
+            let joined = kept.drain(..).collect::<Vec<_>>().join(" ");
+            self.set_attr("class", joined);
+        }
+        true
     }
 
     /// Stable state key used by the runtime `StateStore`.

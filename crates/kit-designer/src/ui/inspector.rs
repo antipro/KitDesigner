@@ -91,6 +91,14 @@ pub fn render_inspector(
         window,
         cx,
     );
+    let class_input = wb.ensure_attr_input(
+        uid,
+        "class",
+        node.attr("class").unwrap_or(""),
+        "CSS classes (e.g. btn primary)...",
+        window,
+        cx,
+    );
 
     let copy_paste_row = {
         let copied_opt = wb.copied_attrs().cloned();
@@ -221,6 +229,19 @@ pub fn render_inspector(
                         .child("id"),
                 )
                 .child(div().flex_1().child(Input::new(&id_input).xsmall())),
+        )
+        .child(
+            h_flex()
+                .gap_2()
+                .items_center()
+                .child(
+                    div()
+                        .w(px(56.))
+                        .text_xs()
+                        .text_color(cx.theme().muted_foreground)
+                        .child("class"),
+                )
+                .child(div().flex_1().child(Input::new(&class_input).xsmall())),
         )
         .child(copy_paste_row);
 
@@ -741,6 +762,34 @@ fn build_style_tab(
 ) -> Vec<AnyElement> {
     let mut rows = Vec::new();
     let uid = node.uid;
+
+    rows.push(section_title("CSS Stylesheets", cx));
+    let sheets_input = wb.ensure_attr_input(
+        uid,
+        "stylesheets",
+        node.attr("stylesheets").unwrap_or(""),
+        "e.g. styles.css, theme.css",
+        window,
+        cx,
+    );
+    rows.push(prop_row(
+        "stylesheets",
+        h_flex()
+            .gap_1()
+            .w_full()
+            .child(div().flex_1().child(Input::new(&sheets_input).xsmall()))
+            .child(
+                Button::new(format!("reload-css-{uid}"))
+                    .xsmall()
+                    .ghost()
+                    .label("Reload")
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.runtime.reload_stylesheets();
+                        cx.notify();
+                    })),
+            ),
+        cx,
+    ));
 
     rows.push(section_title(tr("insp.colors"), cx));
     for (label, keys, canonical) in [

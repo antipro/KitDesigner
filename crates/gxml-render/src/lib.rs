@@ -3,6 +3,7 @@
 pub mod ast;
 pub mod components;
 pub mod controller;
+pub mod css;
 pub mod delegates;
 pub mod error;
 pub mod parser;
@@ -13,6 +14,7 @@ pub mod view;
 
 pub use ast::{GxmlAttr, GxmlDocument, GxmlNode};
 pub use controller::{GxmlBindings, GxmlController, GxmlEventContext, GxmlEventPayload};
+pub use css::{CssDeclaration, CssRule, Stylesheet, StylesheetManager};
 pub use error::{GxmlError, SourceSpan};
 pub use state::StateStore;
 pub use view::{DecorateInfo, GxmlRuntime, GxmlView, NodeDecorator, NoopDecorator};
@@ -524,5 +526,267 @@ mod tests {
             Some(&true),
             "Appearance item should re-expand: {bool_states:?}"
         );
+    }
+
+    #[test]
+    fn parses_stylesheets_attribute_and_class_helpers() {
+        let xml = r#"
+<Gxml version="1" stylesheets="@base.css, theme.css">
+  <VStack id="root" class="container" stylesheets="panel.css">
+    <Button id="btn" class="btn primary" label="Save" />
+  </VStack>
+</Gxml>
+"#;
+        let doc = GxmlDocument::from_str(xml).expect("valid GXML with stylesheets");
+        assert_eq!(doc.stylesheets, vec!["base.css", "theme.css"]);
+        assert_eq!(doc.root.attr("stylesheets"), Some("panel.css"));
+        assert!(doc.root.has_class("container"));
+
+        let mut btn = doc.find_by_id("btn").unwrap().clone();
+        assert!(btn.has_class("btn"));
+        assert!(btn.has_class("primary"));
+        btn.add_class("active");
+        assert!(btn.has_class("active"));
+        assert!(btn.remove_class("primary"));
+        assert!(!btn.has_class("primary"));
+
+        let serialized = doc.to_xml_string();
+        assert!(serialized.contains("stylesheets=\"base.css, theme.css\""));
+        let reparsed = GxmlDocument::from_str(&serialized).expect("reparse");
+        assert_eq!(reparsed.stylesheets, doc.stylesheets);
+    }
+
+    #[test]
+    fn resolves_css_specificity_combinators_and_external_file_hot_reload() {
+        let dir = std::env::temp_dir().join(format!(
+            "gxml_css_test_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let css_path = dir.join("app.css");
+        let panel_css_path = dir.join("panel.css");
+
+        std::fs::write(
+            &css_path,
+            r#"
+            /* Base styles */
+            .card {
+                background-color: #111111;
+                padding: 12px 20px;
+                border-radius: 8px;
+                border: 2px solid #333333;
+            }
+            #hero {
+                background-color: #222222;
+            }
+            .sidebar > .nav-btn {
+                color: rgb(255, 255, 255);
+                font-weight: bold;
+            }
+            "#,
+        )
+        .unwrap();
+
+        std::fs::write(
+            &panel_css_path,
+            r#"
+            .scoped-box {
+                width: 240px;
+                height: 80px;
+            }
+            "#,
+        )
+        .unwrap();
+
+        let xml = r#"
+<Gxml version="1" stylesheets="app.css">
+  <VStack id="root" class="sidebar">
+    <Div id="hero" class="card" p="32" />
+    <Button id="nav" class="nav-btn" label="Home" />
+    <VStack stylesheets="panel.css">
+      <Div id="scoped" class="scoped-box" />
+    </VStack>
+  </VStack>
+</Gxml>
+"#;
+        let doc = GxmlDocument::from_str(xml).unwrap();
+        let mut mgr = StylesheetManager::new();
+        let resolved = mgr
+            .resolve_document(&doc, Some(&dir))
+            .expect("stylesheets should resolve");
+
+        // #hero has id selector (#222222) overriding .card (#111111), while inline p="32" overrides CSS padding
+        let hero = resolved.find_by_id("hero").unwrap();
+        assert_eq!(hero.attr("bg"), Some("#222222"));
+        assert_eq!(hero.attr("p"), Some("32"));
+        assert_eq!(hero.attr("py"), Some("12px"));
+        assert_eq!(hero.attr("px"), Some("20px"));
+        assert_eq!(hero.attr("rounded"), Some("8px"));
+        assert_eq!(hero.attr("border_width"), Some("2px"));
+        assert_eq!(hero.attr("border_color"), Some("#333333"));
+
+        // Child combinator `.sidebar > .nav-btn` matched
+        let nav = resolved.find_by_id("nav").unwrap();
+        assert_eq!(nav.attr("text_color"), Some("rgb(255, 255, 255)"));
+        assert_eq!(nav.attr("font_weight"), Some("700"));
+
+        // Scoped stylesheet on child VStack
+        let scoped = resolved.find_by_id("scoped").unwrap();
+        assert_eq!(scoped.attr("w"), Some("240px"));
+        assert_eq!(scoped.attr("h"), Some("80px"));
+
+        // Modify external CSS file on disk and reload at runtime
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(
+            &css_path,
+            r#"
+            #hero {
+                background-color: #ff0000;
+            }
+            "#,
+        )
+        .unwrap();
+
+        assert!(mgr.reload_changed());
+        let resolved_after = mgr.resolve_document(&doc, Some(&dir)).unwrap();
+        assert_eq!(
+            resolved_after.find_by_id("hero").unwrap().attr("bg"),
+            Some("#ff0000")
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[gpui_kit::test]
+    fn runtime_css_changes_update_rendered_layout_bounds(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+
+        let xml = r#"
+<Gxml version="1">
+  <VStack id="root" w="full" h="full">
+    <Button id="box" class="panel" label="Styled" />
+  </VStack>
+</Gxml>
+"#;
+        let doc = GxmlDocument::from_str(xml).unwrap();
+        let (handle, view) = cx.update(|cx| {
+            gpui_kit::open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                        None,
+                        size(px(500.), px(400.)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                cx,
+                |_, cx| {
+                    cx.new(|_| {
+                        GxmlView::new(doc).with_css(".panel { width: 120px; height: 40px; }")
+                    })
+                },
+            )
+            .expect("open window")
+        });
+
+        let box_uid = view.read_with(cx, |v, _| v.runtime.document.find_by_id("box").unwrap().uid);
+        let box_el_id = gpui_kit::ElementId::Name(format!("gxml-0.0-{box_uid}").into());
+
+        let initial_bounds = cx
+            .update_window(handle, |_, window, cx| {
+                window.render_frame(cx);
+                window
+                    .find_all(box_el_id.clone())
+                    .first()
+                    .map(|el| el.bounds())
+            })
+            .unwrap()
+            .expect("box should render");
+        assert!((initial_bounds.size.width.as_f32() - 120.0).abs() < 1.0);
+        assert!((initial_bounds.size.height.as_f32() - 40.0).abs() < 1.0);
+
+        // Change CSS at runtime via GxmlView::apply_css
+        view.update(cx, |v, cx| {
+            v.apply_css("#box { width: 260px; height: 90px; }", cx);
+        });
+
+        let updated_bounds = cx
+            .update_window(handle, |_, window, cx| {
+                window.render_frame(cx);
+                window
+                    .find_all(box_el_id.clone())
+                    .first()
+                    .map(|el| el.bounds())
+            })
+            .unwrap()
+            .expect("box should render after CSS update");
+        assert!((updated_bounds.size.width.as_f32() - 260.0).abs() < 1.0);
+        assert!((updated_bounds.size.height.as_f32() - 90.0).abs() < 1.0);
+    }
+
+    #[test]
+    fn appends_and_removes_external_css_files_at_runtime() {
+        let dir = std::env::temp_dir().join(format!(
+            "gxml_css_append_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let base_css = dir.join("base.css");
+        let override_css = dir.join("override.css");
+
+        std::fs::write(
+            &base_css,
+            ".box { width: 100px; height: 50px; background-color: #111111; }",
+        )
+        .unwrap();
+        std::fs::write(
+            &override_css,
+            ".box { background-color: #00ff00; border-radius: 12px; }",
+        )
+        .unwrap();
+
+        let xml = r#"<Gxml version="1" stylesheets="base.css"><Div id="b" class="box" /></Gxml>"#;
+        let mut runtime = GxmlRuntime::new(GxmlDocument::from_str(xml).unwrap());
+        runtime.set_base_dir(Some(dir.clone()));
+
+        let resolved1 = runtime
+            .stylesheets
+            .resolve_document(&runtime.document, runtime.base_dir.as_deref())
+            .unwrap();
+        let b1 = resolved1.find_by_id("b").unwrap();
+        assert_eq!(b1.attr("w"), Some("100px"));
+        assert_eq!(b1.attr("bg"), Some("#111111"));
+        assert_eq!(b1.attr("rounded"), None);
+
+        // Append a second CSS file at runtime: base styles remain, appended styles merge & override
+        runtime.add_stylesheet_file("override.css");
+        let resolved2 = runtime
+            .stylesheets
+            .resolve_document(&runtime.document, runtime.base_dir.as_deref())
+            .unwrap();
+        let b2 = resolved2.find_by_id("b").unwrap();
+        assert_eq!(b2.attr("w"), Some("100px"));
+        assert_eq!(b2.attr("bg"), Some("#00ff00"));
+        assert_eq!(b2.attr("rounded"), Some("12px"));
+
+        // Removing the appended CSS file restores base.css styles
+        assert!(runtime.remove_stylesheet_file("override.css"));
+        let resolved3 = runtime
+            .stylesheets
+            .resolve_document(&runtime.document, runtime.base_dir.as_deref())
+            .unwrap();
+        let b3 = resolved3.find_by_id("b").unwrap();
+        assert_eq!(b3.attr("bg"), Some("#111111"));
+        assert_eq!(b3.attr("rounded"), None);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -123,6 +123,8 @@ const SUBCOMPONENT_TAGS: &[&str] = &[
 
 const COMMON_LAYOUT_ATTRS: &[(&str, &str)] = &[
     ("id", "Unique widget identifier"),
+    ("class", "Space-separated CSS class names"),
+    ("stylesheets", "Comma-separated external CSS file paths"),
     ("w", "Width (px, %, full, auto)"),
     ("h", "Height (px, %, full, auto)"),
     ("min_w", "Minimum width"),

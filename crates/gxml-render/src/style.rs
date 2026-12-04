@@ -30,7 +30,33 @@ pub fn resolve_color(raw: &str, cx: &App) -> Option<Hsla> {
         return parse_hex_color(hex);
     }
 
+    if let Some(c) = parse_rgb_fn(trimmed) {
+        return Some(c);
+    }
+
     None
+}
+
+fn parse_rgb_fn(raw: &str) -> Option<Hsla> {
+    let lower = raw.trim().to_ascii_lowercase();
+    let inner = lower
+        .strip_prefix("rgba(")
+        .or_else(|| lower.strip_prefix("rgb("))?
+        .strip_suffix(')')?;
+    let parts: Vec<&str> = inner.split(',').map(str::trim).collect();
+    if parts.len() != 3 && parts.len() != 4 {
+        return None;
+    }
+    let r = parts[0].parse::<f32>().ok()?.clamp(0.0, 255.0) as u32;
+    let g = parts[1].parse::<f32>().ok()?.clamp(0.0, 255.0) as u32;
+    let b = parts[2].parse::<f32>().ok()?.clamp(0.0, 255.0) as u32;
+    let packed = (r << 16) | (g << 8) | b;
+    let mut color: Hsla = rgb(packed).into();
+    if let Some(alpha_str) = parts.get(3) {
+        let a = alpha_str.parse::<f32>().ok()?.clamp(0.0, 1.0);
+        color = color.opacity(a);
+    }
+    Some(color)
 }
 
 fn parse_hex_color(hex: &str) -> Option<Hsla> {
