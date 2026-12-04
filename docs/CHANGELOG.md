@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.8.0] - 2026-12-04
+
+### Added
+
+- **Canvas Drag-and-Drop Visual Indicators**: Added a dotted target container highlight, target container label, and directional insertion caret (horizontal or vertical depending on container layout, such as `Toolbar`) during drag-and-drop on the Design canvas ([`decorator.rs`](../crates/kit-designer/src/decorator.rs)).
+- **`.gxml` File Association Icons**: Added `.gxml` document icons (`GxmlDocument.icns`, `GxmlDocument.ico`, `GxmlDocument.png`, `gxml-file.svg`, and Linux hicolor/scalable mimetype icons) and wired them into [`packaging/macos/Info.plist`](../packaging/macos/Info.plist), [`file_assoc.rs`](../crates/kit-designer/src/file_assoc.rs), [`build.rs`](../crates/kit-designer/build.rs), [`crates/kit-designer/Cargo.toml`](../crates/kit-designer/Cargo.toml), and [`.github/workflows/release.yml`](../.github/workflows/release.yml).
+- **Component Properties & Specs**: Expanded component property schemas and rendering support for `ColorPicker`, `AlertDialog`, `Attachment`, and `Settings` (`SettingPage`, `SettingGroup`, `SettingItem`) across [`assets/component-properties.json`](../assets/component-properties.json), [`catalog.rs`](../crates/kit-designer/src/catalog.rs), and `gxml-render`.
+- **Keyboard Delete & Searchable Radius Combobox**: Added `Delete` key support for removing selected nodes ([`lib.rs`](../crates/kit-designer/src/lib.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)) and updated the `Radius` field in the Inspector Style tab to use a searchable `Combobox` ([`ui/inspector.rs`](../crates/kit-designer/src/ui/inspector.rs)).
+
+### Changed
+
+- **Modal Preferences Dialog**: Converted the Preferences window into a modal dialog ([`ui/prefs.rs`](../crates/kit-designer/src/ui/prefs.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)).
+- **Dashboard Sample & Skill Docs**: Updated [`samples/dashboard.gxml`](../samples/dashboard.gxml) and [`docs/SKILL.md`](../docs/SKILL.md) to use `AreaChart`.
+
+### Fixed
+
+- **TitleBar Close Behavior on Canvas**: Prevented `TitleBar` close action inside GXML from closing the host Kit Designer window ([`navigation.rs`](../crates/gxml-render/src/components/navigation.rs), [`view.rs`](../crates/gxml-render/src/view.rs), [`lib.rs`](../crates/kit-designer/src/lib.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)).
+
 ## [v0.7.0] - 2026-12-02
 
 ### Added
