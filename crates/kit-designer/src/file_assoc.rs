@@ -178,44 +178,38 @@ pub fn linux_mime_xml() -> &'static str {
 "#
 }
 
-pub fn windows_reg_commands(exe: &Path) -> Vec<Vec<String>> {
+fn windows_reg_entries(exe: &Path) -> [(&'static str, String); 4] {
     let exe_str = exe.display().to_string();
     let open_cmd = format!("\"{exe_str}\" \"%1\"");
     let icon_val = format!("\"{exe_str}\",1");
-    vec![
-        vec![
-            "add".into(),
-            r"HKCU\Software\Classes\.gxml".into(),
-            "/ve".into(),
-            "/d".into(),
-            "KitDesigner.gxml".into(),
-            "/f".into(),
-        ],
-        vec![
-            "add".into(),
-            r"HKCU\Software\Classes\KitDesigner.gxml".into(),
-            "/ve".into(),
-            "/d".into(),
-            "GXML UI Document".into(),
-            "/f".into(),
-        ],
-        vec![
-            "add".into(),
-            r"HKCU\Software\Classes\KitDesigner.gxml\DefaultIcon".into(),
-            "/ve".into(),
-            "/d".into(),
-            icon_val,
-            "/f".into(),
-        ],
-        vec![
-            "add".into(),
-            r"HKCU\Software\Classes\KitDesigner.gxml\shell\open\command".into(),
-            "/ve".into(),
-            "/d".into(),
+    [
+        (r"Software\Classes\.gxml", "KitDesigner.gxml".to_owned()),
+        (
+            r"Software\Classes\KitDesigner.gxml",
+            "GXML UI Document".to_owned(),
+        ),
+        (r"Software\Classes\KitDesigner.gxml\DefaultIcon", icon_val),
+        (
+            r"Software\Classes\KitDesigner.gxml\shell\open\command",
             open_cmd,
-            "/f".into(),
-        ],
+        ),
     ]
+}
+
+pub fn windows_reg_commands(exe: &Path) -> Vec<Vec<String>> {
+    windows_reg_entries(exe)
+        .into_iter()
+        .map(|(subkey, value)| {
+            vec![
+                "add".into(),
+                format!(r"HKCU\{subkey}"),
+                "/ve".into(),
+                "/d".into(),
+                value,
+                "/f".into(),
+            ]
+        })
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -350,18 +344,40 @@ fn unregister_gxml_association_impl() -> Result<String, String> {
 }
 
 #[cfg(target_os = "windows")]
+fn notify_windows_shell_assoc_changed() {
+    const SHCNE_ASSOCCHANGED: i32 = 0x0800_0000;
+    const SHCNF_IDLIST: u32 = 0x0000;
+
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn SHChangeNotify(
+            w_event_id: i32,
+            u_flags: u32,
+            dw_item1: *const core::ffi::c_void,
+            dw_item2: *const core::ffi::c_void,
+        );
+    }
+
+    // Tell Windows Explorer to refresh file-type icons and associations immediately.
+    unsafe {
+        SHChangeNotify(
+            SHCNE_ASSOCCHANGED,
+            SHCNF_IDLIST,
+            std::ptr::null(),
+            std::ptr::null(),
+        );
+    }
+}
+
+#[cfg(target_os = "windows")]
 fn check_gxml_association_impl(_exe: &Path) -> AssocStatus {
-    let out = std::process::Command::new("reg")
-        .args(["query", r"HKCU\Software\Classes\.gxml", "/ve"])
-        .output();
-    match out {
-        Ok(o) if o.status.success() => {
-            let stdout = String::from_utf8_lossy(&o.stdout);
-            if stdout.contains("KitDesigner.gxml") {
-                AssocStatus::Registered(r"HKCU\Software\Classes\.gxml".to_owned())
-            } else {
-                AssocStatus::NotRegistered
-            }
+    let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
+    let Ok(key) = hkcu.open_subkey(r"Software\Classes\.gxml") else {
+        return AssocStatus::NotRegistered;
+    };
+    match key.get_value::<String, _>("") {
+        Ok(val) if val.contains("KitDesigner.gxml") => {
+            AssocStatus::Registered(r"HKCU\Software\Classes\.gxml".to_owned())
         }
         _ => AssocStatus::NotRegistered,
     }
@@ -369,31 +385,31 @@ fn check_gxml_association_impl(_exe: &Path) -> AssocStatus {
 
 #[cfg(target_os = "windows")]
 fn register_gxml_association_impl(exe: &Path) -> Result<String, String> {
-    for args in windows_reg_commands(exe) {
-        let out = std::process::Command::new("reg")
-            .args(&args)
-            .output()
-            .map_err(|e| format!("Failed to execute reg.exe: {e}"))?;
-        if !out.status.success() {
-            return Err(format!(
-                "reg.exe failed: {}",
-                String::from_utf8_lossy(&out.stderr).trim()
-            ));
-        }
+    let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
+    for (subkey, value) in windows_reg_entries(exe) {
+        let (key, _) = hkcu
+            .create_subkey(subkey)
+            .map_err(|e| format!("Failed to create registry key HKCU\\{subkey}: {e}"))?;
+        key.set_value("", &value)
+            .map_err(|e| format!("Failed to set registry value for HKCU\\{subkey}: {e}"))?;
     }
+    notify_windows_shell_assoc_changed();
     Ok(r"Registered .gxml under HKCU\Software\Classes".to_owned())
 }
 
 #[cfg(target_os = "windows")]
 fn unregister_gxml_association_impl() -> Result<String, String> {
-    for key in [
-        r"HKCU\Software\Classes\.gxml",
-        r"HKCU\Software\Classes\KitDesigner.gxml",
-    ] {
-        let _ = std::process::Command::new("reg")
-            .args(["delete", key, "/f"])
-            .output();
+    let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
+    for subkey in [r"Software\Classes\.gxml", r"Software\Classes\KitDesigner.gxml"] {
+        match hkcu.delete_subkey_all(subkey) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                return Err(format!("Failed to delete registry key HKCU\\{subkey}: {e}"));
+            }
+        }
     }
+    notify_windows_shell_assoc_changed();
     Ok("Unregistered .gxml Windows registry keys".to_owned())
 }
 

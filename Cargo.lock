@@ -3987,6 +3987,7 @@ dependencies = [
  "ropey",
  "serde",
  "serde_json",
+ "winreg",
  "winresource",
 ]
 
