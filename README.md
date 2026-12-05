@@ -61,6 +61,28 @@ fn main() {
 
 You can also embed `GxmlRuntime` directly inside an existing GPUI view, implement `GxmlController` for centralized event handling (`Click`, `Bool`, `Text`, `Index`, `Slider`, `Select`), or register custom widget tags via `GxmlRuntime::register_widget`.
 
+## External CSS Stylesheets & Runtime Theming
+
+GXML supports JavaFX-style external `.css` stylesheets via `stylesheets="..."` and `class="..."` / `id="..."` selectors with automatic hot-reload:
+
+```xml
+<Gxml version="1" stylesheets="css_theming.css">
+  <VStack id="root" class="page-header">
+    <Button id="featured_btn" class="cta-primary" label="Apply Theme" />
+  </VStack>
+</Gxml>
+```
+
+- **Selectors**: `#id`, `.class`, `Tag`, `:root`, compound (`Button.cta-primary`), child (`>`), descendant (` `), and `!important`.
+- **Runtime theme switching**:
+  ```rust
+  view.remove_stylesheet_file("css_theming.css", cx);
+  view.add_stylesheet_file("css_theming_dark.css", cx);
+  // Or inject/append CSS strings directly:
+  view.append_css("#featured-card { border-color: #38bdf8; }", cx);
+  ```
+- See [`docs/SKILL.md`](docs/SKILL.md) for the full CSS specification and [`samples/css_theming.gxml`](samples/css_theming.gxml) for a live example.
+
 ## Running the Visual Designer
 
 ```sh
@@ -91,6 +113,7 @@ cargo run --manifest-path examples/counter_app/Cargo.toml
 - [`samples/ecommerce_catalog.gxml`](samples/ecommerce_catalog.gxml)
 - [`samples/crm_directory.gxml`](samples/crm_directory.gxml)
 - [`samples/analytics_suite.gxml`](samples/analytics_suite.gxml)
+- [`samples/css_theming.gxml`](samples/css_theming.gxml) (with [`css_theming.css`](samples/css_theming.css) & [`css_theming_dark.css`](samples/css_theming_dark.css))
 
 ## Component Specs & Assets
 

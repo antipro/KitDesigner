@@ -21,5 +21,12 @@
         <Button id="featured_btn" class="cta-primary" label="Apply Theme" on_click="toggle_css_theme" />
       </VStack>
     </HStack>
+
+    <VStack id="css_example_card" class="card">
+      <Label id="css_example_title" class="card-title" label="CSS Example (css_theming.css)" />
+      <Text id="css_example_code" class="code-preview">.card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
+#featured-card { border-color: #2563eb; border-width: 2px; }
+.card .card-title { font-size: 15px; font-weight: semibold; }</Text>
+    </VStack>
   </VStack>
 </Gxml>

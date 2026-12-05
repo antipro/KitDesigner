@@ -64,3 +64,12 @@ Button.cta-secondary {
   variant: secondary;
   border-radius: 8px;
 }
+
+.code-preview {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 12px;
+}

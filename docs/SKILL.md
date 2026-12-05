@@ -94,9 +94,53 @@ Applies to `bg` / `bg_color`, `text_color` / `color`, and `border_color`:
 
 ---
 
-## 4. Identity & Event Bindings
+## 4. External CSS Stylesheets (`stylesheets` & `class`)
 
-- `id="..."` — Unique identifier for state persistence and programmatic queries/updates.
+Like JavaFX FXML, GXML supports external `.css` files via the `stylesheets` attribute and element styling via `id` and `class`:
+
+```xml
+<Gxml version="1" stylesheets="css_theming.css">
+  <VStack id="root" class="container">
+    <VStack id="featured-card" class="card">
+      <Label class="card-title" label="Hello CSS" />
+      <Button id="apply_btn" class="cta-primary" label="Apply Theme" />
+    </VStack>
+  </VStack>
+</Gxml>
+```
+
+### Attaching & Scoping Stylesheets
+- **Document-wide**: `<Gxml version="1" stylesheets="base.css, theme.css">` (comma or semicolon separated; optional JavaFX-style `@` prefix such as `@base.css` is stripped).
+- **Subtree-scoped**: `<VStack stylesheets="panel.css">` applies `panel.css` only to that container and its descendants.
+- **Relative paths**: Resolved relative to the `.gxml` file's directory (or `GxmlRuntime::set_base_dir`).
+- **Node classes**: Use space-separated class names on any node via `class="btn primary"` (aliases: `style_class`, `styleClass`).
+
+### Selectors & Cascade
+- **Selectors**: `#id`, `.class`, `Tag` (e.g. `Button`), `*`, `:root`, compound (`Button#submit.primary`), child (`A > B`), descendant (`A B`), and comma-separated lists (`.a, #b`).
+- **Cascade priority** (lowest to highest):
+  1. Normal CSS rules, ordered by specificity `(id_count, class_count, tag_count)` then stylesheet/rule order.
+  2. Inline GXML attributes on the node (e.g. `p="32"`).
+  3. `!important` CSS declarations (ordered by specificity and rule order).
+
+### Supported CSS Properties
+- **Sizing**: `width`, `height`, `min-width`, `max-width`, `min-height`, `max-height`
+- **Spacing**: `padding` (1–4 values), `padding-top/right/bottom/left/x/y`, `margin` (1–4 values), `margin-top/right/bottom/left/x/y`, `gap` / `row-gap` / `column-gap`
+- **Colors**: `background-color` / `background`, `color` (hex `#RGB`/`#RRGGBB`/`#RRGGBBAA`, `rgb(...)`, `rgba(...)`, named colors, or `$theme` tokens)
+- **Borders & Effects**: `border` (`1px solid #e2e8f0` or `none`), `border-width`, `border-color`, `border-radius`, `box-shadow`, `opacity`, `overflow`
+- **Typography**: `font-size`, `font-family`, `font-weight` (`light`/`normal`/`medium`/`semibold`/`bold` or numeric), `font-style`, `line-height`, `text-decoration`, `text-align`
+- **Flexbox**: `flex` (`1`, `none`), `flex-direction`, `justify-content`, `align-items`, `flex-wrap`, `flex-grow`, `flex-shrink`
+- **Component attributes**: Any GXML property (e.g. `variant: primary;`, `size: lg;`, `outline: true;`)
+
+### Runtime Updates & Hot-Reload
+- Linked `.css` files are watched on disk and automatically hot-reloaded at runtime in `GxmlView` and Kit Designer.
+- Programmatic APIs on `GxmlView` / `GxmlRuntime`: `add_stylesheet_file`, `remove_stylesheet_file`, `apply_css`, `append_css`, `set_stylesheet`, `reload_stylesheets`.
+
+---
+
+## 5. Identity & Event Bindings
+
+- `id="..."` — Unique identifier for state persistence, CSS `#id` targeting, and programmatic queries/updates.
+- `class="..."` — Space-separated CSS class names for `.class` styling.
 - Event attributes bind UI interactions to `GxmlView::on_action(...)` or `GxmlController`:
   - `on_click` — Button / clickable element activation
   - `on_change` — Input, Textarea, Checkbox, Switch, Slider value changes
@@ -104,7 +148,7 @@ Applies to `bg` / `bg_color`, `text_color` / `color`, and `border_color`:
 
 ---
 
-## 5. Validating `.gxml` Files After Editing
+## 6. Validating `.gxml` Files After Editing
 
 Whenever an AI assistant or developer creates or modifies a `.gxml` file, run `kit-designer --check` to verify it headlessly (no GUI window is opened):
 
