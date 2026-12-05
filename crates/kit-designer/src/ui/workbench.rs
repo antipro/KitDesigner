@@ -2192,15 +2192,33 @@ impl gxml_render::GxmlController for PreviewEventBridge {
         window: &mut Window,
         cx: &mut gpui_kit::App,
     ) {
+        let event_name = event.event_name.clone();
         let summary = format!(
             "Preview event: {} on #{} ({:?})",
             event.event_name, event.node_id, event.payload
         );
         let wb = self.workbench.clone();
-        window.defer(cx, move |_, cx| {
+        window.defer(cx, move |window, cx| {
             if let Some(wb) = wb.upgrade() {
                 wb.update(cx, |this, cx| {
-                    this.preview_status = Some(summary);
+                    if event_name == "toggle_css_theme" {
+                        let is_dark = this
+                            .runtime
+                            .document
+                            .stylesheets
+                            .iter()
+                            .any(|s| s == "css_theming_dark.css");
+                        let next = if is_dark {
+                            "css_theming.css"
+                        } else {
+                            "css_theming_dark.css"
+                        };
+                        this.runtime.document.stylesheets = vec![next.to_owned()];
+                        this.sync_editor_from_document(window, cx);
+                        this.preview_status = Some(format!("Applied stylesheet: {next}"));
+                    } else {
+                        this.preview_status = Some(summary);
+                    }
                     cx.notify();
                 });
             }

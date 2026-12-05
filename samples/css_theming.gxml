@@ -18,7 +18,7 @@
       <VStack id="featured-card" class="card">
         <Label id="featured_title" class="card-title" label="ID + Class Cascade" />
         <Label id="featured_desc" class="card-desc" label="#featured-card overrides .card border color and width." />
-        <Button id="featured_btn" class="cta-primary" label="Apply Theme" />
+        <Button id="featured_btn" class="cta-primary" label="Apply Theme" on_click="toggle_css_theme" />
       </VStack>
     </HStack>
   </VStack>
