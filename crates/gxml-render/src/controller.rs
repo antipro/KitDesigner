@@ -1,8 +1,9 @@
 use crate::ast::GxmlNode;
 use crate::state::StateStore;
-use gpui_kit::{AnyElement, App, Window};
+use gpui_kit::{AnyElement, App, Image, Window};
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// Event payload emitted by rendered GXML widgets to an application controller.
 #[derive(Clone, Debug, PartialEq)]
@@ -55,11 +56,16 @@ pub struct GxmlBindings {
     pub controller: Option<Box<dyn GxmlController>>,
     pub actions: HashMap<String, ActionCallback>,
     pub custom_widgets: HashMap<String, CustomWidgetFn>,
+    pub images: HashMap<String, Arc<Image>>,
 }
 
 impl GxmlBindings {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn register_image(&mut self, key: impl Into<String>, image: Arc<Image>) {
+        self.images.insert(key.into(), image);
     }
 
     pub fn set_controller(&mut self, controller: impl GxmlController) {

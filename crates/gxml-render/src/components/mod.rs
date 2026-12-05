@@ -37,7 +37,13 @@ impl<'a> RenderCtx<'a> {
     }
 
     pub fn node_element_id(&self, node: &GxmlNode, path: &str) -> ElementId {
-        ElementId::Name(format!("gxml-{}-{}", path, node.uid).into())
+        if !self.embedded
+            && let Some(id) = node.id().filter(|id| !id.trim().is_empty())
+        {
+            ElementId::Name(id.to_owned().into())
+        } else {
+            ElementId::Name(format!("gxml-{}-{}", path, node.uid).into())
+        }
     }
 
     pub fn state_key(&self, node: &GxmlNode, path: &str) -> String {
@@ -131,6 +137,7 @@ pub fn render_all_children(
     node.children
         .iter()
         .enumerate()
+        .filter(|(_, child)| child.is_visible())
         .map(|(idx, child)| {
             let child_path = format!("{path}.{idx}");
             render_child(child, &child_path, window, cx)

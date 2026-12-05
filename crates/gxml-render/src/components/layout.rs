@@ -16,8 +16,8 @@ use gpui_kit::component::{
     v_resizable,
 };
 use gpui_kit::{
-    AnyElement, App, InteractiveElement as _, IntoElement, ParentElement as _, Rems, Styled as _,
-    Window, div, img, prelude::FluentBuilder as _, px, rems,
+    AnyElement, App, InteractiveElement as _, IntoElement, ObjectFit, ParentElement as _, Rems,
+    Styled as _, StyledImage as _, Window, div, img, prelude::FluentBuilder as _, px, rems,
 };
 
 pub fn try_render(
@@ -112,7 +112,13 @@ fn render_text(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> An
         .attr_any(&["text", "label", "value"])
         .map(str::to_owned)
         .or_else(|| node.text.clone())
-        .unwrap_or_else(|| "Text".to_owned());
+        .unwrap_or_else(|| {
+            if ctx.embedded {
+                "Text".to_owned()
+            } else {
+                String::new()
+            }
+        });
     let el = div().id(ctx.node_element_id(node, path)).child(content);
     apply_common_style(el, node, cx, ctx.include_margin).into_any_element()
 }
@@ -137,7 +143,22 @@ fn render_image(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> A
             .child("Image (set src=...)");
         return apply_common_style(placeholder, node, cx, ctx.include_margin).into_any_element();
     }
-    let image = img(src.to_owned()).id(ctx.node_element_id(node, path));
+    let lookup_key = src.strip_prefix("mem://").unwrap_or(src);
+    let mut image = if let Some(mem_img) = ctx.bindings.images.get(lookup_key) {
+        img(mem_img.clone()).id(ctx.node_element_id(node, path))
+    } else {
+        img(src.to_owned()).id(ctx.node_element_id(node, path))
+    };
+    if let Some(fit) = node.attr_any(&["object_fit", "fit"]) {
+        image = image.object_fit(match fit.trim().to_ascii_lowercase().as_str() {
+            "cover" => ObjectFit::Cover,
+            "contain" => ObjectFit::Contain,
+            "fill" => ObjectFit::Fill,
+            "scale_down" | "scale-down" => ObjectFit::ScaleDown,
+            "none" => ObjectFit::None,
+            _ => ObjectFit::Contain,
+        });
+    }
     apply_common_style(image, node, cx, ctx.include_margin).into_any_element()
 }
 

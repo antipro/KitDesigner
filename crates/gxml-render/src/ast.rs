@@ -242,6 +242,23 @@ impl GxmlNode {
         })
     }
 
+    /// Returns whether this node should be rendered (`visible` != false, `hidden` != true, `display` != none).
+    pub fn is_visible(&self) -> bool {
+        if self.attr_bool(&["visible"]) == Some(false) {
+            return false;
+        }
+        if self.attr_bool(&["hidden"]) == Some(true) {
+            return false;
+        }
+        if self
+            .attr("display")
+            .is_some_and(|d| d.trim().eq_ignore_ascii_case("none"))
+        {
+            return false;
+        }
+        true
+    }
+
     pub fn attr_f32(&self, keys: &[&str]) -> Option<f32> {
         self.attr_any(keys).and_then(|raw| {
             let trimmed = raw.trim();

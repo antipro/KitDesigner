@@ -631,6 +631,13 @@ pub fn map_declaration_to_gxml_attrs(decl: &CssDeclaration) -> Vec<(String, Stri
         "text-decoration" => vec![("text_decoration".into(), val.to_owned())],
         "text-align" => vec![("text_align".into(), val.to_owned())],
         "overflow" => vec![("overflow".into(), val.to_owned())],
+        "display" => {
+            if val.eq_ignore_ascii_case("none") {
+                vec![("visible".into(), "false".into())]
+            } else {
+                vec![("display".into(), val.to_owned())]
+            }
+        }
 
         "gap" | "row-gap" | "column-gap" | "spacing" => vec![("gap".into(), val.to_owned())],
         "flex-direction" => vec![("flex_direction".into(), val.to_owned())],

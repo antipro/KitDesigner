@@ -693,8 +693,7 @@ mod tests {
             .expect("open window")
         });
 
-        let box_uid = view.read_with(cx, |v, _| v.runtime.document.find_by_id("box").unwrap().uid);
-        let box_el_id = gpui_kit::ElementId::Name(format!("gxml-0.0-{box_uid}").into());
+        let box_el_id = gpui_kit::ElementId::Name("box".into());
 
         let initial_bounds = cx
             .update_window(handle, |_, window, cx| {
@@ -788,5 +787,37 @@ mod tests {
         assert_eq!(b3.attr("rounded"), None);
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn supports_visibility_display_none_and_runtime_setters() {
+        let xml = r#"
+<Gxml version="1">
+  <VStack id="root">
+    <Text id="note" visible="false">Hidden</Text>
+    <Button id="btn" class="ghosted" label="Go" />
+  </VStack>
+</Gxml>
+"#;
+        let mut runtime = GxmlRuntime::from_str(xml).unwrap();
+        assert!(!runtime.document.find_by_id("note").unwrap().is_visible());
+
+        assert!(runtime.set_visible("note", true));
+        assert!(runtime.set_text("note", "Shown"));
+        assert!(runtime.set_attr("btn", "label", "Updated"));
+        let note = runtime.document.find_by_id("note").unwrap();
+        assert!(note.is_visible());
+        assert_eq!(note.text.as_deref(), Some("Shown"));
+        assert_eq!(
+            runtime.document.find_by_id("btn").unwrap().attr("label"),
+            Some("Updated")
+        );
+
+        runtime.apply_css(".ghosted { display: none; }");
+        let resolved = runtime
+            .stylesheets
+            .resolve_document(&runtime.document, None)
+            .unwrap();
+        assert!(!resolved.find_by_id("btn").unwrap().is_visible());
     }
 }

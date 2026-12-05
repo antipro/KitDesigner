@@ -9,9 +9,8 @@ use gpui_kit::component::{
 };
 use gpui_kit::{
     AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, Image, ImageFormat,
-    InteractiveElement as _, IntoElement, ObjectFit, ParentElement as _, Render, Styled as _,
-    StyledImage as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, img,
-    open_window, px, size,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _,
+    TitlebarOptions, Window, WindowBounds, WindowOptions, div, open_window, px, size,
 };
 use gxml_render::{GxmlDocument, GxmlRuntime};
 use std::sync::{Arc, OnceLock};
@@ -36,59 +35,51 @@ fn format_status_note(status: &UpgradeStatus, version: &str) -> Option<(String, 
     }
 }
 
+fn update_about_status_note(runtime: &mut GxmlRuntime, status: &UpgradeStatus) {
+    let version = env!("CARGO_PKG_VERSION");
+    if let Some((msg, is_err)) = format_status_note(status, version) {
+        runtime.set_text("about_status_note", msg);
+        runtime.set_attr(
+            "about_status_note",
+            "text_color",
+            if is_err { "$danger" } else { "$primary" },
+        );
+        runtime.set_visible("about_status_note", true);
+    } else {
+        runtime.set_visible("about_status_note", false);
+    }
+}
+
 fn build_about_body_runtime(status: &UpgradeStatus) -> GxmlRuntime {
     let component_count = catalog().components.len();
     let version = env!("CARGO_PKG_VERSION");
     let license = env!("CARGO_PKG_LICENSE");
 
-    let mut doc = GxmlDocument::from_str(ABOUT_BODY_GXML).expect("valid about.gxml");
-    if let Some(tag) = doc.find_by_id_mut("about_version_tag") {
-        tag.set_attr("label", format!("v{version}"));
-    }
-    if let Some(sub) = doc.find_by_id_mut("about_subtitle") {
-        sub.text = Some(tr("about.subtitle").to_owned());
-    }
-    if let Some(engine) = doc.find_by_id_mut("spec_engine") {
-        engine.set_attr("value", format!("gxml-render {version}"));
-    }
-    if let Some(cat) = doc.find_by_id_mut("spec_catalog") {
-        cat.set_attr("value", format!("{component_count} components"));
-    }
-    if let Some(lic) = doc.find_by_id_mut("spec_license") {
-        lic.set_attr("value", license);
-    }
-
-    if let Some((msg, is_err)) = format_status_note(status, version) {
-        if let Some(note) = doc.find_by_id_mut("about_status_note") {
-            note.text = Some(msg);
-            note.set_attr("text_color", if is_err { "$danger" } else { "$primary" });
-        }
-    } else {
-        doc.root
-            .children
-            .retain(|child| child.id() != Some("about_status_note"));
-    }
-
+    let doc = GxmlDocument::from_str(ABOUT_BODY_GXML).expect("valid about.gxml");
     let mut runtime = GxmlRuntime::new(doc);
-    runtime.register_widget("AboutAppIcon", |_node, _children, _window, cx| {
-        img(app_icon_image())
-            .size(px(56.))
-            .rounded(cx.theme().radius_lg)
-            .object_fit(ObjectFit::Contain)
-            .into_any_element()
-    });
+    runtime.register_image("about_icon", app_icon_image());
+    runtime.set_attr("about_version_tag", "label", format!("v{version}"));
+    runtime.set_text("about_subtitle", tr("about.subtitle"));
+    runtime.set_attr("spec_engine", "value", format!("gxml-render {version}"));
+    runtime.set_attr("spec_catalog", "value", format!("{component_count} components"));
+    runtime.set_attr("spec_license", "value", license);
+    update_about_status_note(&mut runtime, status);
     runtime
 }
 
 /// Dedicated About window view displaying application metadata, license, and links.
 pub struct AboutView {
     upgrade_status: UpgradeStatus,
+    body_runtime: GxmlRuntime,
 }
 
 impl AboutView {
     pub fn new() -> Self {
+        let upgrade_status = UpgradeStatus::Idle;
+        let body_runtime = build_about_body_runtime(&upgrade_status);
         Self {
-            upgrade_status: UpgradeStatus::Idle,
+            upgrade_status,
+            body_runtime,
         }
     }
 
@@ -158,7 +149,7 @@ impl AboutView {
 impl Render for AboutView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let checking = matches!(self.upgrade_status, UpgradeStatus::Checking);
-        let mut body_runtime = build_about_body_runtime(&self.upgrade_status);
+        update_about_status_note(&mut self.body_runtime, &self.upgrade_status);
 
         v_flex()
             .id("about-window-root")
@@ -181,7 +172,7 @@ impl Render for AboutView {
                     .p_5()
                     .gap_4()
                     .justify_between()
-                    .child(body_runtime.render(window, cx))
+                    .child(self.body_runtime.render(window, cx))
                     .child(
                         h_flex()
                             .w_full()
@@ -227,6 +218,9 @@ pub fn open_about_dialog(
     }
     about_open.set(true);
     let about_open_close = about_open.clone();
+    let body_runtime = std::rc::Rc::new(std::cell::RefCell::new(build_about_body_runtime(
+        &UpgradeStatus::Idle,
+    )));
 
     window.open_dialog(cx, move |dialog, window, cx| {
         let status = wb_entity.read(cx).upgrade_status.clone();
@@ -234,10 +228,11 @@ pub fn open_about_dialog(
         let wb_for_check = wb_entity.clone();
         let about_open_for_close = about_open_close.clone();
 
-        let mut body_runtime = build_about_body_runtime(&status);
+        let mut rt = body_runtime.borrow_mut();
+        update_about_status_note(&mut rt, &status);
         let body = v_flex()
             .id("about-dialog-body")
-            .child(body_runtime.render(window, cx));
+            .child(rt.render(window, cx));
 
         let footer = h_flex()
             .w_full()

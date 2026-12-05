@@ -1,7 +1,7 @@
 <Gxml version="1">
   <VStack id="about_body" gap="16">
     <HStack gap="12" items="center">
-      <AboutAppIcon id="about_icon" />
+      <Image id="about_icon" src="mem://about_icon" w="56" h="56" rounded="lg" object_fit="contain" />
       <VStack gap="4">
         <HStack gap="8" items="center">
           <Text id="about_app_name" text_size="18" font_weight="700">Kit Designer</Text>
@@ -18,7 +18,7 @@
       <Item id="spec_license" label="License" value="Apache-2.0" />
     </DescriptionList>
 
-    <Text id="about_status_note" text_size="12" text_color="$primary" />
+    <Text id="about_status_note" visible="false" text_size="12" text_color="$primary" />
 
     <Link id="about-gpui-link" href="https://github.com/antipro/KitDesigner" text_size="12" label="https://github.com/antipro/KitDesigner" />
   </VStack>

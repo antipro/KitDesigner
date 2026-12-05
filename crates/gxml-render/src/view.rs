@@ -186,6 +186,36 @@ impl GxmlRuntime {
         self.bindings.register_widget(tag, renderer);
     }
 
+    /// Register an in-memory image asset addressable via `<Image src="mem://<key>" />` or `src="<key>"`.
+    pub fn register_image(&mut self, key: impl Into<String>, image: std::sync::Arc<gpui_kit::Image>) {
+        self.bindings.register_image(key, image);
+    }
+
+    /// Update an attribute on the first node matching `id="..."`.
+    pub fn set_attr(&mut self, id: &str, key: &str, value: impl Into<String>) -> bool {
+        if let Some(node) = self.document.find_by_id_mut(id) {
+            node.set_attr(key, value);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Update the inline text content of the first node matching `id="..."`.
+    pub fn set_text(&mut self, id: &str, text: impl Into<String>) -> bool {
+        if let Some(node) = self.document.find_by_id_mut(id) {
+            node.text = Some(text.into());
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Show or hide the first node matching `id="..."` via its `visible` attribute.
+    pub fn set_visible(&mut self, id: &str, visible: bool) -> bool {
+        self.set_attr(id, "visible", if visible { "true" } else { "false" })
+    }
+
     /// Synchronize retained states and drain queued widget events into registered handlers.
     pub fn prepare(&mut self, window: &mut Window, cx: &mut App) {
         self.states.sync(&self.document.root, window, cx);
@@ -269,6 +299,9 @@ fn render_subtree(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
+    if !node.is_visible() {
+        return gpui_kit::div().into_any_element();
+    }
     let child_rendered = std::cell::Cell::new(false);
     let child_fn = |child: &GxmlNode, child_path: &str, w: &mut Window, c: &mut App| {
         child_rendered.set(true);
@@ -329,6 +362,11 @@ impl GxmlView {
 
     pub fn with_stylesheet_file(mut self, path: impl AsRef<Path>) -> Self {
         self.runtime.add_stylesheet_file(path);
+        self
+    }
+
+    pub fn with_image(mut self, key: impl Into<String>, image: std::sync::Arc<gpui_kit::Image>) -> Self {
+        self.runtime.register_image(key, image);
         self
     }
 
