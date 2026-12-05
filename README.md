@@ -59,7 +59,7 @@ fn main() {
 }
 ```
 
-You can also embed `GxmlRuntime` directly inside an existing GPUI view, implement `GxmlController` for centralized event handling (`Click`, `Bool`, `Text`, `Index`, `Slider`, `Select`), or register custom widget tags via `GxmlRuntime::register_widget`.
+You can also embed `GxmlRuntime` directly inside an existing GPUI view, update nodes programmatically (`set_attr`, `set_text`, `set_visible`), register in-memory images (`register_image` / `with_image` with `<Image src="mem://key" />`), implement `GxmlController` for centralized event handling (`Click`, `Bool`, `Text`, `Index`, `Slider`, `Select`), or register custom widget tags via `GxmlRuntime::register_widget`.
 
 ## External CSS Stylesheets & Runtime Theming
 

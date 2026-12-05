@@ -2301,6 +2301,7 @@ impl Render for Workbench {
                                     ),
                                 );
                                 this.save_config_if_enabled(cx);
+                                cx.notify();
                             })),
                     ),
             );

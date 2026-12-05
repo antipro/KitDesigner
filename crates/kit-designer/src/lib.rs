@@ -2877,4 +2877,43 @@ mod tests {
             "IDE BUILD OUTPUT y mismatch: design={ide_design_bounds:?}, preview={ide_preview_bounds:?}"
         );
     }
+
+    #[gpui_kit::test]
+    fn theme_toggle_button_switches_light_and_dark_modes(cx: &mut TestAppContext) {
+        use gpui_kit::component::ActiveTheme as _;
+        cx.update(crate::init);
+        let (handle, _workbench) = cx.update(|cx| {
+            gpui_kit::open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                        None,
+                        size(px(1400.), px(880.)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                cx,
+                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
+            )
+            .expect("open workbench window")
+        });
+
+        let was_dark = cx.read(|cx| cx.theme().is_dark());
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            window.click("theme-toggle", cx);
+            window.render_frame(cx);
+        })
+        .unwrap();
+        let is_dark_after = cx.read(|cx| cx.theme().is_dark());
+        assert_ne!(was_dark, is_dark_after, "theme-toggle should switch theme mode");
+
+        cx.update_window(handle, |_, window, cx| {
+            window.click("theme-toggle", cx);
+            window.render_frame(cx);
+        })
+        .unwrap();
+        let is_dark_restored = cx.read(|cx| cx.theme().is_dark());
+        assert_eq!(was_dark, is_dark_restored, "second click should restore theme mode");
+    }
 }

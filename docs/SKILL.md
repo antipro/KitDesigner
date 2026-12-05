@@ -92,6 +92,11 @@ Applies to `bg` / `bg_color`, `text_color` / `color`, and `border_color`:
 - `border_width` / `border`, `rounded` / `border_radius`, `shadow`, `opacity`, `overflow`
 - `text_size` / `font_size`, `font_family`, `font_weight`, `line_height`, `font_style`, `text_decoration`, `text_align`
 
+### Visibility & Media
+- `visible="true|false"` / `hidden="true|false"` (or CSS `display: none`) — Conditionally hide a node without leaving flex gaps (preserves sibling state paths).
+- `<Image src="..." object_fit="contain|cover|fill|scale_down|none" />` — Supports file paths as well as in-memory images registered via `GxmlRuntime::register_image("key", img)` / `GxmlView::with_image("key", img)` using `src="mem://key"`.
+- `<Text>` — Renders `""` at runtime when empty/unset (and shows `"Text"` as a canvas placeholder inside Kit Designer).
+
 ---
 
 ## 4. External CSS Stylesheets (`stylesheets` & `class`)
@@ -126,7 +131,7 @@ Like JavaFX FXML, GXML supports external `.css` files via the `stylesheets` attr
 - **Sizing**: `width`, `height`, `min-width`, `max-width`, `min-height`, `max-height`
 - **Spacing**: `padding` (1–4 values), `padding-top/right/bottom/left/x/y`, `margin` (1–4 values), `margin-top/right/bottom/left/x/y`, `gap` / `row-gap` / `column-gap`
 - **Colors**: `background-color` / `background`, `color` (hex `#RGB`/`#RRGGBB`/`#RRGGBBAA`, `rgb(...)`, `rgba(...)`, named colors, or `$theme` tokens)
-- **Borders & Effects**: `border` (`1px solid #e2e8f0` or `none`), `border-width`, `border-color`, `border-radius`, `box-shadow`, `opacity`, `overflow`
+- **Borders & Effects**: `border` (`1px solid #e2e8f0` or `none`), `border-width`, `border-color`, `border-radius`, `box-shadow`, `opacity`, `overflow`, `display: none`
 - **Typography**: `font-size`, `font-family`, `font-weight` (`light`/`normal`/`medium`/`semibold`/`bold` or numeric), `font-style`, `line-height`, `text-decoration`, `text-align`
 - **Flexbox**: `flex` (`1`, `none`), `flex-direction`, `justify-content`, `align-items`, `flex-wrap`, `flex-grow`, `flex-shrink`
 - **Component attributes**: Any GXML property (e.g. `variant: primary;`, `size: lg;`, `outline: true;`)
@@ -137,10 +142,11 @@ Like JavaFX FXML, GXML supports external `.css` files via the `stylesheets` attr
 
 ---
 
-## 5. Identity & Event Bindings
+## 5. Identity, Runtime Updates & Event Bindings
 
-- `id="..."` — Unique identifier for state persistence, CSS `#id` targeting, and programmatic queries/updates.
+- `id="..."` — Unique identifier for state persistence, CSS `#id` targeting, GPUI `ElementId` in standalone `GxmlView`/`GxmlRuntime` apps, and programmatic queries/updates.
 - `class="..."` — Space-separated CSS class names for `.class` styling.
+- Runtime helpers on `GxmlRuntime`: `set_attr(id, key, val)`, `set_text(id, text)`, `set_visible(id, bool)`, `register_image(key, img)`, `register_widget(tag, fn)`.
 - Event attributes bind UI interactions to `GxmlView::on_action(...)` or `GxmlController`:
   - `on_click` — Button / clickable element activation
   - `on_change` — Input, Textarea, Checkbox, Switch, Slider value changes

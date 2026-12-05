@@ -74,9 +74,9 @@ fn main() {
 
 ## Main APIs
 
-- `GxmlDocument` / `GxmlNode` — Parse and serialize `.gxml` documents (`from_str`, `from_file`, `to_xml_string`).
-- `GxmlView` — Ready-to-mount GPUI `Render` view with `.on_action(...)` and `.with_controller(...)`.
-- `GxmlRuntime` — Embeddable runtime for custom GPUI views (`prepare`, `render`, `render_with`, `register_widget`).
+- `GxmlDocument` / `GxmlNode` — Parse and serialize `.gxml` documents (`from_str`, `from_file`, `to_xml_string`, `is_visible`, `has_class`/`add_class`/`remove_class`).
+- `GxmlView` — Ready-to-mount GPUI `Render` view with `.on_action(...)`, `.with_controller(...)`, `.with_image(...)`, `.with_css(...)`, `.add_stylesheet_file(...)`, and automatic `.css` hot-reload.
+- `GxmlRuntime` — Embeddable runtime for custom GPUI views (`prepare`, `render`, `render_with`, `set_attr`, `set_text`, `set_visible`, `register_image`, `register_widget`, `apply_css`, `add_stylesheet_file`).
 - `GxmlController` / `GxmlEventContext` / `GxmlEventPayload` — Centralized event handling across buttons, inputs, toggles, sliders, selects, and tabs.
 
 ## License
