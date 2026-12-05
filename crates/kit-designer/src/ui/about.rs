@@ -4,26 +4,80 @@ use crate::upgrade::{UpgradeStatus, check_for_upgrade};
 use gpui_kit::component::{
     ActiveTheme as _, Disableable as _, Sizable as _, StyledExt as _, TitleBar, h_flex, v_flex,
     button::{Button, ButtonVariants as _},
-    description_list::DescriptionList,
     dialog::{DialogClose, DialogFooter},
-    link::Link,
-    tag::Tag,
     WindowExt as _,
 };
 use gpui_kit::{
     AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, Image, ImageFormat,
     InteractiveElement as _, IntoElement, ObjectFit, ParentElement as _, Render, Styled as _,
     StyledImage as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, img,
-    open_window, prelude::FluentBuilder as _, px, size,
+    open_window, px, size,
 };
+use gxml_render::{GxmlDocument, GxmlRuntime};
 use std::sync::{Arc, OnceLock};
 
 const APP_ICON_PNG: &[u8] = include_bytes!("../../../../assets/icons/KitDesigner.png");
+const ABOUT_BODY_GXML: &str = include_str!("about.gxml");
 
 fn app_icon_image() -> Arc<Image> {
     static ICON: OnceLock<Arc<Image>> = OnceLock::new();
     ICON.get_or_init(|| Arc::new(Image::from_bytes(ImageFormat::Png, APP_ICON_PNG.to_vec())))
         .clone()
+}
+
+fn format_status_note(status: &UpgradeStatus, version: &str) -> Option<(String, bool)> {
+    match status {
+        UpgradeStatus::UpToDate => Some((format!("You are up to date (v{version})."), false)),
+        UpgradeStatus::Available(r) => Some((format!("Update available: {}", r.tag_name), false)),
+        UpgradeStatus::Error { message, .. } => {
+            Some((format!("Update check failed: {message}"), true))
+        }
+        _ => None,
+    }
+}
+
+fn build_about_body_runtime(status: &UpgradeStatus) -> GxmlRuntime {
+    let component_count = catalog().components.len();
+    let version = env!("CARGO_PKG_VERSION");
+    let license = env!("CARGO_PKG_LICENSE");
+
+    let mut doc = GxmlDocument::from_str(ABOUT_BODY_GXML).expect("valid about.gxml");
+    if let Some(tag) = doc.find_by_id_mut("about_version_tag") {
+        tag.set_attr("label", format!("v{version}"));
+    }
+    if let Some(sub) = doc.find_by_id_mut("about_subtitle") {
+        sub.text = Some(tr("about.subtitle").to_owned());
+    }
+    if let Some(engine) = doc.find_by_id_mut("spec_engine") {
+        engine.set_attr("value", format!("gxml-render {version}"));
+    }
+    if let Some(cat) = doc.find_by_id_mut("spec_catalog") {
+        cat.set_attr("value", format!("{component_count} components"));
+    }
+    if let Some(lic) = doc.find_by_id_mut("spec_license") {
+        lic.set_attr("value", license);
+    }
+
+    if let Some((msg, is_err)) = format_status_note(status, version) {
+        if let Some(note) = doc.find_by_id_mut("about_status_note") {
+            note.text = Some(msg);
+            note.set_attr("text_color", if is_err { "$danger" } else { "$primary" });
+        }
+    } else {
+        doc.root
+            .children
+            .retain(|child| child.id() != Some("about_status_note"));
+    }
+
+    let mut runtime = GxmlRuntime::new(doc);
+    runtime.register_widget("AboutAppIcon", |_node, _children, _window, cx| {
+        img(app_icon_image())
+            .size(px(56.))
+            .rounded(cx.theme().radius_lg)
+            .object_fit(ObjectFit::Contain)
+            .into_any_element()
+    });
+    runtime
 }
 
 /// Dedicated About window view displaying application metadata, license, and links.
@@ -102,17 +156,9 @@ impl AboutView {
 }
 
 impl Render for AboutView {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let component_count = catalog().components.len();
-        let version = env!("CARGO_PKG_VERSION");
-        let license = env!("CARGO_PKG_LICENSE");
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let checking = matches!(self.upgrade_status, UpgradeStatus::Checking);
-        let status_note: Option<(String, bool)> = match &self.upgrade_status {
-            UpgradeStatus::UpToDate => Some((format!("You are up to date (v{version})."), false)),
-            UpgradeStatus::Available(r) => Some((format!("Update available: {}", r.tag_name), false)),
-            UpgradeStatus::Error { message, .. } => Some((format!("Update check failed: {message}"), true)),
-            _ => None,
-        };
+        let mut body_runtime = build_about_body_runtime(&self.upgrade_status);
 
         v_flex()
             .id("about-window-root")
@@ -135,111 +181,34 @@ impl Render for AboutView {
                     .p_5()
                     .gap_4()
                     .justify_between()
+                    .child(body_runtime.render(window, cx))
                     .child(
-                        v_flex()
-                            .gap_4()
-                            .child(
-                                h_flex()
-                                    .gap_3()
-                                    .items_center()
-                                    .child(
-                                        img(app_icon_image())
-                                            .size(px(56.))
-                                            .rounded(cx.theme().radius_lg)
-                                            .object_fit(ObjectFit::Contain),
-                                    )
-                                    .child(
-                                        v_flex()
-                                            .gap_1()
-                                            .child(
-                                                h_flex()
-                                                    .gap_2()
-                                                    .items_center()
-                                                    .child(
-                                                        div()
-                                                            .text_lg()
-                                                            .font_bold()
-                                                            .child("Kit Designer"),
-                                                    )
-                                                    .child(
-                                                        Tag::primary()
-                                                            .xsmall()
-                                                            .child(format!("v{version}")),
-                                                    ),
-                                            )
-                                            .child(
-                                                div()
-                                                    .text_xs()
-                                                    .text_color(cx.theme().muted_foreground)
-                                                    .child(tr("about.subtitle")),
-                                            ),
-                                    ),
-                            )
-                            .child(
-                                DescriptionList::horizontal()
-                                    .small()
-                                    .bordered(true)
-                                    .columns(1)
-                                    .item(
-                                        "Render Engine",
-                                        format!("gxml-render {}", env!("CARGO_PKG_VERSION")),
-                                        1,
-                                    )
-                                    .item("UI Kit", "gpui-kit 0.11.0", 1)
-                                    .item("Catalog", format!("{component_count} components"), 1)
-                                    .item("License", license, 1),
-                            ),
-                    )
-                    .child(
-                        v_flex()
+                        h_flex()
                             .w_full()
-                            .gap_2()
-                            .when_some(status_note, |this, (msg, is_err)| {
-                                this.child(
-                                    div()
-                                        .text_xs()
-                                        .text_color(if is_err {
-                                            cx.theme().danger
-                                        } else {
-                                            cx.theme().primary
-                                        })
-                                        .child(msg),
-                                )
-                            })
+                            .justify_between()
+                            .items_center()
                             .child(
-                                Link::new("about-gpui-link")
-                                    .href("https://github.com/antipro/KitDesigner")
-                                    .text_xs()
-                                    .child("https://github.com/antipro/KitDesigner"),
+                                Button::new("about-check-updates-btn")
+                                    .outline()
+                                    .small()
+                                    .disabled(checking)
+                                    .label(if checking {
+                                        "Checking..."
+                                    } else {
+                                        "Check for Updates"
+                                    })
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.check_updates(window, cx);
+                                    })),
                             )
                             .child(
-                                h_flex()
-                                    .w_full()
-                                    .justify_between()
-                                    .items_center()
-                                    .child(
-                                        Button::new("about-check-updates-btn")
-                                            .outline()
-                                            .small()
-                                            .disabled(checking)
-                                            .label(if checking {
-                                                "Checking..."
-                                            } else {
-                                                "Check for Updates"
-                                            })
-                                            .on_click(cx.listener(|this, _, window, cx| {
-                                                this.check_updates(window, cx);
-                                            })),
-                                    )
-                                    .child(
-                                        Button::new("about-close")
-                                            .primary()
-                                            .small()
-                                            .label(tr("common.close"))
-                                            .on_click(|_, window, _| {
-                                                window.remove_window();
-                                            }),
-                                    ),
+                                Button::new("about-close")
+                                    .primary()
+                                    .small()
+                                    .label(tr("common.close"))
+                                    .on_click(|_, window, _| {
+                                        window.remove_window();
+                                    }),
                             ),
                     ),
             )
@@ -258,98 +227,17 @@ pub fn open_about_dialog(
     }
     about_open.set(true);
     let about_open_close = about_open.clone();
-    let version = env!("CARGO_PKG_VERSION");
-    let license = env!("CARGO_PKG_LICENSE");
-    let component_count = catalog().components.len();
 
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         let status = wb_entity.read(cx).upgrade_status.clone();
         let checking = matches!(status, UpgradeStatus::Checking);
-        let status_note: Option<(String, bool)> = match &status {
-            UpgradeStatus::UpToDate => Some((format!("You are up to date (v{version})."), false)),
-            UpgradeStatus::Available(r) => {
-                Some((format!("Update available: {}", r.tag_name), false))
-            }
-            UpgradeStatus::Error { message, .. } => {
-                Some((format!("Update check failed: {message}"), true))
-            }
-            _ => None,
-        };
         let wb_for_check = wb_entity.clone();
         let about_open_for_close = about_open_close.clone();
 
+        let mut body_runtime = build_about_body_runtime(&status);
         let body = v_flex()
             .id("about-dialog-body")
-            .gap_4()
-            .child(
-                h_flex()
-                    .gap_3()
-                    .items_center()
-                    .child(
-                        img(app_icon_image())
-                            .size(px(56.))
-                            .rounded(cx.theme().radius_lg)
-                            .object_fit(ObjectFit::Contain),
-                    )
-                    .child(
-                        v_flex()
-                            .gap_1()
-                            .child(
-                                h_flex()
-                                    .gap_2()
-                                    .items_center()
-                                    .child(
-                                        div()
-                                            .text_lg()
-                                            .font_bold()
-                                            .child("Kit Designer"),
-                                    )
-                                    .child(
-                                        Tag::primary()
-                                            .xsmall()
-                                            .child(format!("v{version}")),
-                                    ),
-                            )
-                            .child(
-                                div()
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(tr("about.subtitle")),
-                            ),
-                    ),
-            )
-            .child(
-                DescriptionList::horizontal()
-                    .small()
-                    .bordered(true)
-                    .columns(1)
-                    .item(
-                        "Render Engine",
-                        format!("gxml-render {version}"),
-                        1,
-                    )
-                    .item("UI Kit", "gpui-kit 0.11.0", 1)
-                    .item("Catalog", format!("{component_count} components"), 1)
-                    .item("License", license, 1),
-            )
-            .when_some(status_note, |this, (msg, is_err)| {
-                this.child(
-                    div()
-                        .text_xs()
-                        .text_color(if is_err {
-                            cx.theme().danger
-                        } else {
-                            cx.theme().primary
-                        })
-                        .child(msg),
-                )
-            })
-            .child(
-                Link::new("about-gpui-link")
-                    .href("https://github.com/antipro/KitDesigner")
-                    .text_xs()
-                    .child("https://github.com/antipro/KitDesigner"),
-            );
+            .child(body_runtime.render(window, cx));
 
         let footer = h_flex()
             .w_full()

@@ -1,0 +1,25 @@
+<Gxml version="1">
+  <VStack id="about_body" gap="16">
+    <HStack gap="12" items="center">
+      <AboutAppIcon id="about_icon" />
+      <VStack gap="4">
+        <HStack gap="8" items="center">
+          <Text id="about_app_name" text_size="18" font_weight="700">Kit Designer</Text>
+          <Tag id="about_version_tag" variant="primary" size="xs" label="v0.8.0" />
+        </HStack>
+        <Text id="about_subtitle" text_size="12" text_color="$muted_foreground">Visual GXML UI Designer</Text>
+      </VStack>
+    </HStack>
+
+    <DescriptionList id="about_specs" layout="horizontal" size="sm" bordered="true" columns="1">
+      <Item id="spec_engine" label="Render Engine" value="gxml-render" />
+      <Item id="spec_uikit" label="UI Kit" value="gpui-kit 0.11.0" />
+      <Item id="spec_catalog" label="Catalog" value="91 components" />
+      <Item id="spec_license" label="License" value="Apache-2.0" />
+    </DescriptionList>
+
+    <Text id="about_status_note" text_size="12" text_color="$primary" />
+
+    <Link id="about-gpui-link" href="https://github.com/antipro/KitDesigner" text_size="12" label="https://github.com/antipro/KitDesigner" />
+  </VStack>
+</Gxml>
