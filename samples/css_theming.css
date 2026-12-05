@@ -1,15 +1,15 @@
 /* External CSS stylesheet for samples/css_theming.gxml */
 
 :root {
-  background-color: $background;
+  background-color: #f8fafc;
   padding: 28px;
   gap: 20px;
 }
 
 .page-header {
   padding: 16px 20px;
-  background-color: $card;
-  border: 1px solid $border;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   gap: 8px;
 }
@@ -17,12 +17,12 @@
 .page-header > .title {
   font-size: 20px;
   font-weight: bold;
-  color: $foreground;
+  color: #0f172a;
 }
 
 .page-header .subtitle {
   font-size: 13px;
-  color: $muted_foreground;
+  color: #64748b;
 }
 
 .card-grid {
@@ -31,8 +31,8 @@
 
 .card {
   flex: 1;
-  background-color: $card;
-  border: 1px solid $border;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 20px;
   gap: 12px;
@@ -40,19 +40,19 @@
 }
 
 #featured-card {
-  border-color: $primary;
+  border-color: #2563eb;
   border-width: 2px;
 }
 
 .card .card-title {
   font-size: 15px;
   font-weight: semibold;
-  color: $foreground;
+  color: #0f172a;
 }
 
 .card .card-desc {
   font-size: 13px;
-  color: $muted_foreground;
+  color: #64748b;
 }
 
 Button.cta-primary {
