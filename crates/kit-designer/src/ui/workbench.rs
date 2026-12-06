@@ -2254,55 +2254,70 @@ impl Render for Workbench {
                             ),
                     )
                     .child(
-                        TabBar::new("center-mode-tabs")
-                            .segmented()
-                            .xsmall()
-                            .selected_index(self.center_mode.index())
-                            .child(Tab::new().label(tr("mode.design")))
-                            .child(Tab::new().label(tr("mode.split")))
-                            .child(Tab::new().label(tr("mode.xml")))
-                            .child(Tab::new().label(tr("mode.preview")))
-                            .on_click(cx.listener(|this, ix, _, cx| {
-                                this.center_mode = CenterMode::from_index(*ix);
-                                crate::logger::info(
-                                    "ui",
-                                    &format!("Switched view_mode={}", this.center_mode.config_key()),
-                                );
-                                this.save_config_if_enabled(cx);
-                                cx.notify();
-                            })),
+                        div()
+                            .on_mouse_down(gpui_kit::MouseButton::Left, |_, _, cx| {
+                                cx.stop_propagation();
+                            })
+                            .child(
+                                TabBar::new("center-mode-tabs")
+                                    .segmented()
+                                    .xsmall()
+                                    .selected_index(self.center_mode.index())
+                                    .child(Tab::new().label(tr("mode.design")))
+                                    .child(Tab::new().label(tr("mode.split")))
+                                    .child(Tab::new().label(tr("mode.xml")))
+                                    .child(Tab::new().label(tr("mode.preview")))
+                                    .on_click(cx.listener(|this, ix, _, cx| {
+                                        this.center_mode = CenterMode::from_index(*ix);
+                                        crate::logger::info(
+                                            "ui",
+                                            &format!(
+                                                "Switched view_mode={}",
+                                                this.center_mode.config_key()
+                                            ),
+                                        );
+                                        this.save_config_if_enabled(cx);
+                                        cx.notify();
+                                    })),
+                            ),
                     )
                     .child(
-                        Button::new("theme-toggle")
-                            .ghost()
-                            .xsmall()
-                            .icon(if is_dark { IconName::Sun } else { IconName::Moon })
-                            .label(if is_dark {
-                                tr("theme.light")
-                            } else {
-                                tr("theme.dark")
+                        div()
+                            .on_mouse_down(gpui_kit::MouseButton::Left, |_, _, cx| {
+                                cx.stop_propagation();
                             })
-                            .on_click(cx.listener(|this, _, window, cx| {
-                                let next = if cx.theme().is_dark() {
-                                    ThemeMode::Light
-                                } else {
-                                    ThemeMode::Dark
-                                };
-                                Theme::change(next, Some(window), cx);
-                                crate::logger::info(
-                                    "ui",
-                                    &format!(
-                                        "Switched theme={}",
-                                        if matches!(next, ThemeMode::Dark) {
-                                            "dark"
+                            .child(
+                                Button::new("theme-toggle")
+                                    .ghost()
+                                    .xsmall()
+                                    .icon(if is_dark { IconName::Sun } else { IconName::Moon })
+                                    .label(if is_dark {
+                                        tr("theme.light")
+                                    } else {
+                                        tr("theme.dark")
+                                    })
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        let next = if cx.theme().is_dark() {
+                                            ThemeMode::Light
                                         } else {
-                                            "light"
-                                        }
-                                    ),
-                                );
-                                this.save_config_if_enabled(cx);
-                                cx.notify();
-                            })),
+                                            ThemeMode::Dark
+                                        };
+                                        Theme::change(next, Some(window), cx);
+                                        crate::logger::info(
+                                            "ui",
+                                            &format!(
+                                                "Switched theme={}",
+                                                if matches!(next, ThemeMode::Dark) {
+                                                    "dark"
+                                                } else {
+                                                    "light"
+                                                }
+                                            ),
+                                        );
+                                        this.save_config_if_enabled(cx);
+                                        cx.notify();
+                                    })),
+                            ),
                     ),
             );
 
