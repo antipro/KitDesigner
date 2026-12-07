@@ -86,7 +86,7 @@ Applies to `bg` / `bg_color`, `text_color` / `color`, and `border_color`:
 - **Hex**: `#RGB`, `#RRGGBB`, `#RRGGBBAA`, `0xRRGGBB`
 - **Named accents**: `transparent`, `white`, `black`, `red`, `green`, `blue`, `yellow`, `cyan`, `magenta`, `indigo`, `violet`, `purple`, `emerald`, `teal`, `amber`, `orange`, `rose`, `pink`, `sky`, `slate`
 - **Theme tokens** (light/dark adaptive): `$background` (`$bg`), `$foreground` (`$fg`), `$primary`, `$primary_foreground`, `$primary_hover`, `$secondary`, `$secondary_foreground`, `$muted`, `$muted_foreground`, `$accent`, `$accent_foreground`, `$border`, `$input`, `$ring`, `$danger` (`$destructive`), `$danger_foreground`, `$success`, `$success_foreground`, `$warning`
-- **Adaptive modifiers**: append `_tint`, `_soft`, or `_border` to any theme or accent token (e.g. `$blue_tint`, `$primary_soft`, `$emerald_border`).
+- **Adaptive modifiers**: append `_tint`, `_soft`, or `_border` to any theme or accent token (e.g. `$blue_tint`, `$primary_soft`, `$emerald_border`), or append `/alpha` for custom opacity (e.g. `$secondary/35`, `$primary/0.5`, `$secondary/35%`, `#ff0000/40`).
 
 ### Borders, Effects & Typography
 - `border_width` / `border`, `rounded` / `border_radius`, `shadow`, `opacity`, `overflow`
@@ -147,9 +147,13 @@ Like JavaFX FXML, GXML supports external `.css` files via the `stylesheets` attr
 - `id="..."` — Unique identifier for state persistence, CSS `#id` targeting, GPUI `ElementId` in standalone `GxmlView`/`GxmlRuntime` apps, and programmatic queries/updates.
 - `class="..."` — Space-separated CSS class names for `.class` styling.
 - Runtime helpers on `GxmlRuntime`: `set_attr(id, key, val)`, `set_text(id, text)`, `set_visible(id, bool)`, `register_image(key, img)`, `register_widget(tag, fn)`.
-- Event attributes bind UI interactions to `GxmlView::on_action(...)` or `GxmlController`:
+- **Declarative bindings**: use `{var}` or `{prefix:key}` in any text or attribute (e.g. `{i18n:prefs.lang.section}`, `value="{recent_limit}"`, `visible="{has_msg}"`), backed by `set_var(key, val)`, `set_bool(key, bool)`, and `register_resolver("i18n", fn)` without mutating the underlying AST.
+- **Host view integration**: call `runtime.bind_host(cx)` so widget events automatically call `cx.notify()` on the embedding GPUI view, and `runtime.drain_events(window, cx)` inside `render` to handle events directly on `&mut self`.
+- **Icon-only buttons**: `<Button icon="minus" />` renders as an icon-only button when `label` and inner text are omitted.
+- Event attributes bind UI interactions to `GxmlView::on_action(...)`, `GxmlController`, or `drain_events`:
   - `on_click` — Button / clickable element activation
   - `on_change` — Input, Textarea, Checkbox, Switch, Slider value changes
+  - `on_enter` / `on_press_enter`, `on_blur`, `on_focus` — Input keyboard submit and focus lifecycle events
   - `on_select` — Select, TabBar, SidebarMenuItem, RadioGroup selection changes
 
 ---
