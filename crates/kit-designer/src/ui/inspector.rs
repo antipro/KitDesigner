@@ -920,7 +920,7 @@ fn build_docs_tab(
 ) -> Vec<AnyElement> {
     let mut rows = Vec::new();
     if let Some(spec) = spec {
-        rows.push(section_title("GPUI-KIT 0.11.0 API", cx));
+        rows.push(section_title("GPUI-KIT 0.12.0 API", cx));
         rows.push(
             div()
                 .p_2()

@@ -1,4 +1,4 @@
-//! GXML (GPUI Markup XML) render engine for `gpui-kit` 0.11.0.
+//! GXML (GPUI Markup XML) render engine for `gpui-kit` 0.12.0.
 
 pub mod ast;
 pub mod components;
@@ -256,8 +256,11 @@ mod tests {
         <ProgressCircle value="60" />
         <Rating value="4" />
         <Kbd keystroke="cmd-k" />
+        <Kbd label="Esc" />
+        <Switch label="Notifications" label_side="left" checked="true" />
         <Clipboard value="hello" />
       </HStack>
+      <LiveRegion id="live_status" text="All systems ready" />
       <Alert variant="warning" title="Heads up" message="Testing alert" />
       <Empty title="No rows" description="Nothing to show" />
       <Table>
@@ -269,8 +272,17 @@ mod tests {
       <Tree><TreeItem id="a" label="Folder A" expanded="true"><TreeItem id="b" label="File B" /></TreeItem></Tree>
       <Chart kind="bar" />
       <TextView markdown="# Title" />
-      <Diff />
-      <StatusBar left="Ready" right="v0.11.0" />
+      <Diff sticky_header="true" />
+      <Settings>
+        <SettingSection title="Workspace">
+          <SettingPage title="General" default_open="true">
+            <SettingGroup title="Preferences">
+              <SettingItem title="Auto Save" kind="switch" value="true" />
+            </SettingGroup>
+          </SettingPage>
+        </SettingSection>
+      </Settings>
+      <StatusBar left="Ready" right="v0.12.0" />
     </VStack>
   </Scrollable>
 </Gxml>

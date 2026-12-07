@@ -1,11 +1,11 @@
 ---
 name: gxml
-description: Specification for GXML (GPUI Markup XML) declarative UI files targeting gpui-kit 0.11.0 and gxml-render, plus CLI validation with kit-designer --check.
+description: Specification for GXML (GPUI Markup XML) declarative UI files targeting gpui-kit 0.12.0 and gxml-render, plus CLI validation with kit-designer --check.
 ---
 
 # GXML (GPUI Markup XML) Specification
 
-GXML is a declarative XML format for building native desktop interfaces with [`gpui-kit`](https://crates.io/crates/gpui-kit) (`0.11.0`) and `gxml-render`.
+GXML is a declarative XML format for building native desktop interfaces with [`gpui-kit`](https://crates.io/crates/gpui-kit) (`0.12.0`) and `gxml-render`.
 
 ---
 
@@ -32,7 +32,7 @@ Every `.gxml` file should use a `<Gxml version="1">` envelope containing **one r
 
 ## 2. Components & Tag Aliases
 
-GXML supports all **91** `gpui-kit 0.11.0` components defined in `assets/component-properties.json` and `assets/components/`, organized into 6 categories:
+GXML supports all **99** `gpui-kit 0.12.0` components defined in `assets/component-properties.json` and `assets/components/`, organized into 6 categories:
 
 | Category | Example Tags |
 | :--- | :--- |
@@ -167,7 +167,7 @@ kit-designer --check path/to/file.gxml [more.gxml ...]
 ### What `--check` verifies
 1. File readability and UTF-8 XML well-formedness (reports line/column on mismatched or unclosed tags).
 2. Non-empty `<Gxml>` document envelope.
-3. Every tag (after alias normalization) exists in the `gpui-kit 0.11.0` component catalog (`assets/component-properties.json`).
+3. Every tag (after alias normalization) exists in the `gpui-kit 0.12.0` component catalog (`assets/component-properties.json`).
 4. No duplicate `id` attributes within the document.
 5. Structural warnings when a leaf component contains children or a restricted container receives unexpected child tags.
 

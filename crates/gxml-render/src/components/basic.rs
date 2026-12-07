@@ -405,19 +405,23 @@ fn render_tag(node: &GxmlNode, _path: &str, ctx: &RenderCtx<'_>, cx: &App) -> An
 }
 
 fn render_kbd(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
-    let stroke_str = node.attr("keystroke").unwrap_or("cmd-s");
-    let keystroke = Keystroke::parse_with_os(
-        stroke_str,
-        if cfg!(target_os = "macos") {
-            gpui_kit::OperatingSystem::Mac
-        } else if cfg!(target_os = "windows") {
-            gpui_kit::OperatingSystem::Windows
-        } else {
-            gpui_kit::OperatingSystem::Linux
-        },
-    )
-    .unwrap_or_else(|_| Keystroke::parse("cmd-s").unwrap());
-    let mut kbd = Kbd::new(keystroke);
+    let mut kbd = if let Some(label) = node.attr("label").filter(|s| !s.is_empty()) {
+        Kbd::label(label.to_owned())
+    } else {
+        let stroke_str = node.attr("keystroke").unwrap_or("cmd-s");
+        let keystroke = Keystroke::parse_with_os(
+            stroke_str,
+            if cfg!(target_os = "macos") {
+                gpui_kit::OperatingSystem::Mac
+            } else if cfg!(target_os = "windows") {
+                gpui_kit::OperatingSystem::Windows
+            } else {
+                gpui_kit::OperatingSystem::Linux
+            },
+        )
+        .unwrap_or_else(|_| Keystroke::parse("cmd-s").unwrap());
+        Kbd::new(keystroke)
+    };
     if let Some(app) = node.attr_bool(&["appearance"]) {
         kbd = kbd.appearance(app);
     }

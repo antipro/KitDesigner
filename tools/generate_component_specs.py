@@ -1,4 +1,4 @@
-"""Generate Kit Designer component metadata JSON from gpui-kit 0.11.0 sources.
+"""Generate Kit Designer component metadata JSON from gpui-kit 0.12.0 sources.
 
 The output is checked in under assets/components/ and assets/component-properties.json
 and consumed by the designer at runtime. Run with:
@@ -18,12 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CARGO_HOME = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
 CRATES_CACHE = ROOT / ".cache/crates-io"
-COMPONENT_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-component-0.11.0/src"))
-BASE_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-base-0.11.0/src"))
-ASSETS_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-kit-assets-0.11.0"))
+COMPONENT_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-component-0.12.0/src"))
+BASE_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-base-0.12.0/src"))
+ASSETS_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-kit-assets-0.12.0"))
 
 
-def fetch_crate_src(crate_name: str, version: str = "0.11.0") -> Path:
+def fetch_crate_src(crate_name: str, version: str = "0.12.0") -> Path:
     dest_root = CRATES_CACHE / f"{crate_name}-{version}"
     src_dir = dest_root / "src"
     if src_dir.exists():
@@ -42,12 +42,12 @@ def fetch_crate_src(crate_name: str, version: str = "0.11.0") -> Path:
 COMPONENT_SRC = (
     COMPONENT_CANDIDATES[0]
     if COMPONENT_CANDIDATES
-    else CARGO_HOME / "registry/src/gpui-component-0.11.0/src"
+    else CARGO_HOME / "registry/src/gpui-component-0.12.0/src"
 )
 BASE_SRC = (
     BASE_CANDIDATES[0]
     if BASE_CANDIDATES
-    else CARGO_HOME / "registry/src/gpui-base-0.11.0/src"
+    else CARGO_HOME / "registry/src/gpui-base-0.12.0/src"
 )
 ASSETS_PKG = ASSETS_CANDIDATES[0] if ASSETS_CANDIDATES else None
 
@@ -142,6 +142,7 @@ GROUPS = {
         "MessageScroller",
         "Attachment",
         "Marker",
+        "LiveRegion",
     ],
     "Advanced": [
         "Table",
@@ -158,6 +159,7 @@ GROUPS = {
         "Diff",
         "Dock",
         "Settings",
+        "SettingSection",
         "SettingPage",
         "SettingGroup",
         "SettingItem",
@@ -208,6 +210,7 @@ ALIASES = {
     "Label": ("label.rs", "Label"),
     "Link": ("link.rs", "Link"),
     "Marker": ("marker.rs", "Marker"),
+    "LiveRegion": ("live_region.rs", "LiveRegion"),
     "Popover": ("popover.rs", "Popover"),
     "HoverCard": ("hover_card.rs", "HoverCard"),
     "Sheet": ("sheet.rs", "Sheet"),
@@ -216,6 +219,7 @@ ALIASES = {
     "VirtualList": ("virtual_list.rs", "VirtualList"),
     "Command": ("command/command.rs", "Command"),
     "Settings": ("setting/settings.rs", "Settings"),
+    "SettingSection": ("setting/settings.rs", "SettingSection"),
     "SettingPage": ("setting/page.rs", "SettingPage"),
     "SettingGroup": ("setting/group.rs", "SettingGroup"),
     "SettingItem": ("setting/item.rs", "SettingItem"),
@@ -285,6 +289,7 @@ CONTAINERS = {
     "AreaChart",
     "PieChart",
     "Settings",
+    "SettingSection",
     "SettingPage",
     "SettingGroup",
 }
@@ -318,7 +323,8 @@ CHILD_TAGS = {
     "BarChart": ["Point"],
     "AreaChart": ["Point"],
     "PieChart": ["Point"],
-    "Settings": ["SettingPage"],
+    "Settings": ["SettingPage", "SettingSection"],
+    "SettingSection": ["SettingPage"],
     "SettingPage": ["SettingGroup"],
     "SettingGroup": ["SettingItem"],
 }
@@ -524,6 +530,7 @@ SPECIAL_ATTRIBUTES = {
     ],
     "Switch": [
         {"key": "label", "label": "Label", "type": "string", "default": "Enabled", "group": "Content", "storage": "attribute", "rust": ".label(value)"},
+        {"key": "label_side", "label": "Label side", "type": "enum", "default": "right", "options": ["left", "right"], "group": "Appearance", "storage": "attribute", "rust": ".label_side(Side::...)"},
         {"key": "checked", "label": "Checked", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".checked(value)"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
         {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
@@ -638,6 +645,7 @@ SPECIAL_ATTRIBUTES = {
     ],
     "Kbd": [
         {"key": "keystroke", "label": "Keystroke", "type": "string", "default": "cmd-s", "group": "Content", "storage": "attribute", "rust": "Kbd::new(Keystroke::parse(value)?)"},
+        {"key": "label", "label": "Label", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": "Kbd::label(value)"},
         {"key": "appearance", "label": "Keycap frame", "type": "boolean", "default": True, "group": "Appearance", "storage": "attribute", "rust": ".appearance(value)"},
         {"key": "outline", "label": "Outline", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".outline(value)"},
     ],
@@ -775,9 +783,19 @@ SPECIAL_ATTRIBUTES = {
         {"key": "tooltip", "label": "Tooltip", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "tooltip"},
         {"key": "axis", "label": "Axis", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Component", "storage": "attribute", "rust_method": "axis"},
     ],
+    "LiveRegion": [
+        {"key": "text", "label": "Announcement text", "type": "string", "default": "Status updated", "group": "Content", "storage": "attribute", "rust": "LiveRegion::new(id, value)"},
+        {"key": "assertive", "label": "Assertive", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".assertive()"},
+    ],
+    "Diff": [
+        {"key": "sticky_header", "label": "Sticky header", "type": "boolean", "default": True, "group": "Behavior", "storage": "attribute", "rust": ".sticky_header(value)"},
+    ],
     "Settings": [
         {"key": "sidebar_width", "label": "Sidebar width", "type": "number", "default": 220, "group": "Component", "storage": "attribute", "rust_method": "sidebar_width"},
         {"key": "group_variant", "label": "Group variant", "type": "enum", "default": "outline", "options": ["normal", "outline", "fill"], "group": "Component", "storage": "attribute", "rust_method": "with_group_variant"},
+    ],
+    "SettingSection": [
+        {"key": "title", "label": "Heading", "type": "string", "default": "Section", "group": "Content", "storage": "attribute", "rust": "SettingSection::new(value)"},
     ],
     "SettingPage": [
         {"key": "title", "label": "Title", "type": "string", "default": "General", "group": "Component", "storage": "attribute", "rust_method": "title"},
@@ -963,14 +981,14 @@ def extract_api(path: str, type_name: str, sources: dict[str, str], enums: dict[
 
 
 DOCS_URL_OVERRIDES = {
-    "VStack": "https://docs.rs/gpui-component/0.11.0/gpui_component/fn.v_flex.html",
-    "HStack": "https://docs.rs/gpui-component/0.11.0/gpui_component/fn.h_flex.html",
-    "Root": "https://docs.rs/gpui-component/0.11.0/gpui_component/struct.Root.html",
-    "ButtonIcon": "https://docs.rs/gpui-component/0.11.0/gpui_component/button/struct.Button.html#method.icon",
-    "Image": "https://docs.rs/gpui-kit/0.11.0/gpui_kit/fn.img.html",
-    "DatePicker": "https://docs.rs/gpui-component/0.11.0/gpui_component/date_picker/struct.DatePicker.html",
-    "TimeField": "https://docs.rs/gpui-component/0.11.0/gpui_component/time_field/struct.TimeField.html",
-    "Calendar": "https://docs.rs/gpui-component/0.11.0/gpui_component/calendar/struct.Calendar.html",
+    "VStack": "https://docs.rs/gpui-component/0.12.0/gpui_component/fn.v_flex.html",
+    "HStack": "https://docs.rs/gpui-component/0.12.0/gpui_component/fn.h_flex.html",
+    "Root": "https://docs.rs/gpui-component/0.12.0/gpui_component/struct.Root.html",
+    "ButtonIcon": "https://docs.rs/gpui-component/0.12.0/gpui_component/button/struct.Button.html#method.icon",
+    "Image": "https://docs.rs/gpui-kit/0.12.0/gpui_kit/fn.img.html",
+    "DatePicker": "https://docs.rs/gpui-component/0.12.0/gpui_component/date_picker/struct.DatePicker.html",
+    "TimeField": "https://docs.rs/gpui-component/0.12.0/gpui_component/time_field/struct.TimeField.html",
+    "Calendar": "https://docs.rs/gpui-component/0.12.0/gpui_component/calendar/struct.Calendar.html",
 }
 
 
@@ -984,7 +1002,7 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
     attributes, callbacks = extract_api(path, rust_type, sources, enums) if crate_component else ([], [])
 
     shortcuts = [
-        {"key": item["method"], "label": item["label"], "type": "boolean", "value": True, "rust_method": item["method"], "source": "gpui-component@0.11.0"}
+        {"key": item["method"], "label": item["label"], "type": "boolean", "value": True, "rust_method": item["method"], "source": "gpui-component@0.12.0"}
         for item in attributes if item.get("kind") == "shortcut"
     ]
     attributes = [item for item in attributes if item.get("kind") != "shortcut"]
@@ -994,8 +1012,8 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
     api_attributes = [item for item in attributes if item["key"] not in keys]
 
     if name in GPUI_PRIMITIVES:
-        crate_name = "gpui-kit@0.11.0 (gpui)"
-        docs_url = f"https://docs.rs/gpui-kit/0.11.0/gpui_kit/struct.{rust_type}.html"
+        crate_name = "gpui-kit@0.12.0 (gpui)"
+        docs_url = f"https://docs.rs/gpui-kit/0.12.0/gpui_kit/struct.{rust_type}.html"
         constructor = {
             "Div": "gpui_kit::div()",
             "VStack": "gpui_kit::component::v_flex()",
@@ -1004,18 +1022,18 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
             "Image": "gpui_kit::img(source)",
         }[name]
     else:
-        crate_name = "gpui-kit@0.11.0 (gpui-component)"
+        crate_name = "gpui-kit@0.12.0 (gpui-component)"
         if path:
             source = Path(path)
             docs_module = source.parent.as_posix()
             if docs_module == ".":
                 docs_module = "" if source.stem == "mod" else source.stem
             prefix = f"{docs_module}/" if docs_module else ""
-            docs_url = f"https://docs.rs/gpui-component/0.11.0/gpui_component/{prefix}struct.{rust_type}.html"
+            docs_url = f"https://docs.rs/gpui-component/0.12.0/gpui_component/{prefix}struct.{rust_type}.html"
             mod_prefix = f"{docs_module.replace('/', '::')}::" if docs_module else ""
             constructor = f"gpui_kit::component::{mod_prefix}{rust_type}"
         else:
-            docs_url = f"https://docs.rs/gpui-component/0.11.0/gpui_component/{name.lower()}/struct.{rust_type}.html"
+            docs_url = f"https://docs.rs/gpui-component/0.12.0/gpui_component/{name.lower()}/struct.{rust_type}.html"
             constructor = f"gpui_kit::component::{name}"
 
     docs_url = DOCS_URL_OVERRIDES.get(name, docs_url)
@@ -1035,7 +1053,7 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
         "crate": crate_name,
         "docs": docs_url,
         "constructor": constructor,
-        "available_in_0_11_0": crate_component or name in GPUI_PRIMITIVES or name in PUBLIC_REEXPORTS,
+        "available_in_0_12_0": crate_component or name in GPUI_PRIMITIVES or name in PUBLIC_REEXPORTS,
         "accepts_children": name in CONTAINERS,
         "child_tags": CHILD_TAGS.get(name, []),
         "state_model": "retained_state" if name in RETAINED_STATE else "configured_element",
@@ -1102,7 +1120,7 @@ def main():
 
     INDEX.write_text(
         json.dumps(
-            {"version": 2, "api": "gpui-kit 0.11.0", "components": components},
+            {"version": 2, "api": "gpui-kit 0.12.0", "components": components},
             ensure_ascii=False,
             indent=2,
         )

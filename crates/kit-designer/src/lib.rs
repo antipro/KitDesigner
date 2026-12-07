@@ -229,10 +229,10 @@ mod tests {
     use gpui_kit::{AppContext as _, TestAppContext, WindowBounds, WindowOptions, px, size};
 
     #[test]
-    fn catalog_loads_all_91_upgraded_0_11_0_specs() {
+    fn catalog_loads_all_upgraded_0_12_0_specs() {
         let cat = catalog::catalog();
-        assert_eq!(cat.api, "gpui-kit 0.11.0");
-        assert_eq!(cat.components.len(), 97);
+        assert_eq!(cat.api, "gpui-kit 0.12.0");
+        assert_eq!(cat.components.len(), 99);
         assert!(!cat.components.contains_key("Chart"));
         for required in [
             "VStack",
@@ -249,7 +249,9 @@ mod tests {
             "BarChart",
             "AreaChart",
             "PieChart",
+            "LiveRegion",
             "Settings",
+            "SettingSection",
             "SettingPage",
             "SettingGroup",
             "SettingItem",
@@ -320,7 +322,7 @@ mod tests {
         }
         assert_eq!(
             catalog::component_spec("VStack").map(|s| s.docs.as_str()),
-            Some("https://docs.rs/gpui-component/0.11.0/gpui_component/fn.v_flex.html")
+            Some("https://docs.rs/gpui-component/0.12.0/gpui_component/fn.v_flex.html")
         );
     }
 

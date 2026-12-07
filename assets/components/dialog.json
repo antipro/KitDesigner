@@ -2,10 +2,10 @@
   "name": "Dialog",
   "xml_tag": "Dialog",
   "category": "Feedback",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/dialog/struct.Dialog.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/dialog/struct.Dialog.html",
   "constructor": "gpui_kit::component::dialog::Dialog",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [],
   "state_model": "configured_element",
@@ -305,7 +305,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "centered",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [
@@ -344,8 +344,8 @@
       "group": "Component",
       "storage": "attribute",
       "rust_method": "title",
-      "rust_type": "impl IntoElement",
-      "description": "Sets the title of the dialog.",
+      "rust_type": "impl IntoElement + 'static",
+      "description": "Sets the title of the dialog.  A plain-text title (`&str`, `String` or `SharedString`) also names the dialog for assistive technology.",
       "editor": "readonly"
     },
     {

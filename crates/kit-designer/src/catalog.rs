@@ -32,7 +32,7 @@ pub struct ComponentSpec {
     pub crate_name: String,
     pub docs: String,
     pub constructor: String,
-    pub available_in_0_11_0: bool,
+    pub available_in_0_12_0: bool,
     pub accepts_children: bool,
     #[serde(default)]
     pub child_tags: Vec<String>,
@@ -194,6 +194,7 @@ pub fn try_component_icon(tag: &str) -> Option<AssetIconName> {
         "AlertDialog" => AssetIconName::OctagonAlert,
         "Dialog" => AssetIconName::AppWindow,
         "HoverCard" => AssetIconName::SquareStack,
+        "LiveRegion" => AssetIconName::BellRing,
         "Marker" => AssetIconName::MapPin,
         "Notification" => AssetIconName::Bell,
         "Popover" | "Sheet" => AssetIconName::PanelRight,
@@ -212,7 +213,9 @@ pub fn try_component_icon(tag: &str) -> Option<AssetIconName> {
         "Message" => AssetIconName::MessageSquare,
         "MessageScroller" => AssetIconName::MessagesSquare,
         "Questionnaire" => AssetIconName::ClipboardList,
-        "Settings" | "SettingPage" | "SettingGroup" | "SettingItem" => AssetIconName::Settings,
+        "Settings" | "SettingSection" | "SettingPage" | "SettingGroup" | "SettingItem" => {
+            AssetIconName::Settings
+        }
         "Table" | "Column" | "Row" => AssetIconName::Table,
         "Tree" => AssetIconName::FolderTree,
         "VirtualList" => AssetIconName::Rows2,
@@ -398,6 +401,9 @@ pub fn create_default_node(name: &str) -> GxmlNode {
             node.set_attr("title", "Information");
             node.set_attr("message", "Everything is running smoothly.");
         }
+        "LiveRegion" => {
+            node.set_attr("text", "Status updated");
+        }
         "Empty" => {
             node.set_attr("title", "No Items");
             node.set_attr("description", "Drag components here to get started.");
@@ -445,6 +451,21 @@ pub fn create_default_node(name: &str) -> GxmlNode {
             item.set_attr("description", "Show desktop alerts for updates.");
             let mut group = GxmlNode::new("SettingGroup").with_attr("title", "Preferences");
             group.children.push(item);
+            let mut page = GxmlNode::new("SettingPage")
+                .with_attr("title", "General")
+                .with_attr("default_open", "true");
+            page.children.push(group);
+            node.children.push(page);
+        }
+        "SettingSection" => {
+            node.set_attr("title", "General");
+            let mut group = GxmlNode::new("SettingGroup").with_attr("title", "Preferences");
+            group.children.push(
+                GxmlNode::new("SettingItem")
+                    .with_attr("title", "Option")
+                    .with_attr("kind", "switch")
+                    .with_attr("value", "true"),
+            );
             let mut page = GxmlNode::new("SettingPage")
                 .with_attr("title", "General")
                 .with_attr("default_open", "true");

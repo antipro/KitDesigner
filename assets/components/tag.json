@@ -2,10 +2,10 @@
   "name": "Tag",
   "xml_tag": "Tag",
   "category": "Basic",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/tag/struct.Tag.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/tag/struct.Tag.html",
   "constructor": "gpui_kit::component::tag::Tag",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -355,7 +355,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "outline",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "rounded_full",
@@ -363,7 +363,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "rounded_full",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [

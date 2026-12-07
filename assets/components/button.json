@@ -2,10 +2,10 @@
   "name": "Button",
   "xml_tag": "Button",
   "category": "Basic",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/button/struct.Button.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/button/struct.Button.html",
   "constructor": "gpui_kit::component::button::Button",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -554,7 +554,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "outline",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "compact",
@@ -562,7 +562,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "compact",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [

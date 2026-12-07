@@ -2,10 +2,10 @@
   "name": "LineChart",
   "xml_tag": "LineChart",
   "category": "Advanced",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/chart/struct.LineChart.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/chart/struct.LineChart.html",
   "constructor": "gpui_kit::component::chart::LineChart",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [
     "Point"
@@ -393,7 +393,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "natural",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "linear",
@@ -401,7 +401,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "linear",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "step_after",
@@ -409,7 +409,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "step_after",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "dot",
@@ -417,7 +417,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "dot",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [
@@ -432,6 +432,19 @@
       "rust_method": "id",
       "rust_type": "impl Into<ElementId>",
       "description": "Name this chart's [`ElementId`], replacing the default taken from the construction site.  Pass one where a single construction site renders several of these charts as siblings: they share the default id, and with it one hover state and one path cache. The id must be unique among those siblings.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_label",
+      "label": "Name this chart for assistive technology, such as screen readers",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_label",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Name this chart for assistive technology, such as screen readers.  A chart paints its data directly, so without a label it has no accessibility node and a screen reader passes over it. With one, it is an image named by `label`: say what it shows, such as `\"CPU usage, last 60 seconds\"`. Leave it unset for a chart that only decorates, or one whose value is already in text next to it.",
       "editor": "readonly"
     },
     {

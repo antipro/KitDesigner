@@ -109,6 +109,13 @@ fn render_switch(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
     if let Some(label) = node.attr("label").filter(|s| !s.is_empty()) {
         sw = sw.label(label.to_owned());
     }
+    if let Some(side) = node.attr("label_side") {
+        sw = sw.label_side(if side.eq_ignore_ascii_case("left") {
+            gpui_kit::component::Side::Left
+        } else {
+            gpui_kit::component::Side::Right
+        });
+    }
     if ctx.interactive {
         let queue = ctx.events.clone();
         let nid = node.id().unwrap_or(path).to_owned();

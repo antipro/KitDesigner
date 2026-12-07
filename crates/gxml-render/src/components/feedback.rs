@@ -9,6 +9,7 @@ use gpui_kit::component::{
     button::{Button, ButtonVariants as _},
     dialog::{AlertDialog, Dialog},
     hover_card::HoverCard,
+    live_region::LiveRegion,
     marker::{Marker, MarkerContent, MarkerIcon},
     message::{Message, MessageAlignment, MessageContent, MessageHeader},
     popover::Popover,
@@ -43,6 +44,7 @@ pub fn try_render(
         "MessageScroller" => render_message_scroller(node, path, ctx, cx),
         "Attachment" => render_attachment(node, path, ctx, cx),
         "Marker" => render_marker(node, path, ctx, cx),
+        "LiveRegion" => render_live_region(node, path, ctx, cx),
         _ => return None,
     };
     Some(el)
@@ -447,4 +449,17 @@ fn render_marker(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
         marker = marker.loading(loading);
     }
     apply_common_style(marker, node, cx, ctx.include_margin).into_any_element()
+}
+
+fn render_live_region(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> AnyElement {
+    let text = node
+        .attr_any(&["text", "label"])
+        .map(str::to_owned)
+        .or_else(|| node.text.clone())
+        .unwrap_or_else(|| "Status updated".to_owned());
+    let mut region = LiveRegion::new(ctx.node_element_id(node, path), text);
+    if node.attr_bool(&["assertive"]).unwrap_or(false) {
+        region = region.assertive();
+    }
+    apply_common_style(region, node, cx, ctx.include_margin).into_any_element()
 }

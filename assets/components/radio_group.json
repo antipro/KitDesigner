@@ -2,10 +2,10 @@
   "name": "RadioGroup",
   "xml_tag": "RadioGroup",
   "category": "Basic",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/radio/struct.RadioGroup.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/radio/struct.RadioGroup.html",
   "constructor": "gpui_kit::component::radio::RadioGroup",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [
     "Radio"

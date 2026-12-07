@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "README.md"
-description = "GXML declarative UI render engine for gpui-kit 0.11.0, built for Kit Designer and AI coding agent workflows with kit-designer --check"
+description = "GXML declarative UI render engine for gpui-kit 0.12.0, built for Kit Designer and AI coding agent workflows with kit-designer --check"
 keywords = ["gpui", "gpui-kit", "xml", "ui", "gui"]
 categories = ["gui"]
 
@@ -15,4 +15,4 @@ quick-xml.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-gpui-kit = { version = "0.11.0", features = ["test-support"] }
+gpui-kit = { version = "0.12.0", features = ["test-support"] }

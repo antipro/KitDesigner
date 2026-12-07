@@ -1,13 +1,13 @@
 # gxml-render
 
-GXML (GPUI Markup XML) declarative UI parser, serializer, retained component state store, controller/event dispatcher, and live widget renderer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.11.0**.
+GXML (GPUI Markup XML) declarative UI parser, serializer, retained component state store, controller/event dispatcher, and live widget renderer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.12.0**.
 
 ## Development Tool: Kit Designer
 
 [**Kit Designer**](https://github.com/antipro/KitDesigner) (`kit-designer`) is the companion SceneBuilder-style visual UI studio for authoring `.gxml` layouts:
 
 - **Visual & Code Modes**: Switch seamlessly between Design, Live Preview, Split, and XML Source views.
-- **91 `gpui-kit` Components**: Searchable component palette, interactive outline hierarchy tree, drag-and-drop, and canvas resize handles.
+- **99 `gpui-kit` Components**: Searchable component palette, interactive outline hierarchy tree, drag-and-drop, and canvas resize handles.
 - **Inspector & Theming**: Multi-tab Inspector (`Props`, `Layout`, `Style`, `Docs`), Undo/Redo, sample templates, and Light/Dark theme switching.
 
 Launch Kit Designer from the [KitDesigner](https://github.com/antipro/KitDesigner) repository:
@@ -32,7 +32,7 @@ cargo run -p kit-designer -- --check path/to/layout.gxml
 
 1. File readability and UTF-8 XML well-formedness (with line/column diagnostics).
 2. Non-empty `<Gxml>` document envelope.
-3. Valid `gpui-kit 0.11.0` component tags (after canonical alias normalization).
+3. Valid `gpui-kit 0.12.0` component tags (after canonical alias normalization).
 4. Unique `id` attributes within each document (for `StateStore` and event lookups).
 5. Structural warnings when leaf components or restricted containers receive unexpected child tags.
 

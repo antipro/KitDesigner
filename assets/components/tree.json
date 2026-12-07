@@ -2,10 +2,10 @@
   "name": "Tree",
   "xml_tag": "Tree",
   "category": "Advanced",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/tree/struct.Tree.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/tree/struct.Tree.html",
   "constructor": "gpui_kit::component::tree::Tree",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": false,
   "child_tags": [
     "TreeItem"
@@ -304,7 +304,7 @@
   "api_attributes": [
     {
       "key": "context_menu",
-      "label": "Add a context menu to the tree",
+      "label": "Add a context menu to the tree's rows, built for the row right-clicked",
       "type": "enum_or_custom",
       "default": null,
       "options": [],
@@ -312,7 +312,7 @@
       "storage": "attribute",
       "rust_method": "context_menu",
       "rust_type": "F",
-      "description": "Add a context menu to the tree.",
+      "description": "Add a context menu to the tree's rows, built for the row right-clicked.  The builder gets the menu's own context, as [`ContextMenuExt::context_menu`](crate::menu::ContextMenuExt::context_menu)'s does, so the menu can hold submenus ([`PopupMenu::submenu`]).",
       "editor": "readonly"
     },
     {

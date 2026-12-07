@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.9.0] - 2026-12-07
+
+### Added
+
+- **External CSS Stylesheets & Runtime Hot-Reload**: Added JavaFX-style external `.css` stylesheet loading via `stylesheets="..."` and `class="..."` / `id="..."` selectors with specificity/cascade resolution, `!important`, runtime APIs (`add_stylesheet_file`, `remove_stylesheet_file`, `apply_css`, `append_css`, `set_stylesheet`), and automatic file-watcher hot-reload ([`css.rs`](../crates/gxml-render/src/css.rs), [`view.rs`](../crates/gxml-render/src/view.rs), [`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs), [`samples/css_theming.gxml`](../samples/css_theming.gxml)).
+- **Visibility Control, In-Memory Images & Programmatic Setters**: Added `visible` / `hidden` / `display: none` node visibility filtering without flex gaps, `mem://` in-memory image registration (`register_image` / `with_image`), stable `ElementId` generation from GXML `id` attributes in standalone mode, and `set_attr` / `set_text` / `set_visible` helpers on `GxmlRuntime` ([`ast.rs`](../crates/gxml-render/src/ast.rs), [`lib.rs`](../crates/gxml-render/src/lib.rs), [`components/layout.rs`](../crates/gxml-render/src/components/layout.rs)).
+- **`gpui-kit 0.12.0` Component Support**: Added `LiveRegion` (`text`, `assertive`), `SettingSection` inside `Settings`, `Switch::label_side`, `Kbd::label`, and `Diff::sticky_header` across `gxml-render`, `kit-designer`, and the regenerated **99** component specs in [`assets/component-properties.json`](../assets/component-properties.json) and [`assets/components/`](../assets/components).
+
+### Changed
+
+- **Upgraded to `gpui-kit 0.12.0`**: Updated workspace, `gxml-render`, `kit-designer`, and [`examples/counter_app`](../examples/counter_app/Cargo.toml) dependencies to `gpui-kit 0.12.0` (and switched dev-profile optimization from `rustybuzz` to `harfrust` in [`Cargo.toml`](../Cargo.toml) for `resvg 0.49.0`).
+- **Declarative About UI**: Refactored the About dialog and window body to render via [`about.gxml`](../crates/kit-designer/src/ui/about.gxml) ([`ui/about.rs`](../crates/kit-designer/src/ui/about.rs)).
+
+### Fixed
+
+- **Theme Toggle Click Handling**: Prevented `TitleBar` window drag from intercepting theme toggle button clicks ([`ui/workbench.rs`](../crates/kit-designer/src/ui/workbench.rs)).
+- **Updater Asset Filtering**: Skipped GitHub release tags without published release assets when checking for updates ([`upgrade.rs`](../crates/kit-designer/src/upgrade.rs)).
+- **Windows File Association**: Switched Windows `.gxml` file association registration to `winreg` and `SHChangeNotify` ([`file_assoc.rs`](../crates/kit-designer/src/file_assoc.rs)).
+
 ## [v0.8.0] - 2026-12-04
 
 ### Added

@@ -2,13 +2,14 @@
   "name": "Settings",
   "xml_tag": "Settings",
   "category": "Advanced",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/setting/struct.Settings.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/setting/struct.Settings.html",
   "constructor": "gpui_kit::component::setting::Settings",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [
-    "SettingPage"
+    "SettingPage",
+    "SettingSection"
   ],
   "state_model": "configured_element",
   "attributes": [
@@ -365,6 +366,19 @@
       "editor": "readonly"
     },
     {
+      "key": "section",
+      "label": "Add a section of pages, listed in the sidebar under its heading",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "section",
+      "rust_type": "SettingSection",
+      "description": "Add a section of pages, listed in the sidebar under its heading.  Pages added with [`Settings::page`] are listed without a heading. A heading is hidden while the search leaves none of its pages.",
+      "editor": "readonly"
+    },
+    {
       "key": "with_group_variant",
       "label": "Set the default variant for all setting groups",
       "type": "enum",
@@ -404,7 +418,7 @@
       "storage": "attribute",
       "rust_method": "default_selected_index",
       "rust_type": "SelectIndex",
-      "description": "Set the default index of the page to be selected.",
+      "description": "Set the default index of the page to be selected.  Not used with [`Settings::state`]: select the page on the state instead.",
       "editor": "readonly"
     },
     {
@@ -418,6 +432,19 @@
       "rust_method": "header_style",
       "rust_type": "&StyleRefinement",
       "description": "Set the style refinement for the header.",
+      "editor": "readonly"
+    },
+    {
+      "key": "state",
+      "label": "Use a [`SettingsState`] owned by the application, to select a page or search from outside the settings and to read the page on display",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "state",
+      "rust_type": "&Entity<SettingsState>",
+      "description": "Use a [`SettingsState`] owned by the application, to select a page or search from outside the settings and to read the page on display.  Without it, the settings keep their own state.",
       "editor": "readonly"
     }
   ],

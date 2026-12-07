@@ -2,10 +2,10 @@
   "name": "AlertDialog",
   "xml_tag": "AlertDialog",
   "category": "Feedback",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/dialog/struct.AlertDialog.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/dialog/struct.AlertDialog.html",
   "constructor": "gpui_kit::component::dialog::AlertDialog",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [],
   "state_model": "configured_element",
@@ -424,7 +424,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "confirm",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "centered",
@@ -432,7 +432,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "centered",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [

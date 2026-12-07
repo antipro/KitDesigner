@@ -2,10 +2,10 @@
   "name": "ToggleGroup",
   "xml_tag": "ToggleGroup",
   "category": "Basic",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/button/struct.ToggleGroup.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/button/struct.ToggleGroup.html",
   "constructor": "gpui_kit::component::button::ToggleGroup",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [
     "Toggle"
@@ -340,7 +340,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "segmented",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "single",
@@ -348,7 +348,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "single",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [

@@ -2,10 +2,10 @@
   "name": "Slider",
   "xml_tag": "Slider",
   "category": "Basic",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/slider/struct.Slider.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/slider/struct.Slider.html",
   "constructor": "gpui_kit::component::slider::Slider",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "retained_state",
@@ -363,7 +363,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "horizontal",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "vertical",
@@ -371,7 +371,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "vertical",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "reverse",
@@ -379,7 +379,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "reverse",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [

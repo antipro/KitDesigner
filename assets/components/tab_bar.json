@@ -2,10 +2,10 @@
   "name": "TabBar",
   "xml_tag": "TabBar",
   "category": "Navigation",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/tab/struct.TabBar.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/tab/struct.TabBar.html",
   "constructor": "gpui_kit::component::tab::TabBar",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [
     "Tab"
@@ -358,7 +358,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "pill",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "outline",
@@ -366,7 +366,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "outline",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "segmented",
@@ -374,7 +374,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "segmented",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "underline",
@@ -382,7 +382,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "underline",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "folder",
@@ -390,7 +390,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "folder",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [
@@ -503,6 +503,19 @@
       "rust_method": "last_empty_space",
       "rust_type": "impl IntoElement",
       "description": "Set the last empty space element of the TabBar.",
+      "editor": "readonly"
+    },
+    {
+      "key": "context_menu",
+      "label": "Set a context menu for the tabs, shown when one is right-clicked (or long-pressed); the builder receives the index of that tab, so its items (Close, Close Others, Close to the Right,",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "context_menu",
+      "rust_type": "F",
+      "description": "Set a context menu for the tabs, shown when one is right-clicked (or long-pressed); the builder receives the index of that tab, so its items (Close, Close Others, Close to the Right, ...) act on it.  A [`Tab`] handed to the bar cannot carry a menu of its own, as the bar takes each child as a `Tab`; this is the per-tab menu editors and browsers put on their tabs.",
       "editor": "readonly"
     }
   ],

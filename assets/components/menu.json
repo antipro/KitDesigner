@@ -2,10 +2,10 @@
   "name": "Menu",
   "xml_tag": "Menu",
   "category": "Navigation",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/menu/struct.PopupMenu.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/menu/struct.PopupMenu.html",
   "constructor": "gpui_kit::component::menu::PopupMenu",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -305,7 +305,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "separator",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [
@@ -320,6 +320,19 @@
       "rust_method": "action_context",
       "rust_type": "FocusHandle",
       "description": "Set the focus handle of Entity to handle actions.  When the menu is dismissed or before an action is triggered, the focus will be returned to this handle.  Then the action will be dispatched to this handle. Submenus without their own action context use the nearest parent's explicit context for actions and shortcut hints.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_label",
+      "label": "Set the name assistive technology announces for the menu, usually the label of the control that opens it",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_label",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Set the name assistive technology announces for the menu, usually the label of the control that opens it.  A submenu is named after its item unless this is set.",
       "editor": "readonly"
     },
     {

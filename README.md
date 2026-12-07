@@ -4,7 +4,7 @@
 
 # Kit Designer
 
-GXML runtime render engine and SceneBuilder-style visual UI designer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.11.0**.
+GXML runtime render engine and SceneBuilder-style visual UI designer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.12.0**.
 
 <p align="center">
   <img src="assets/images/kit-designer-screenshot.jpg" alt="Kit Designer visual UI studio" width="900" />
@@ -22,7 +22,7 @@ GXML runtime render engine and SceneBuilder-style visual UI designer built for [
 
 ## Workspace Crates
 
-- [`crates/gxml-render`](crates/gxml-render/Cargo.toml) (`gxml_render`) — Standalone GXML (GPUI Markup XML) parser, serializer, retained `gpui_component` state store, controller/event dispatcher, and live `gpui-kit 0.11.0` widget renderer covering all **91** components in `assets/components/`. Designed to be embedded in any GPUI application without pulling in designer tooling.
+- [`crates/gxml-render`](crates/gxml-render/Cargo.toml) (`gxml_render`) — Standalone GXML (GPUI Markup XML) parser, serializer, retained `gpui_component` state store, controller/event dispatcher, and live `gpui-kit 0.12.0` widget renderer covering all **99** components in `assets/components/`. Designed to be embedded in any GPUI application without pulling in designer tooling.
 - [`crates/kit-designer`](crates/kit-designer/Cargo.toml) (`kit_designer`) — Desktop visual UI studio with a searchable component palette, interactive outline hierarchy tree, drag-and-drop and canvas resize handles, Design / Live Preview / Split / XML Source modes, a multi-tab Inspector (`Props`, `Layout`, `Style`, `Docs`), Undo/Redo, sample templates, and Light/Dark theme switching.
 
 ## Embedding `gxml-render` in Your App
@@ -117,7 +117,7 @@ cargo run --manifest-path examples/counter_app/Cargo.toml
 
 ## Component Specs & Assets
 
-Component schemas and `gpui-kit 0.11.0` documentation metadata live in [`assets/component-properties.json`](assets/component-properties.json) and [`assets/components/`](assets/components). Regenerate them from the installed Cargo registry crates with:
+Component schemas and `gpui-kit 0.12.0` documentation metadata live in [`assets/component-properties.json`](assets/component-properties.json) and [`assets/components/`](assets/components). Regenerate them from the installed Cargo registry crates with:
 
 ```sh
 python3 tools/generate_component_specs.py

@@ -2614,7 +2614,7 @@ impl Render for Workbench {
         let status_right = if let Some(err) = &self.xml_error {
             format!("XML Error: {err}")
         } else {
-            format!("gpui-kit 0.11.0 · {:?}", self.center_mode)
+            format!("gpui-kit 0.12.0 · {:?}", self.center_mode)
         };
 
         v_flex()

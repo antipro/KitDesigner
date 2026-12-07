@@ -9,7 +9,10 @@ use gpui_kit::component::{
     diff::Diff,
     group_box::GroupBoxVariant,
     list::List,
-    setting::{NumberFieldOptions, SettingField, SettingGroup, SettingItem, SettingPage, Settings},
+    setting::{
+        NumberFieldOptions, SettingField, SettingGroup, SettingItem, SettingPage, SettingSection,
+        Settings,
+    },
     table::{DataTable, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow},
     text::TextView,
     tree::tree,
@@ -502,7 +505,10 @@ fn render_diff(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> An
     let Some(state) = ctx.states.diffs.get(&key) else {
         return div().into_any_element();
     };
-    let diff = Diff::new(state).w(px(460.)).h(px(180.));
+    let mut diff = Diff::new(state).w(px(460.)).h(px(180.));
+    if let Some(sticky) = node.attr_bool(&["sticky_header"]) {
+        diff = diff.sticky_header(sticky);
+    }
     apply_common_style(diff, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -676,14 +682,32 @@ fn render_settings(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -
         settings = settings.with_group_variant(variant);
     }
 
-    let pages: Vec<SettingPage> = node
-        .children
-        .iter()
-        .filter(|c| c.tag.eq_ignore_ascii_case("SettingPage") || c.tag.eq_ignore_ascii_case("Page"))
-        .map(build_setting_page)
-        .collect();
+    let mut has_content = false;
+    for child in &node.children {
+        if child.tag.eq_ignore_ascii_case("SettingPage") || child.tag.eq_ignore_ascii_case("Page") {
+            settings = settings.page(build_setting_page(child));
+            has_content = true;
+        } else if child.tag.eq_ignore_ascii_case("SettingSection")
+            || child.tag.eq_ignore_ascii_case("Section")
+        {
+            let heading = child
+                .attr_any(&["title", "label", "heading"])
+                .unwrap_or("Section")
+                .to_owned();
+            let pages: Vec<SettingPage> = child
+                .children
+                .iter()
+                .filter(|c| {
+                    c.tag.eq_ignore_ascii_case("SettingPage") || c.tag.eq_ignore_ascii_case("Page")
+                })
+                .map(build_setting_page)
+                .collect();
+            settings = settings.section(SettingSection::new(heading).pages(pages));
+            has_content = true;
+        }
+    }
 
-    if pages.is_empty() {
+    if !has_content {
         settings = settings.page(
             SettingPage::new("General")
                 .default_open(true)
@@ -694,8 +718,6 @@ fn render_settings(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -
                         .with_attr("value", "true"),
                 ))),
         );
-    } else {
-        settings = settings.pages(pages);
     }
 
     let host = div().w(px(640.)).h(px(360.)).child(settings);

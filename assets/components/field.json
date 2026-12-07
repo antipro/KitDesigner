@@ -2,10 +2,10 @@
   "name": "Field",
   "xml_tag": "Field",
   "category": "Form",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/form/struct.Field.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/form/struct.Field.html",
   "constructor": "gpui_kit::component::form::Field",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [],
   "state_model": "configured_element",
@@ -332,7 +332,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "items_start",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "items_end",
@@ -340,7 +340,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "items_end",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "items_center",
@@ -348,7 +348,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "items_center",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [

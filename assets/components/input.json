@@ -2,10 +2,10 @@
   "name": "Input",
   "xml_tag": "Input",
   "category": "Form",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/input/struct.Input.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/input/struct.Input.html",
   "constructor": "gpui_kit::component::input::Input",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "retained_state",
@@ -383,7 +383,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "h_full",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     },
     {
       "key": "mask_toggle",
@@ -391,7 +391,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "mask_toggle",
-      "source": "gpui-component@0.11.0"
+      "source": "gpui-component@0.12.0"
     }
   ],
   "api_attributes": [
@@ -626,7 +626,7 @@
     },
     {
       "method": "context_menu",
-      "description": "Sets a custom context menu builder for the input, shown as a native OS menu.  If set, this overrides the built-in right-click context menu. It shows only while the state's context menu is enabled, which is the default."
+      "description": "Sets a custom context menu builder for the input, shown as a native OS menu.  If set, this overrides the built-in right-click context menu; its items can still be added with [`default_context_menu`]. It shows only while the state's context menu is enabled, which is the default."
     },
     {
       "method": "on_paste",

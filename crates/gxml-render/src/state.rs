@@ -233,7 +233,7 @@ impl StateStore {
             "Tree" => self.sync_tree(&key, node, cx),
             "Diff" => {
                 self.diffs.entry(key.clone()).or_insert_with(|| {
-                    let default_patch = "--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1,3 +1,3 @@\n fn hello() {\n-    println!(\"old\");\n+    println!(\"gpui-kit 0.11.0\");\n }\n";
+                    let default_patch = "--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1,3 +1,3 @@\n fn hello() {\n-    println!(\"old\");\n+    println!(\"gpui-kit 0.12.0\");\n }\n";
                     let patch = node
                         .attr("patch")
                         .or(node.text.as_deref())

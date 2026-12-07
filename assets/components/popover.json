@@ -2,10 +2,10 @@
   "name": "Popover",
   "xml_tag": "Popover",
   "category": "Feedback",
-  "crate": "gpui-kit@0.11.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.11.0/gpui_component/popover/struct.Popover.html",
+  "crate": "gpui-kit@0.12.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/popover/struct.Popover.html",
   "constructor": "gpui_kit::component::popover::Popover",
-  "available_in_0_11_0": true,
+  "available_in_0_12_0": true,
   "accepts_children": true,
   "child_tags": [
     "Trigger",
@@ -327,6 +327,19 @@
       "rust_method": "offset",
       "rust_type": "impl Into<Pixels>",
       "description": "Gap from the trigger to the surface (or arrow tip), default 0.25rem. Preserves the anchor and does not enable automatic flipping.",
+      "editor": "readonly"
+    },
+    {
+      "key": "boundary",
+      "label": "Keep the popover inside `boundary`, in window coordinates, instead of the whole window, such as the pane of a split view its trigger sits in",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "boundary",
+      "rust_type": "Bounds<Pixels>",
+      "description": "Keep the popover inside `boundary`, in window coordinates, instead of the whole window, such as the pane of a split view its trigger sits in. It is clamped against the boundary's edges like it is against the window's; the window's margin still applies where the two meet.",
       "editor": "readonly"
     },
     {
