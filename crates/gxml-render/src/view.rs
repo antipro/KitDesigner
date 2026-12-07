@@ -1,9 +1,10 @@
 use crate::ast::{GxmlDocument, GxmlNode};
+use crate::binding::BindingStore;
 use crate::components::{self, RenderCtx};
 use crate::controller::{GxmlBindings, GxmlController, GxmlEventContext, GxmlEventPayload};
 use crate::css::StylesheetManager;
 use crate::error::GxmlError;
-use crate::state::StateStore;
+use crate::state::{QueuedGxmlEvent, StateStore};
 use gpui_kit::{
     AnyElement, App, Context, IntoElement, Render, Window,
 };
@@ -56,6 +57,7 @@ pub struct GxmlRuntime {
     pub document: GxmlDocument,
     pub states: StateStore,
     pub bindings: GxmlBindings,
+    pub data_bindings: BindingStore,
     pub base_dir: Option<PathBuf>,
     pub stylesheets: StylesheetManager,
     last_css_poll: Option<Instant>,
@@ -68,6 +70,7 @@ impl GxmlRuntime {
             document,
             states: StateStore::new(),
             bindings: GxmlBindings::new(),
+            data_bindings: BindingStore::new(),
             base_dir: None,
             stylesheets: StylesheetManager::new(),
             last_css_poll: None,
@@ -191,6 +194,35 @@ impl GxmlRuntime {
         self.bindings.register_image(key, image);
     }
 
+    /// Set a declarative binding variable (`{key}`) for template interpolation.
+    pub fn set_var(&mut self, key: impl Into<String>, value: impl Into<String>) {
+        self.data_bindings.set_var(key, value);
+    }
+
+    /// Set a boolean declarative binding variable (`"true"` / `"false"`).
+    pub fn set_bool(&mut self, key: impl Into<String>, value: bool) {
+        self.data_bindings.set_bool(key, value);
+    }
+
+    /// Remove a declarative binding variable.
+    pub fn remove_var(&mut self, key: &str) -> Option<String> {
+        self.data_bindings.remove_var(key)
+    }
+
+    /// Read a declarative binding variable.
+    pub fn var(&self, key: &str) -> Option<&str> {
+        self.data_bindings.var(key)
+    }
+
+    /// Register a prefixed declarative resolver (`{prefix:arg}`), such as `i18n`.
+    pub fn register_resolver(
+        &mut self,
+        prefix: impl Into<String>,
+        resolver: impl Fn(&str) -> Option<String> + 'static,
+    ) {
+        self.data_bindings.register_resolver(prefix, resolver);
+    }
+
     /// Update an attribute on the first node matching `id="..."`.
     pub fn set_attr(&mut self, id: &str, key: &str, value: impl Into<String>) -> bool {
         if let Some(node) = self.document.find_by_id_mut(id) {
@@ -216,10 +248,21 @@ impl GxmlRuntime {
         self.set_attr(id, "visible", if visible { "true" } else { "false" })
     }
 
-    /// Synchronize retained states and drain queued widget events into registered handlers.
-    pub fn prepare(&mut self, window: &mut Window, cx: &mut App) {
-        self.states.sync(&self.document.root, window, cx);
+    /// Bind a host GPUI `Entity` so widget events automatically call `cx.notify()` on it.
+    pub fn bind_host<V: 'static>(&mut self, cx: &Context<V>) {
+        let weak = cx.weak_entity();
+        self.states.events.set_notifier(move |cx| {
+            let _ = weak.update(cx, |_, cx| cx.notify());
+        });
+    }
+
+    /// Synchronize retained states, dispatch internal/registered handlers, and return
+    /// non-internal events so an embedding host view can handle them directly on `&mut self`.
+    pub fn drain_events(&mut self, window: &mut Window, cx: &mut App) -> Vec<QueuedGxmlEvent> {
+        let resolved_root = self.data_bindings.resolve_node(&self.document.root);
+        self.states.sync(resolved_root.as_ref(), window, cx);
         let pending = self.states.events.drain();
+        let mut host_events = Vec::new();
         for ev in pending {
             match (ev.handler.as_str(), &ev.payload) {
                 ("__internal_bool", GxmlEventPayload::Bool(val)) => {
@@ -232,15 +275,22 @@ impl GxmlRuntime {
                     self.bindings.dispatch(
                         &ev.node_id,
                         &ev.handler,
-                        ev.payload,
+                        ev.payload.clone(),
                         &mut self.document.root,
                         &mut self.states,
                         window,
                         cx,
                     );
+                    host_events.push(ev);
                 }
             }
         }
+        host_events
+    }
+
+    /// Synchronize retained states and drain queued widget events into registered handlers.
+    pub fn prepare(&mut self, window: &mut Window, cx: &mut App) {
+        let _ = self.drain_events(window, cx);
     }
 
     /// Render the entire GXML document into a GPUI [`AnyElement`].
@@ -275,8 +325,9 @@ impl GxmlRuntime {
         let styled_root = self
             .stylesheets
             .resolve_document(&self.document, self.base_dir.as_deref());
-        let root = styled_root.as_ref().unwrap_or(&self.document.root);
-        render_subtree(root, "0", true, &ctx, decorator, window, cx)
+        let base_root = styled_root.as_ref().unwrap_or(&self.document.root);
+        let bound_root = self.data_bindings.resolve_node(base_root);
+        render_subtree(bound_root.as_ref(), "0", true, &ctx, decorator, window, cx)
     }
 
     /// Return any unknown GXML tags encountered during the most recent render pass.

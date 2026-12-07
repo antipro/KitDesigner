@@ -1,10 +1,10 @@
 <Gxml version="1">
   <VStack id="prefs_body" gap="16">
     <VStack gap="8">
-      <Text id="prefs_lang_section" text_size="12" font_weight="600" text_color="$muted_foreground">INTERFACE LANGUAGE</Text>
+      <Text id="prefs_lang_section" text_size="12" font_weight="600" text_color="$muted_foreground">{i18n:prefs.lang.section}</Text>
       <HStack w="full" justify="between" items="center" gap="12">
-        <Text id="prefs_lang_label" text_size="14">Language</Text>
-        <Select id="prefs-lang-host" w="220" size="sm" menu_max_h="400" value="en">
+        <Text id="prefs_lang_label" text_size="14">{i18n:prefs.lang.label}</Text>
+        <Select id="prefs-lang-host" w="220" size="sm" menu_max_h="400" value="{active_lang}" on_select="on_lang_select">
           <Item value="en" label="English" />
           <Item value="fr" label="Français" />
           <Item value="de" label="Deutsch" />
@@ -22,35 +22,35 @@
       </HStack>
     </VStack>
 
-    <VStack gap="8" p="12" rounded="lg" border="1" border_color="$border" bg="$secondary_soft">
-      <Text id="prefs_recent_section" text_size="12" font_weight="600" text_color="$muted_foreground">RECENT FILES</Text>
+    <VStack gap="8" p="12" rounded="lg" border="1" border_color="$border" bg="$secondary/35">
+      <Text id="prefs_recent_section" text_size="12" font_weight="600" text_color="$muted_foreground">{i18n:prefs.recent.section}</Text>
       <HStack w="full" justify="between" items="center" gap="12">
         <HStack gap="8" items="center">
-          <Text id="prefs_recent_limit_label" text_size="14">Recent files limit</Text>
-          <Text id="prefs_recent_limit_range" text_size="12" text_color="$muted_foreground">(0–20)</Text>
+          <Text id="prefs_recent_limit_label" text_size="14">{i18n:prefs.recent.limit_label}</Text>
+          <Text id="prefs_recent_limit_range" text_size="12" text_color="$muted_foreground">{recent_limit_range}</Text>
         </HStack>
         <HStack gap="4" items="center">
-          <ButtonIcon id="prefs-recent-dec" outline="true" size="sm" icon="minus" on_click="on_recent_dec" />
-          <Input id="prefs-recent-input" w="64" size="sm" value="5" />
-          <ButtonIcon id="prefs-recent-inc" outline="true" size="sm" icon="plus" on_click="on_recent_inc" />
+          <Button id="prefs-recent-dec" outline="true" size="sm" icon="minus" on_click="on_recent_dec" />
+          <Input id="prefs-recent-input" w="64" size="sm" value="{recent_limit}" on_change="on_recent_input_change" on_enter="on_recent_input_commit" on_blur="on_recent_input_commit" />
+          <Button id="prefs-recent-inc" outline="true" size="sm" icon="plus" on_click="on_recent_inc" />
         </HStack>
       </HStack>
     </VStack>
 
-    <VStack gap="10" p="12" rounded="lg" border="1" border_color="$border" bg="$secondary_soft">
+    <VStack gap="10" p="12" rounded="lg" border="1" border_color="$border" bg="$secondary/35">
       <HStack w="full" justify="between" items="center">
-        <Text id="prefs_assoc_section" text_size="12" font_weight="600" text_color="$muted_foreground">DEFAULT APP FOR .GXML FILES</Text>
-        <Tag id="prefs_assoc_tag" size="xs" variant="secondary" label="Not registered" />
+        <Text id="prefs_assoc_section" text_size="12" font_weight="600" text_color="$muted_foreground">{i18n:prefs.assoc.section}</Text>
+        <Tag id="prefs_assoc_tag" size="xs" variant="{assoc_variant}" label="{assoc_label}" />
       </HStack>
-      <Text id="prefs_assoc_desc" text_size="12" text_color="$muted_foreground">Register this designer binary with your OS so double-clicking .gxml files opens Kit Designer.</Text>
+      <Text id="prefs_assoc_desc" text_size="12" text_color="$muted_foreground">{i18n:prefs.assoc.desc}</Text>
       <HStack w="full" justify="between">
-        <Text id="prefs_assoc_platform" text_size="12" text_color="$muted_foreground" />
-        <Text id="prefs_assoc_path" text_size="12" font_weight="600" />
+        <Text id="prefs_assoc_platform" text_size="12" text_color="$muted_foreground">{assoc_platform}</Text>
+        <Text id="prefs_assoc_path" text_size="12" font_weight="600">{assoc_path}</Text>
       </HStack>
-      <Text id="prefs_assoc_message" visible="false" text_size="12" text_color="$primary" />
+      <Text id="prefs_assoc_message" visible="{has_assoc_message}" text_size="12" text_color="$primary">{assoc_message}</Text>
       <HStack gap="8" pt="4">
-        <Button id="prefs-register-gxml" variant="primary" size="sm" label="Register as Default App (.gxml)" on_click="on_register_gxml" />
-        <Button id="prefs-unregister-gxml" outline="true" size="sm" label="Unregister" on_click="on_unregister_gxml" />
+        <Button id="prefs-register-gxml" variant="primary" size="sm" label="{i18n:prefs.assoc.register_btn}" on_click="on_register_gxml" />
+        <Button id="prefs-unregister-gxml" outline="true" size="sm" label="{i18n:prefs.assoc.unregister_btn}" on_click="on_unregister_gxml" />
       </HStack>
     </VStack>
   </VStack>

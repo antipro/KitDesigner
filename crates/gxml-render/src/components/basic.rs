@@ -78,11 +78,19 @@ pub(crate) fn button_variant(raw: Option<&str>) -> ButtonVariant {
 }
 
 fn build_button(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> Button {
+    let icon = node.attr("icon").and_then(resolve_icon);
     let label = node
         .attr("label")
+        .filter(|s| !s.is_empty())
         .map(str::to_owned)
-        .or_else(|| node.text.clone())
-        .unwrap_or_else(|| "Button".to_owned());
+        .or_else(|| node.text.clone().filter(|s| !s.is_empty()))
+        .or_else(|| {
+            if icon.is_none() {
+                Some("Button".to_owned())
+            } else {
+                None
+            }
+        });
 
     let variant = if let Some(accent) = node.attr("color").and_then(|s| resolve_color(s, cx)) {
         ButtonVariant::Custom(
@@ -97,9 +105,11 @@ fn build_button(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> B
     };
 
     let mut btn = Button::new(ctx.node_element_id(node, path))
-        .label(label)
         .with_variant(variant)
         .with_size(parse_size(node.attr("size")));
+    if let Some(label) = label {
+        btn = btn.label(label);
+    }
 
     if node.attr_bool(&["outline"]).unwrap_or(false) {
         btn = btn.outline();
@@ -130,7 +140,7 @@ fn build_button(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> B
     if let Some(tooltip) = node.attr("tooltip").filter(|s| !s.is_empty()) {
         btn = btn.tooltip(tooltip.to_owned());
     }
-    if let Some(icon) = node.attr("icon").and_then(resolve_icon) {
+    if let Some(icon) = icon {
         btn = btn.icon(icon);
     }
     if ctx.interactive

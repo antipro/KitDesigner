@@ -1,6 +1,7 @@
 //! GXML (GPUI Markup XML) render engine for `gpui-kit` 0.12.0.
 
 pub mod ast;
+pub mod binding;
 pub mod components;
 pub mod controller;
 pub mod css;
@@ -13,6 +14,7 @@ pub mod style;
 pub mod view;
 
 pub use ast::{GxmlAttr, GxmlDocument, GxmlNode};
+pub use binding::BindingStore;
 pub use controller::{GxmlBindings, GxmlController, GxmlEventContext, GxmlEventPayload};
 pub use css::{CssDeclaration, CssRule, Stylesheet, StylesheetManager};
 pub use error::{GxmlError, SourceSpan};
@@ -831,5 +833,80 @@ mod tests {
             .resolve_document(&runtime.document, None)
             .unwrap();
         assert!(!resolved.find_by_id("btn").unwrap().is_visible());
+    }
+
+    #[test]
+    fn declarative_bindings_interpolate_vars_and_resolvers() {
+        let xml = r#"
+<Gxml version="1">
+  <VStack id="root">
+    <Text id="title">{i18n:greeting}</Text>
+    <Tag id="status" variant="{tag_variant}" label="Count: {count}" />
+    <Text id="unresolved">{missing}</Text>
+  </VStack>
+</Gxml>
+"#;
+        let mut runtime = GxmlRuntime::from_str(xml).unwrap();
+        runtime.register_resolver("i18n", |key| match key {
+            "greeting" => Some("Hello World".to_owned()),
+            _ => None,
+        });
+        runtime.set_var("tag_variant", "success");
+        runtime.set_var("count", "42");
+
+        let resolved = runtime.data_bindings.resolve_node(&runtime.document.root);
+        assert_eq!(
+            resolved.find_by_id("title").unwrap().text.as_deref(),
+            Some("Hello World")
+        );
+        let status = resolved.find_by_id("status").unwrap();
+        assert_eq!(status.attr("variant"), Some("success"));
+        assert_eq!(status.attr("label"), Some("Count: 42"));
+        assert_eq!(
+            resolved.find_by_id("unresolved").unwrap().text.as_deref(),
+            Some("{missing}")
+        );
+    }
+
+    #[gpui_kit::test]
+    fn custom_color_opacity_and_icon_only_button_and_input_events(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+        cx.read(|cx| {
+            let c1 = style::resolve_color("$secondary/35", cx).expect("token/35 should resolve");
+            let c2 = style::resolve_color("$secondary/0.35", cx).expect("token/0.35 should resolve");
+            let c3 = style::resolve_color("$secondary/35%", cx).expect("token/35% should resolve");
+            assert!((c1.a - 0.35).abs() < 0.01);
+            assert!((c2.a - 0.35).abs() < 0.01);
+            assert!((c3.a - 0.35).abs() < 0.01);
+        });
+
+        let xml = r#"
+<Gxml version="1">
+  <VStack id="root" bg="$secondary/35" p="12" gap="8">
+    <Button id="icon_btn" outline="true" icon="minus" />
+    <Input id="num_in" value="5" on_change="on_ch" on_enter="on_ent" on_blur="on_bl" />
+  </VStack>
+</Gxml>
+"#;
+        let doc = GxmlDocument::from_str(xml).unwrap();
+        let (_handle, view) = cx.update(|cx| {
+            gpui_kit::open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
+                        None,
+                        size(px(400.), px(300.)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                cx,
+                |_, cx| cx.new(|_| GxmlView::new(doc)),
+            )
+            .expect("open window")
+        });
+        cx.run_until_parked();
+        view.read_with(cx, |v, _| {
+            assert!(v.runtime.states.input_by_id("num_in").is_some());
+        });
     }
 }

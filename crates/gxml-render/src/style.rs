@@ -9,10 +9,34 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 /// Resolve a hex color (`#RRGGBB`, `#RRGGBBAA`, `#RGB`), `0xRRGGBB`, named color, or `$theme_token`.
+fn parse_alpha_suffix(raw: &str) -> Option<f32> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if let Some(pct) = trimmed.strip_suffix('%') {
+        let v = pct.trim().parse::<f32>().ok()?;
+        return Some((v / 100.0).clamp(0.0, 1.0));
+    }
+    let v = trimmed.parse::<f32>().ok()?;
+    if trimmed.contains('.') || v <= 1.0 {
+        Some(v.clamp(0.0, 1.0))
+    } else {
+        Some((v / 100.0).clamp(0.0, 1.0))
+    }
+}
+
 pub fn resolve_color(raw: &str, cx: &App) -> Option<Hsla> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return None;
+    }
+
+    if let Some((base, alpha_str)) = trimmed.rsplit_once('/')
+        && let Some(alpha) = parse_alpha_suffix(alpha_str)
+        && let Some(color) = resolve_color(base, cx)
+    {
+        return Some(color.opacity(alpha));
     }
 
     if let Some(token) = trimmed.strip_prefix('$') {

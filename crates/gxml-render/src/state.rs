@@ -36,19 +36,43 @@ pub struct QueuedGxmlEvent {
 }
 
 #[derive(Clone, Default)]
-pub struct EventQueue(pub Rc<RefCell<Vec<QueuedGxmlEvent>>>);
+pub struct EventQueue {
+    events: Rc<RefCell<Vec<QueuedGxmlEvent>>>,
+    notifier: Rc<RefCell<Option<Rc<dyn Fn(&mut App)>>>>,
+}
 
 impl EventQueue {
+    pub fn set_notifier(&self, notifier: impl Fn(&mut App) + 'static) {
+        *self.notifier.borrow_mut() = Some(Rc::new(notifier));
+    }
+
+    pub fn notify(&self, cx: &mut App) {
+        if let Some(cb) = self.notifier.borrow().as_ref().cloned() {
+            cb(cx);
+        }
+    }
+
     pub fn push(&self, node_id: String, handler: String, payload: GxmlEventPayload) {
-        self.0.borrow_mut().push(QueuedGxmlEvent {
+        self.events.borrow_mut().push(QueuedGxmlEvent {
             node_id,
             handler,
             payload,
         });
     }
 
+    pub fn push_and_notify(
+        &self,
+        node_id: String,
+        handler: String,
+        payload: GxmlEventPayload,
+        cx: &mut App,
+    ) {
+        self.push(node_id, handler, payload);
+        self.notify(cx);
+    }
+
     pub fn drain(&self) -> Vec<QueuedGxmlEvent> {
-        std::mem::take(&mut *self.0.borrow_mut())
+        std::mem::take(&mut *self.events.borrow_mut())
     }
 }
 
@@ -295,6 +319,9 @@ impl StateStore {
         let placeholder = node.attr("placeholder").map(str::to_owned);
         let default_value = node.attr("value").map(str::to_owned);
         let on_change = node.attr("on_change").map(str::to_owned);
+        let on_enter = node.attr_any(&["on_enter", "on_press_enter"]).map(str::to_owned);
+        let on_blur = node.attr("on_blur").map(str::to_owned);
+        let on_focus = node.attr("on_focus").map(str::to_owned);
 
         if let Some(entry) = self.inputs.get_mut(key) {
             if entry.last_placeholder != placeholder {
@@ -325,13 +352,26 @@ impl StateStore {
             }
             state
         });
-        let sub = on_change.map(|handler| {
+        let has_events =
+            on_change.is_some() || on_enter.is_some() || on_blur.is_some() || on_focus.is_some();
+        let sub = has_events.then(|| {
             let queue = self.events.clone();
             let nid = node_id.to_owned();
             cx.subscribe(&entity, move |state, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
+                let handler = match event {
+                    InputEvent::Change => on_change.as_ref(),
+                    InputEvent::PressEnter { .. } => on_enter.as_ref(),
+                    InputEvent::Blur => on_blur.as_ref(),
+                    InputEvent::Focus => on_focus.as_ref(),
+                };
+                if let Some(handler) = handler {
                     let val = state.read(cx).value().to_string();
-                    queue.push(nid.clone(), handler.clone(), GxmlEventPayload::Text(val));
+                    queue.push_and_notify(
+                        nid.clone(),
+                        handler.clone(),
+                        GxmlEventPayload::Text(val),
+                        cx,
+                    );
                 }
             })
         });
@@ -535,12 +575,13 @@ impl StateStore {
             let nid = node_id.to_owned();
             cx.subscribe(
                 &entity,
-                move |_, event: &SelectEvent<SearchableVec<GxmlSelectItem>>, _| {
+                move |_, event: &SelectEvent<SearchableVec<GxmlSelectItem>>, cx| {
                     let SelectEvent::Confirm(value) = event;
-                    queue.push(
+                    queue.push_and_notify(
                         nid.clone(),
                         handler.clone(),
                         GxmlEventPayload::Select(value.clone()),
+                        cx,
                     );
                 },
             )

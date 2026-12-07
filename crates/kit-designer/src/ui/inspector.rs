@@ -11,6 +11,7 @@ use gpui_kit::component::{
     v_flex,
     button::{Button, ButtonVariants as _},
     color_picker::ColorPicker,
+    slider::Slider,
     combobox::Combobox,
     input::Input,
     link::Link,
@@ -736,7 +737,8 @@ fn color_row(
     window: &mut Window,
     cx: &mut Context<Workbench>,
 ) -> AnyElement {
-    let input = wb.ensure_attr_input(uid, canonical, current, "#hex or $token", window, cx);
+    let input = wb.ensure_attr_input(uid, canonical, current, "#hex or $token/35", window, cx);
+    let alpha_input = wb.ensure_color_alpha_input(uid, canonical, current, window, cx);
     let picker = wb.ensure_attr_color(uid, canonical, current, window, cx);
     prop_row(
         label,
@@ -749,7 +751,8 @@ fn color_row(
                     .xsmall()
                     .anchor(Anchor::TopRight),
             )
-            .child(div().flex_1().min_w_0().child(Input::new(&input).xsmall())),
+            .child(div().flex_1().min_w_0().child(Input::new(&input).xsmall()))
+            .child(div().w(px(50.)).flex_shrink_0().child(Input::new(&alpha_input).xsmall())),
         cx,
     )
 }
@@ -844,7 +847,17 @@ fn build_style_tab(
     {
         let cur = node.attr("opacity").unwrap_or("");
         let input = wb.ensure_attr_input(uid, "opacity", cur, "0.0 - 1.0", window, cx);
-        rows.push(prop_row("Opacity", Input::new(&input).xsmall(), cx));
+        let slider = wb.ensure_opacity_slider(uid, cur, window, cx);
+        rows.push(prop_row(
+            "Opacity",
+            h_flex()
+                .w_full()
+                .gap_2()
+                .items_center()
+                .child(div().flex_1().min_w_0().child(Slider::new(&slider)))
+                .child(div().w(px(58.)).flex_shrink_0().child(Input::new(&input).xsmall())),
+            cx,
+        ));
     }
 
     let shadow_opts: Vec<String> = ["none", "sm", "md", "lg"].into_iter().map(str::to_owned).collect();

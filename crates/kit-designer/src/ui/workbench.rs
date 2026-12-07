@@ -27,6 +27,7 @@ use gpui_kit::component::{
     Theme, ThemeMode, TitleBar, WindowExt as _, h_flex, v_flex,
     button::{Button, ButtonVariants as _, DropdownButton},
     color_picker::{ColorPickerEvent, ColorPickerState},
+    slider::{SliderEvent, SliderState, SliderValue},
     combobox::{ComboboxEvent, ComboboxState},
     dialog::{DialogClose, DialogFooter},
     h_resizable,
@@ -160,6 +161,7 @@ pub struct Workbench {
     inspector_inputs: HashMap<String, (Entity<InputState>, Subscription)>,
     inspector_combos: HashMap<String, (Entity<ComboboxState<SearchableVec<String>>>, Subscription)>,
     inspector_colors: HashMap<String, (Entity<ColorPickerState>, Subscription)>,
+    inspector_sliders: HashMap<String, (Entity<SliderState>, Subscription)>,
     inspector_dim_units: HashMap<String, String>,
     resize_session: Option<ResizeSession>,
     copied_attrs: Option<CopiedAttributes>,
@@ -303,6 +305,7 @@ impl Workbench {
             inspector_inputs: HashMap::new(),
             inspector_combos: HashMap::new(),
             inspector_colors: HashMap::new(),
+            inspector_sliders: HashMap::new(),
             inspector_dim_units: HashMap::new(),
             resize_session: None,
             copied_attrs: None,
@@ -341,6 +344,7 @@ impl Workbench {
         self.inspector_inputs.clear();
         self.inspector_combos.clear();
         self.inspector_colors.clear();
+        self.inspector_sliders.clear();
         self.inspector_dim_units.clear();
     }
 
@@ -1379,6 +1383,29 @@ impl Workbench {
                 });
             });
         }
+        if let Some((alpha_entity, _)) = self.inspector_inputs.get(&format!("{uid}::alpha::{key}")) {
+            let alpha_str = format_color_alpha(target.unwrap_or(""));
+            if alpha_entity.read(cx).value().as_ref() != alpha_str {
+                let entity = alpha_entity.clone();
+                window.defer(cx, move |window, cx| {
+                    entity.update(cx, |state, cx| state.set_value(alpha_str, window, cx));
+                });
+            }
+        }
+        if key == "opacity"
+            && let Some((slider_entity, _)) = self.inspector_sliders.get(&format!("{uid}::opacity"))
+        {
+            let val = target
+                .and_then(|v| v.trim().parse::<f32>().ok())
+                .unwrap_or(1.0)
+                .clamp(0.0, 1.0);
+            if (slider_entity.read(cx).value().end() - val).abs() > 0.001 {
+                let entity = slider_entity.clone();
+                window.defer(cx, move |window, cx| {
+                    entity.update(cx, |state, cx| state.set_value(val, window, cx));
+                });
+            }
+        }
         self.record_change(prev, window, cx);
     }
 
@@ -2012,6 +2039,113 @@ impl Workbench {
             },
         );
         self.inspector_colors.insert(map_key, (entity.clone(), sub));
+        entity
+    }
+
+    pub fn ensure_color_alpha_input(
+        &mut self,
+        uid: u64,
+        key: &str,
+        current_color_attr: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Entity<InputState> {
+        let map_key = format!("{uid}::alpha::{key}");
+        if let Some((entity, _)) = self.inspector_inputs.get(&map_key) {
+            return entity.clone();
+        }
+        let initial = format_color_alpha(current_color_attr);
+        let entity = cx.new(|cx| {
+            let mut state = InputState::new(window, cx).placeholder("100%");
+            if !initial.is_empty() {
+                state = state.default_value(initial);
+            }
+            state
+        });
+        let key_owned = key.to_owned();
+        let sub = cx.subscribe_in(
+            &entity,
+            window,
+            move |this, state, event: &InputEvent, window, cx| {
+                if matches!(event, InputEvent::Change) {
+                    let raw = state.read(cx).value().trim().to_owned();
+                    let cur_attr = this
+                        .runtime
+                        .document
+                        .find_by_uid(uid)
+                        .and_then(|n| n.attr(&key_owned))
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned();
+                    if cur_attr.is_empty() {
+                        return;
+                    }
+                    let base = cur_attr
+                        .rsplit_once('/')
+                        .map(|(b, _)| b.trim())
+                        .unwrap_or(cur_attr.as_str());
+                    let next = if raw.is_empty() {
+                        base.to_owned()
+                    } else if let Some(pct) = parse_alpha_pct(&raw) {
+                        if pct >= 100 {
+                            base.to_owned()
+                        } else {
+                            format!("{base}/{pct}")
+                        }
+                    } else {
+                        return;
+                    };
+                    this.set_node_attr(uid, &key_owned, Some(&next), window, cx);
+                }
+            },
+        );
+        self.inspector_inputs.insert(map_key, (entity.clone(), sub));
+        entity
+    }
+
+    pub fn ensure_opacity_slider(
+        &mut self,
+        uid: u64,
+        current: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Entity<SliderState> {
+        let map_key = format!("{uid}::opacity");
+        if let Some((entity, _)) = self.inspector_sliders.get(&map_key) {
+            return entity.clone();
+        }
+        let initial = current
+            .trim()
+            .parse::<f32>()
+            .unwrap_or(1.0)
+            .clamp(0.0, 1.0);
+        let entity = cx.new(|_| {
+            SliderState::new()
+                .min(0.0)
+                .max(1.0)
+                .step(0.05)
+                .default_value(SliderValue::Single(initial))
+        });
+        let sub = cx.subscribe_in(
+            &entity,
+            window,
+            move |this, _, event: &SliderEvent, window, cx| {
+                let SliderEvent::Change(val) = event else {
+                    return;
+                };
+                let v = val.end().clamp(0.0, 1.0);
+                if (v - 1.0).abs() < 0.001 {
+                    this.set_node_attr(uid, "opacity", None, window, cx);
+                } else {
+                    let s = format!("{v:.2}")
+                        .trim_end_matches('0')
+                        .trim_end_matches('.')
+                        .to_owned();
+                    this.set_node_attr(uid, "opacity", Some(&s), window, cx);
+                }
+            },
+        );
+        self.inspector_sliders.insert(map_key, (entity.clone(), sub));
         entity
     }
 
@@ -2794,4 +2928,35 @@ pub struct SetDimensionOptionAction {
     pub uid: u64,
     pub key: String,
     pub option: String,
+}
+
+fn parse_alpha_pct(raw: &str) -> Option<u8> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if let Some(pct) = trimmed.strip_suffix('%') {
+        let v = pct.trim().parse::<f32>().ok()?;
+        return Some(v.round().clamp(0.0, 100.0) as u8);
+    }
+    let v = trimmed.parse::<f32>().ok()?;
+    let pct = if trimmed.contains('.') || v <= 1.0 {
+        v * 100.0
+    } else {
+        v
+    };
+    Some(pct.round().clamp(0.0, 100.0) as u8)
+}
+
+fn format_color_alpha(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    if let Some((_, alpha_str)) = trimmed.rsplit_once('/')
+        && let Some(pct) = parse_alpha_pct(alpha_str)
+    {
+        return format!("{pct}%");
+    }
+    "100%".to_owned()
 }
