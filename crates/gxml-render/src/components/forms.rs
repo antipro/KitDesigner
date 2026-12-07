@@ -367,6 +367,9 @@ fn render_select(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
     if let Some(ph) = node.attr("placeholder").filter(|s| !s.is_empty()) {
         select = select.placeholder(ph.to_owned());
     }
+    if let Some(mh) = node.attr_f32(&["menu_max_h"]) {
+        select = select.menu_max_h(px(mh));
+    }
     let mut host = div().id(ctx.node_element_id(node, path)).child(select);
     if let Some(id) = node.id().map(str::to_owned) {
         host = host.debug_selector(move || id.clone());

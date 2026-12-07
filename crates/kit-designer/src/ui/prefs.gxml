@@ -1,0 +1,57 @@
+<Gxml version="1">
+  <VStack id="prefs_body" gap="16">
+    <VStack gap="8">
+      <Text id="prefs_lang_section" text_size="12" font_weight="600" text_color="$muted_foreground">INTERFACE LANGUAGE</Text>
+      <HStack w="full" justify="between" items="center" gap="12">
+        <Text id="prefs_lang_label" text_size="14">Language</Text>
+        <Select id="prefs-lang-host" w="220" size="sm" menu_max_h="400" value="en">
+          <Item value="en" label="English" />
+          <Item value="fr" label="Français" />
+          <Item value="de" label="Deutsch" />
+          <Item value="es" label="Español" />
+          <Item value="it" label="Italiano" />
+          <Item value="pt" label="Português" />
+          <Item value="ru" label="Русский" />
+          <Item value="ar" label="العربية" />
+          <Item value="tr" label="Türkçe" />
+          <Item value="ja" label="日本語" />
+          <Item value="ko" label="한국어" />
+          <Item value="zh-CN" label="简体中文" />
+          <Item value="zh-TW" label="繁體中文" />
+        </Select>
+      </HStack>
+    </VStack>
+
+    <VStack gap="8" p="12" rounded="lg" border="1" border_color="$border" bg="$secondary_soft">
+      <Text id="prefs_recent_section" text_size="12" font_weight="600" text_color="$muted_foreground">RECENT FILES</Text>
+      <HStack w="full" justify="between" items="center" gap="12">
+        <HStack gap="8" items="center">
+          <Text id="prefs_recent_limit_label" text_size="14">Recent files limit</Text>
+          <Text id="prefs_recent_limit_range" text_size="12" text_color="$muted_foreground">(0–20)</Text>
+        </HStack>
+        <HStack gap="4" items="center">
+          <ButtonIcon id="prefs-recent-dec" outline="true" size="sm" icon="minus" on_click="on_recent_dec" />
+          <Input id="prefs-recent-input" w="64" size="sm" value="5" />
+          <ButtonIcon id="prefs-recent-inc" outline="true" size="sm" icon="plus" on_click="on_recent_inc" />
+        </HStack>
+      </HStack>
+    </VStack>
+
+    <VStack gap="10" p="12" rounded="lg" border="1" border_color="$border" bg="$secondary_soft">
+      <HStack w="full" justify="between" items="center">
+        <Text id="prefs_assoc_section" text_size="12" font_weight="600" text_color="$muted_foreground">DEFAULT APP FOR .GXML FILES</Text>
+        <Tag id="prefs_assoc_tag" size="xs" variant="secondary" label="Not registered" />
+      </HStack>
+      <Text id="prefs_assoc_desc" text_size="12" text_color="$muted_foreground">Register this designer binary with your OS so double-clicking .gxml files opens Kit Designer.</Text>
+      <HStack w="full" justify="between">
+        <Text id="prefs_assoc_platform" text_size="12" text_color="$muted_foreground" />
+        <Text id="prefs_assoc_path" text_size="12" font_weight="600" />
+      </HStack>
+      <Text id="prefs_assoc_message" visible="false" text_size="12" text_color="$primary" />
+      <HStack gap="8" pt="4">
+        <Button id="prefs-register-gxml" variant="primary" size="sm" label="Register as Default App (.gxml)" on_click="on_register_gxml" />
+        <Button id="prefs-unregister-gxml" outline="true" size="sm" label="Unregister" on_click="on_unregister_gxml" />
+      </HStack>
+    </VStack>
+  </VStack>
+</Gxml>

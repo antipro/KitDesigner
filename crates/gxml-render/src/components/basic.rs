@@ -188,6 +188,9 @@ fn render_button_icon(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App
         .icon(icon)
         .with_variant(button_variant(node.attr("variant")))
         .with_size(parse_size(node.attr("size")));
+    if node.attr_bool(&["outline"]).unwrap_or(false) {
+        btn = btn.outline();
+    }
     if node.attr_bool(&["disabled"]).unwrap_or(false) {
         btn = btn.disabled(true);
     }
