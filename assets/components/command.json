@@ -2,10 +2,10 @@
   "name": "Command",
   "xml_tag": "Command",
   "category": "Advanced",
-  "crate": "gpui-kit@0.12.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/command/struct.Command.html",
+  "crate": "gpui-kit@0.13.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/command/struct.Command.html",
   "constructor": "gpui_kit::component::command::Command",
-  "available_in_0_12_0": true,
+  "available_in_0_13_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "retained_state",
@@ -296,6 +296,24 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".shadow_*()"
+    },
+    {
+      "key": "placeholder",
+      "label": "Placeholder",
+      "type": "string",
+      "default": null,
+      "group": "Content",
+      "storage": "attribute",
+      "rust": ".placeholder(value)"
+    },
+    {
+      "key": "aria_label",
+      "label": "Aria label",
+      "type": "string",
+      "default": null,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".aria_label(value)"
     }
   ],
   "shortcuts": [
@@ -305,7 +323,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "separator",
-      "source": "gpui-component@0.12.0"
+      "source": "gpui-component@0.13.0"
     }
   ],
   "api_attributes": [
@@ -385,19 +403,6 @@
       "rust_method": "highlight_matches",
       "rust_type": "bool",
       "description": "Highlight the part of each item's label that matches the query, default is `false`. Has no effect with `filterable(false)` or on rows built with `child`.",
-      "editor": "readonly"
-    },
-    {
-      "key": "placeholder",
-      "label": "Set the placeholder of the search field",
-      "type": "string",
-      "default": null,
-      "options": [],
-      "group": "Component",
-      "storage": "attribute",
-      "rust_method": "placeholder",
-      "rust_type": "impl Into<SharedString>",
-      "description": "Set the placeholder of the search field.",
       "editor": "readonly"
     },
     {

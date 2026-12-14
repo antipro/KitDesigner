@@ -1,4 +1,4 @@
-//! GXML (GPUI Markup XML) render engine for `gpui-kit` 0.12.0.
+//! GXML (GPUI Markup XML) render engine for `gpui-kit` 0.13.0.
 
 pub mod ast;
 pub mod binding;
@@ -25,9 +25,26 @@ pub use view::{DecorateInfo, GxmlRuntime, GxmlView, NodeDecorator, NoopDecorator
 mod tests {
     use super::*;
     use gpui_kit::test::TestWindowExt as _;
-    use gpui_kit::{AppContext as _, SharedString, TestAppContext, WindowBounds, WindowOptions, px, size};
+    use gpui_kit::{
+        AnyWindowHandle, App, AppContext as _, Entity, Pixels, Render, SharedString, Size,
+        TestAppContext, Window, px, size,
+    };
     use std::cell::RefCell;
     use std::rc::Rc;
+
+    fn open_test_window<V: Render>(
+        cx: &mut TestAppContext,
+        win_size: Size<Pixels>,
+        build: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+    ) -> (AnyWindowHandle, Entity<V>) {
+        let mut content = None;
+        let window = cx.open_window(win_size, |window, cx| {
+            let view = build(window, cx);
+            content = Some(view.clone());
+            gpui_kit::base::Root::new(view, window, cx)
+        });
+        (window.into(), content.expect("window builder should run"))
+    }
 
     #[test]
     fn parses_wrapped_gxml_and_round_trips() {
@@ -129,32 +146,18 @@ mod tests {
 </Gxml>
 "#;
         let doc = GxmlDocument::from_str(xml).expect("valid gxml");
-        let (handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(720.), px(640.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| {
-                    cx.new(|_| {
-                        GxmlView::new(doc).on_action("handle_save", move |ctx, _, cx| {
-                            let name = ctx
-                                .states
-                                .input_by_id("username")
-                                .map(|s| s.read(cx).value().to_string())
-                                .unwrap_or_default();
-                            *clicked_clone.borrow_mut() = Some(name);
-                            ctx.set_attr("heading", "label", format!("Saved: {}", ctx.node_id));
-                        })
-                    })
-                },
-            )
-            .expect("open window")
+        let (handle, view) = open_test_window(cx, size(px(720.), px(640.)), |_, cx| {
+            cx.new(|_| {
+                GxmlView::new(doc).on_action("handle_save", move |ctx, _, cx| {
+                    let name = ctx
+                        .states
+                        .input_by_id("username")
+                        .map(|s| s.read(cx).value().to_string())
+                        .unwrap_or_default();
+                    *clicked_clone.borrow_mut() = Some(name);
+                    ctx.set_attr("heading", "label", format!("Saved: {}", ctx.node_id));
+                })
+            })
         });
 
         cx.update_window(handle, |_, window, cx| {
@@ -274,7 +277,9 @@ mod tests {
       <Tree><TreeItem id="a" label="Folder A" expanded="true"><TreeItem id="b" label="File B" /></TreeItem></Tree>
       <Chart kind="bar" />
       <TextView markdown="# Title" />
-      <Diff sticky_header="true" />
+      <TitleBar title="Demo" window_controls="false" />
+      <Diff sticky_header="true" horizontal_scrollbar_mode="always" />
+      <Command placeholder="Run command" aria_label="Quick commands" />
       <Settings>
         <SettingSection title="Workspace">
           <SettingPage title="General" default_open="true">
@@ -284,26 +289,14 @@ mod tests {
           </SettingPage>
         </SettingSection>
       </Settings>
-      <StatusBar left="Ready" right="v0.12.0" />
+      <StatusBar left="Ready" right="v0.13.0" />
     </VStack>
   </Scrollable>
 </Gxml>
 "##;
         let doc = GxmlDocument::from_str(xml).expect("showcase gxml should parse");
-        let (handle, _) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(900.), px(900.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| cx.new(|_| GxmlView::new(doc)),
-            )
-            .expect("open showcase window")
+        let (handle, _) = open_test_window(cx, size(px(900.), px(900.)), |_, cx| {
+            cx.new(|_| GxmlView::new(doc))
         });
 
         cx.update_window(handle, |_, window, cx| {
@@ -339,20 +332,8 @@ mod tests {
             vec![(0, 0, 1), (1, 0, 1), (2, 0, 1)]
         );
 
-        let (handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1000.), px(720.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| cx.new(|_| GxmlView::new(kanban_doc)),
-            )
-            .expect("open kanban window")
+        let (handle, view) = open_test_window(cx, size(px(1000.), px(720.)), |_, cx| {
+            cx.new(|_| GxmlView::new(kanban_doc))
         });
 
         cx.update_window(handle, |_, window, cx| {
@@ -389,20 +370,8 @@ mod tests {
             ("onboarding_wizard", include_str!("../../../samples/onboarding_wizard.gxml")),
         ] {
             let doc = GxmlDocument::from_str(xml).unwrap_or_else(|e| panic!("{name}: {e}"));
-            let (handle, view) = cx.update(|cx| {
-                gpui_kit::open_window(
-                    WindowOptions {
-                        window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                            None,
-                            size(px(1200.), px(820.)),
-                            cx,
-                        ))),
-                        ..Default::default()
-                    },
-                    cx,
-                    |_, cx| cx.new(|_| GxmlView::new(doc)),
-                )
-                .expect("open sample window")
+            let (handle, view) = open_test_window(cx, size(px(1200.), px(820.)), |_, cx| {
+                cx.new(|_| GxmlView::new(doc))
             });
             cx.update_window(handle, |_, window, cx| {
                 window.render_frame(cx);
@@ -466,22 +435,8 @@ mod tests {
     fn settings_panel_accordion_collapses_on_header_click(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let xml = include_str!("../../../samples/settings_panel.gxml");
-        let (handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                gpui_kit::WindowOptions {
-                    window_bounds: Some(gpui_kit::WindowBounds::Windowed(
-                        gpui_kit::Bounds::centered(
-                            None,
-                            gpui_kit::size(gpui_kit::px(900.), gpui_kit::px(800.)),
-                            cx,
-                        ),
-                    )),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| cx.new(|_| GxmlView::from_str(xml).expect("parse settings_panel")),
-            )
-            .expect("open window")
+        let (handle, view) = open_test_window(cx, size(px(900.), px(800.)), |_, cx| {
+            cx.new(|_| GxmlView::from_str(xml).expect("parse settings_panel"))
         });
 
         cx.update_window(handle, |_, window, cx| {
@@ -687,24 +642,8 @@ mod tests {
 </Gxml>
 "#;
         let doc = GxmlDocument::from_str(xml).unwrap();
-        let (handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(500.), px(400.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| {
-                    cx.new(|_| {
-                        GxmlView::new(doc).with_css(".panel { width: 120px; height: 40px; }")
-                    })
-                },
-            )
-            .expect("open window")
+        let (handle, view) = open_test_window(cx, size(px(500.), px(400.)), |_, cx| {
+            cx.new(|_| GxmlView::new(doc).with_css(".panel { width: 120px; height: 40px; }"))
         });
 
         let box_el_id = gpui_kit::ElementId::Name("box".into());
@@ -889,20 +828,8 @@ mod tests {
 </Gxml>
 "#;
         let doc = GxmlDocument::from_str(xml).unwrap();
-        let (_handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(400.), px(300.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| cx.new(|_| GxmlView::new(doc)),
-            )
-            .expect("open window")
+        let (_handle, view) = open_test_window(cx, size(px(400.), px(300.)), |_, cx| {
+            cx.new(|_| GxmlView::new(doc))
         });
         cx.run_until_parked();
         view.read_with(cx, |v, _| {

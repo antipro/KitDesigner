@@ -226,12 +226,25 @@ mod tests {
     use super::{catalog, document, file_assoc, history, i18n, logger, prefs, ui};
     use gxml_render::{GxmlDocument, GxmlNode};
     use gpui_kit::test::TestWindowExt as _;
-    use gpui_kit::{AppContext as _, TestAppContext, WindowBounds, WindowOptions, px, size};
+    use gpui_kit::{AnyWindowHandle, AppContext as _, Entity, Pixels, Size, TestAppContext, px, size};
+
+    fn open_workbench_window(
+        cx: &mut TestAppContext,
+        win_size: Size<Pixels>,
+    ) -> (AnyWindowHandle, Entity<ui::Workbench>) {
+        let mut content = None;
+        let window = cx.open_window(win_size, |window, cx| {
+            let view = cx.new(|cx| ui::Workbench::new(window, cx));
+            content = Some(view.clone());
+            gpui_kit::base::Root::new(view, window, cx)
+        });
+        (window.into(), content.expect("open workbench window"))
+    }
 
     #[test]
-    fn catalog_loads_all_upgraded_0_12_0_specs() {
+    fn catalog_loads_all_upgraded_0_13_0_specs() {
         let cat = catalog::catalog();
-        assert_eq!(cat.api, "gpui-kit 0.12.0");
+        assert_eq!(cat.api, "gpui-kit 0.13.0");
         assert_eq!(cat.components.len(), 99);
         assert!(!cat.components.contains_key("Chart"));
         for required in [
@@ -322,7 +335,7 @@ mod tests {
         }
         assert_eq!(
             catalog::component_spec("VStack").map(|s| s.docs.as_str()),
-            Some("https://docs.rs/gpui-component/0.12.0/gpui_component/fn.v_flex.html")
+            Some("https://docs.rs/gpui-component/0.13.0/gpui_component/fn.v_flex.html")
         );
     }
 
@@ -387,21 +400,7 @@ mod tests {
     #[gpui_kit::test]
     fn workbench_renders_design_split_xml_and_preview_modes_and_edits(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
@@ -475,21 +474,7 @@ mod tests {
             );
         }
 
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             for (name, xml) in samples {
@@ -528,21 +513,7 @@ mod tests {
     #[gpui_kit::test]
     fn ai_chat_studio_renders_sidebar_and_chat_layout_cleanly(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let xml = include_str!("../../../samples/ai_chat_workspace.gxml");
         cx.update_window(handle, |_, window, cx| {
@@ -617,21 +588,7 @@ mod tests {
     #[gpui_kit::test]
     fn crm_directory_renders_without_overflow_or_clipping(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1280.), px(800.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1280.), px(800.)));
 
         let xml = include_str!("../../../samples/crm_directory.gxml");
         cx.update_window(handle, |_, window, cx| {
@@ -728,21 +685,7 @@ mod tests {
     #[gpui_kit::test]
     fn canvas_click_selects_nested_and_interactive_components(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
@@ -871,21 +814,7 @@ mod tests {
     #[gpui_kit::test]
     fn inspector_docs_link_opens_url_on_click(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let expected_url = catalog::component_spec("Checkbox")
             .map(|s| s.docs.clone())
@@ -984,21 +913,7 @@ mod tests {
         use gpui_kit::component::{Colorize as _, color_picker::ColorPickerEvent};
 
         cx.update(gpui_kit::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
@@ -1097,21 +1012,7 @@ mod tests {
     #[gpui_kit::test]
     fn inspector_layout_dimensions_apply_units_and_alternatives(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let root_uid = cx.read(|cx| workbench.read(cx).runtime.document.root.uid);
         cx.update_window(handle, |_, window, cx| {
@@ -1187,21 +1088,7 @@ mod tests {
     #[gpui_kit::test]
     fn workbench_keyboard_shortcuts_trigger_undo_and_redo(cx: &mut TestAppContext) {
         cx.update(crate::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let root_uid = cx.read(|cx| workbench.read(cx).runtime.document.root.uid);
         cx.update_window(handle, |_, window, cx| {
@@ -1241,21 +1128,7 @@ mod tests {
     #[gpui_kit::test]
     fn workbench_delete_key_deletes_selected_component(cx: &mut TestAppContext) {
         cx.update(crate::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
@@ -1313,21 +1186,7 @@ mod tests {
     #[gpui_kit::test]
     fn long_breadcrumb_wraps_inside_canvas_without_overlapping_inspector(cx: &mut TestAppContext) {
         cx.update(crate::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1160.), px(820.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1160.), px(820.)));
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
@@ -1370,21 +1229,7 @@ mod tests {
         use gpui_kit::component::WindowExt as _;
 
         cx.update(crate::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let temp_dir = std::env::temp_dir().join(format!("kit-designer-save-test-{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).unwrap();
@@ -1453,21 +1298,7 @@ mod tests {
     #[gpui_kit::test]
     fn about_window_opens_renders_and_closes(cx: &mut TestAppContext) {
         cx.update(crate::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             window.click("tb-about", cx);
@@ -1501,21 +1332,7 @@ mod tests {
     ) {
         use gpui_kit::component::WindowExt as _;
         cx.update(crate::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let release = crate::upgrade::ReleaseInfo {
             tag_name: "v9.9.9".to_owned(),
@@ -1569,21 +1386,7 @@ mod tests {
     #[gpui_kit::test]
     fn deleting_child_option_keeps_select_selected(cx: &mut TestAppContext) {
         cx.update(crate::init);
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             workbench.update(cx, |wb, cx| {
@@ -1911,21 +1714,7 @@ mod tests {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
         });
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         cx.update_window(handle, |_, window, cx| {
             window.click("tb-prefs", cx);
@@ -2013,21 +1802,7 @@ mod tests {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
         });
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1200.), px(800.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1200.), px(800.)));
 
         let temp_dir = std::env::temp_dir().join(format!(
             "kit_designer_startup_cfg_{}",
@@ -2124,21 +1899,7 @@ mod tests {
         assert!(item_names.contains(&"Preferences…".to_owned()));
         assert!(item_names.contains(&"Quit Kit Designer".to_owned()));
 
-        let (handle, _) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1200.), px(800.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, _) = open_workbench_window(cx, size(px(1200.), px(800.)));
 
         // Dispatch About from Workbench -> opens modal About dialog inside Workbench.
         cx.update_window(handle, |_, window, cx| {
@@ -2234,21 +1995,7 @@ mod tests {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
         });
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let sample_xml = r##"<Gxml version="1">
   <VStack id="root" w="full" h="full" p="16" gap="12">
@@ -2317,21 +2064,7 @@ mod tests {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
         });
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let sample_xml = r##"<Gxml version="1">
   <VStack id="root" w="full" h="full" p="16" gap="12">
@@ -2512,21 +2245,7 @@ mod tests {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
         });
-        let (handle, workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1200.), px(800.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, workbench) = open_workbench_window(cx, size(px(1200.), px(800.)));
 
         let temp_dir = std::env::temp_dir().join(format!(
             "kit_designer_recent_files_{}",
@@ -2638,22 +2357,7 @@ mod tests {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
         });
-        let (handle, workbench) = cx
-            .update(|cx| {
-                gpui_kit::open_window(
-                    WindowOptions {
-                        window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                            None,
-                            size(px(1440.), px(900.)),
-                            cx,
-                        ))),
-                        ..Default::default()
-                    },
-                    cx,
-                    |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-                )
-            })
-            .expect("workbench window");
+        let (handle, workbench) = open_workbench_window(cx, size(px(1440.), px(900.)));
         cx.run_until_parked();
 
         cx.update_window(handle, |_, window, cx| {
@@ -2713,22 +2417,7 @@ mod tests {
             i18n::set_language(i18n::Language::En);
             crate::init(cx);
         });
-        let (handle, workbench) = cx
-            .update(|cx| {
-                gpui_kit::open_window(
-                    WindowOptions {
-                        window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                            None,
-                            size(px(1440.), px(900.)),
-                            cx,
-                        ))),
-                        ..Default::default()
-                    },
-                    cx,
-                    |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-                )
-            })
-            .expect("workbench window");
+        let (handle, workbench) = open_workbench_window(cx, size(px(1440.), px(900.)));
         cx.run_until_parked();
 
         // 1. Analytics Suite: Design vs Preview Select vertical alignment & size
@@ -2884,21 +2573,7 @@ mod tests {
     fn theme_toggle_button_switches_light_and_dark_modes(cx: &mut TestAppContext) {
         use gpui_kit::component::ActiveTheme as _;
         cx.update(crate::init);
-        let (handle, _workbench) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(1400.), px(880.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |window, cx| cx.new(|cx| ui::Workbench::new(window, cx)),
-            )
-            .expect("open workbench window")
-        });
+        let (handle, _workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
 
         let was_dark = cx.read(|cx| cx.theme().is_dark());
         cx.update_window(handle, |_, window, cx| {

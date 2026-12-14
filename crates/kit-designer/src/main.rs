@@ -1,8 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use gpui_kit::{
-    AppContext as _, Bounds, TitlebarOptions, WindowBounds, WindowOptions, application,
-    open_window, px, size,
+    AppContext as _, Bounds, TaskExt as _, TitlebarOptions, WindowBounds, WindowOptions,
+    application, open_window, px, size,
 };
 use kit_designer::{init, ui::Workbench};
 use std::path::PathBuf;
@@ -52,7 +52,7 @@ fn main() {
             cx.activate(true);
             let bounds = Bounds::centered(None, size(px(1440.), px(900.)), cx);
             let cfg_for_win = startup_cfg.clone();
-            let _ = open_window(
+            open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     titlebar: Some(TitlebarOptions {
@@ -63,7 +63,7 @@ fn main() {
                     ..Default::default()
                 },
                 cx,
-                |window, cx| {
+                move |window, cx| {
                     let view = cx.new(|cx| Workbench::new(window, cx));
                     let open_last = file_to_open.is_none();
                     view.update(cx, |this, cx| {
@@ -78,7 +78,8 @@ fn main() {
                     });
                     view
                 },
-            );
+            )
+            .detach_and_log_err(cx);
         });
 }
 

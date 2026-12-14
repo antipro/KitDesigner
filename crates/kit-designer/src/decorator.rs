@@ -718,9 +718,24 @@ mod tests {
     use super::*;
     use gxml_render::GxmlRuntime;
     use gpui_kit::{
-        Bounds, TestAppContext, WindowBounds, WindowOptions, size, test::TestWindowExt as _,
+        AnyWindowHandle, App, Bounds, Entity, Render, Size, TestAppContext,
+        test::TestWindowExt as _,
     };
     use std::cell::RefCell;
+
+    fn open_test_window<V: Render>(
+        cx: &mut TestAppContext,
+        win_size: Size<Pixels>,
+        build: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+    ) -> (AnyWindowHandle, Entity<V>) {
+        let mut content = None;
+        let window = cx.open_window(win_size, |window, cx| {
+            let view = build(window, cx);
+            content = Some(view.clone());
+            gpui_kit::base::Root::new(view, window, cx)
+        });
+        (window.into(), content.expect("window builder should run"))
+    }
 
     struct DragTestView {
         runtime: GxmlRuntime,
@@ -791,30 +806,16 @@ mod tests {
         let dropped = Rc::new(RefCell::new(None));
         let drag_payload = Rc::new(RefCell::new(DraggedItem::Palette("Label".to_owned())));
 
-        let (handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                        None,
-                        size(px(600.), px(480.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| {
-                    cx.new(|_| DragTestView {
-                        runtime,
-                        hovered_drop_container: Rc::new(Cell::new(None)),
-                        drag_item_active: Rc::new(Cell::new(false)),
-                        hovering_inside_drag_source: Rc::new(Cell::new(false)),
-                        node_bounds: Rc::new(RefCell::new(HashMap::new())),
-                        dropped: dropped.clone(),
-                        drag_payload: drag_payload.clone(),
-                    })
-                },
-            )
-            .expect("open test window")
+        let (handle, view) = open_test_window(cx, gpui_kit::size(px(600.), px(480.)), |_, cx| {
+            cx.new(|_| DragTestView {
+                runtime,
+                hovered_drop_container: Rc::new(Cell::new(None)),
+                drag_item_active: Rc::new(Cell::new(false)),
+                hovering_inside_drag_source: Rc::new(Cell::new(false)),
+                node_bounds: Rc::new(RefCell::new(HashMap::new())),
+                dropped: dropped.clone(),
+                drag_payload: drag_payload.clone(),
+            })
         });
 
         let mut vcx = gpui_kit::VisualTestContext::from_window(handle, cx);

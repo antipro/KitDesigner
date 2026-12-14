@@ -155,22 +155,25 @@ pub fn render_canvas(
                 .child(rendered_ui),
         );
 
+    let stage = div()
+        .id("canvas-stage")
+        .flex_1()
+        .min_w_0()
+        .min_h_0()
+        .p_4()
+        .bg(cx.theme().muted)
+        .child(artboard);
+
     v_flex()
         .size_full()
         .min_w_0()
         .min_h_0()
         .overflow_hidden()
         .child(viewport_bar)
-        .child(
-            div()
-                .id("canvas-stage")
-                .flex_1()
-                .min_w_0()
-                .min_h_0()
-                .p_4()
-                .bg(cx.theme().muted)
-                .child(artboard)
-                .overflow_scrollbar(),
-        )
+        .child(if viewport.dimensions().is_some() {
+            stage.overflow_scrollbar().into_any_element()
+        } else {
+            stage.into_any_element()
+        })
         .into_any_element()
 }

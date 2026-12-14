@@ -2,10 +2,10 @@
   "name": "Settings",
   "xml_tag": "Settings",
   "category": "Advanced",
-  "crate": "gpui-kit@0.12.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/setting/struct.Settings.html",
+  "crate": "gpui-kit@0.13.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.Settings.html",
   "constructor": "gpui_kit::component::setting::Settings",
-  "available_in_0_12_0": true,
+  "available_in_0_13_0": true,
   "accepts_children": true,
   "child_tags": [
     "SettingPage",
@@ -436,7 +436,7 @@
     },
     {
       "key": "state",
-      "label": "Use a [`SettingsState`] owned by the application, to select a page or search from outside the settings and to read the page on display",
+      "label": "Use a [`SettingsState`] owned by the application, to select a page, reveal an item or search from outside the settings, and to read the page on display",
       "type": "content",
       "default": null,
       "options": [],
@@ -444,7 +444,7 @@
       "storage": "attribute",
       "rust_method": "state",
       "rust_type": "&Entity<SettingsState>",
-      "description": "Use a [`SettingsState`] owned by the application, to select a page or search from outside the settings and to read the page on display.  Without it, the settings keep their own state.",
+      "description": "Use a [`SettingsState`] owned by the application, to select a page, reveal an item or search from outside the settings, and to read the page on display.  Without it, the settings keep their own state.",
       "editor": "readonly"
     }
   ],

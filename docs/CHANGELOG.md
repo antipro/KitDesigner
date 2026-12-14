@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.10.0] - 2026-12-14
+
+### Added
+
+- **Declarative Bindings & Host Event Integration**: Added `{var}` / `{prefix:key}` template interpolation (`BindingStore`, `set_var`, `set_bool`, `register_resolver`), `/alpha` custom opacity syntax on theme/accent/hex colors (e.g. `$secondary/35`), icon-only `<Button icon="..." />` rendering, `Input` lifecycle events (`on_enter`, `on_blur`, `on_focus`), and `bind_host` / `drain_events` on `GxmlRuntime` ([`binding.rs`](../crates/gxml-render/src/binding.rs), [`style.rs`](../crates/gxml-render/src/style.rs), [`state.rs`](../crates/gxml-render/src/state.rs), [`view.rs`](../crates/gxml-render/src/view.rs), [`docs/SKILL.md`](../docs/SKILL.md)).
+- **`gpui-kit 0.13.0` Component Support**: Added `TitleBar::window_controls`, `Diff::horizontal_scrollbar_mode`, `Command::aria_label`, and stable `id` propagation on `Table`, `SidebarMenuItem`, and `SettingItem` across `gxml-render`, `kit-designer`, and the regenerated **99** component specs in [`assets/component-properties.json`](../assets/component-properties.json) and [`assets/components/`](../assets/components).
+
+### Changed
+
+- **Upgraded to `gpui-kit 0.13.0`**: Updated workspace, `gxml-render`, `kit-designer`, and [`examples/counter_app`](../examples/counter_app/Cargo.toml) dependencies to `gpui-kit 0.13.0` (with `gpui-pre 0.3.16`, `gpui-fast 0.1.22`, and `taffy 0.16.1`), and adapted `open_window` callers across `kit-designer`, async PNG export (`export.rs` / `ui/workbench.rs`), `examples/counter_app`, and documentation to the async `Task`-based `open_window` API.
+- **Declarative Preferences UI**: Refactored the Preferences window body to render via [`prefs.gxml`](../crates/kit-designer/src/ui/prefs.gxml) using declarative bindings ([`ui/prefs.rs`](../crates/kit-designer/src/ui/prefs.rs)).
+
+### Fixed
+
+- **Responsive Canvas Stage Sizing**: Avoided wrapping `ViewportPreset::Responsive` artboards in `.overflow_scrollbar()` so `size_full()` artboards continue to fill the canvas stage properly under `gpui-component 0.13.0` `ScrollbarAxis::Both` layout changes ([`ui/canvas.rs`](../crates/kit-designer/src/ui/canvas.rs)).
+- **Example Counter App Test**: Updated `examples/counter_app` test `ElementId` lookups to match standalone GXML `id` naming ([`examples/counter_app/src/main.rs`](../examples/counter_app/src/main.rs)).
+
 ## [v0.9.0] - 2026-12-07
 
 ### Added

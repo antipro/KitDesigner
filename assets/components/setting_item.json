@@ -2,10 +2,10 @@
   "name": "SettingItem",
   "xml_tag": "SettingItem",
   "category": "Advanced",
-  "crate": "gpui-kit@0.12.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/setting/struct.SettingItem.html",
+  "crate": "gpui-kit@0.13.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.SettingItem.html",
   "constructor": "gpui_kit::component::setting::SettingItem",
-  "available_in_0_12_0": true,
+  "available_in_0_13_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -374,6 +374,19 @@
   ],
   "shortcuts": [],
   "api_attributes": [
+    {
+      "key": "id",
+      "label": "Set a stable id for the item, to reveal it with [`SettingsState::reveal_item`](crate::setting::SettingsState::reveal_item)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Set a stable id for the item, to reveal it with [`SettingsState::reveal_item`](crate::setting::SettingsState::reveal_item).  Give the item an id that is unique among all the items of the [`Settings`](crate::setting::Settings); debug builds assert this when the id is revealed. The id also keys the item's element, so its hover and focus state stay with it when an item before it is added or removed. Without one, the item is keyed by its position in its group.",
+      "editor": "readonly"
+    },
     {
       "key": "keywords",
       "label": "Set additional keywords used only for search matching (not rendered)",

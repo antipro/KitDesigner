@@ -1,6 +1,6 @@
 # gxml-render
 
-GXML (GPUI Markup XML) declarative UI parser, serializer, retained component state store, controller/event dispatcher, and live widget renderer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.12.0**.
+GXML (GPUI Markup XML) declarative UI parser, serializer, retained component state store, controller/event dispatcher, and live widget renderer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.13.0**.
 
 ## Development Tool: Kit Designer
 
@@ -32,7 +32,7 @@ cargo run -p kit-designer -- --check path/to/layout.gxml
 
 1. File readability and UTF-8 XML well-formedness (with line/column diagnostics).
 2. Non-empty `<Gxml>` document envelope.
-3. Valid `gpui-kit 0.12.0` component tags (after canonical alias normalization).
+3. Valid `gpui-kit 0.13.0` component tags (after canonical alias normalization).
 4. Unique `id` attributes within each document (for `StateStore` and event lookups).
 5. Structural warnings when leaf components or restricted containers receive unexpected child tags.
 
@@ -42,7 +42,7 @@ Exit codes: `0` on success, `1` if any errors are found, `2` on invalid CLI usag
 
 ```rust
 use gxml_render::GxmlView;
-use gpui_kit::{AppContext as _, WindowOptions, application, init, open_window};
+use gpui_kit::{AppContext as _, TaskExt as _, WindowOptions, application, init, open_window};
 
 fn main() {
     let xml = r#"
@@ -58,7 +58,7 @@ fn main() {
         .with_assets(gpui_kit::assets::AllAssets)
         .run(move |cx| {
             init(cx);
-            let _ = open_window(WindowOptions::default(), cx, |_, cx| {
+            open_window(WindowOptions::default(), cx, |_, cx| {
                 let view = GxmlView::from_str(xml)
                     .expect("valid GXML")
                     .on_action("handle_sign_in", |event, _window, _cx| {
@@ -67,7 +67,8 @@ fn main() {
                         event.set_attr("submit_btn", "label", "Signing in...");
                     });
                 cx.new(|_| view)
-            });
+            })
+            .detach_and_log_err(cx);
         });
 }
 ```

@@ -425,6 +425,10 @@ fn build_sidebar_menu_item(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>) -> 
         item = item.icon(icon);
     }
 
+    if let Some(id) = node.id() {
+        item = item.id(gpui_kit::SharedString::from(id.to_owned()));
+    }
+
     let mut sub_items = Vec::new();
     for (idx, child) in node.children.iter().enumerate() {
         let cpath = format!("{path}.{idx}");
@@ -705,7 +709,7 @@ fn render_title_bar(
             .text_color(cx.theme().foreground)
             .child(content);
 
-        if !cfg!(target_os = "macos") {
+        if !cfg!(target_os = "macos") && node.attr_bool(&["window_controls"]).unwrap_or(true) {
             let ctrl_btn = |icon: IconName, is_close: bool| {
                 let hover_bg = if is_close {
                     cx.theme().danger
@@ -742,6 +746,9 @@ fn render_title_bar(
     }
 
     let mut bar = TitleBar::new();
+    if let Some(wc) = node.attr_bool(&["window_controls"]) {
+        bar = bar.window_controls(wc);
+    }
     if let Some(title) = node.attr("title").filter(|s| !s.is_empty()) {
         bar = bar.child(div().px_2().font_semibold().child(title.to_owned()));
     }

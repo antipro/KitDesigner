@@ -284,7 +284,7 @@ pub fn open_about_dialog(
 pub fn open_about_window(
     existing: Option<AnyWindowHandle>,
     cx: &mut App,
-) -> Option<AnyWindowHandle> {
+) -> gpui_kit::Task<Option<AnyWindowHandle>> {
     if let Some(handle) = existing
         && handle
             .update(cx, |_, window, _| {
@@ -292,11 +292,11 @@ pub fn open_about_window(
             })
             .is_ok()
     {
-        return Some(handle);
+        return gpui_kit::Task::ready(Some(handle));
     }
 
     let bounds = Bounds::centered(None, size(px(450.), px(375.)), cx);
-    open_window(
+    let task = open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             is_resizable: false,
@@ -309,7 +309,6 @@ pub fn open_about_window(
         },
         cx,
         |_, cx| cx.new(|_| AboutView::new()),
-    )
-    .ok()
-    .map(|(handle, _)| handle)
+    );
+    cx.spawn(async move |_| task.await.ok().map(|(handle, _)| handle))
 }

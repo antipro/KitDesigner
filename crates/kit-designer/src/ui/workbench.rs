@@ -1779,42 +1779,41 @@ impl Workbench {
             if path.extension().is_none() {
                 path.set_extension("png");
             }
+            let Ok((doc, base_dir)) = this.read_with(cx, |r, _| {
+                (r.runtime.document.clone(), r.runtime.base_dir.clone())
+            }) else {
+                return;
+            };
+            let offscreen_res = crate::export::export_document_to_png_file_with_base_dir(
+                &doc,
+                base_dir.as_deref(),
+                export_size,
+                &path,
+                cx,
+            )
+            .await;
+
             let _ = cx.update_window(handle, |_, window, cx| {
-                let res: Result<(u32, u32), String> = {
-                    let Some(wb) = this.upgrade() else {
-                        return;
-                    };
-                    let (doc, base_dir) = {
-                        let r = wb.read(cx);
-                        (r.runtime.document.clone(), r.runtime.base_dir.clone())
-                    };
-                    match crate::export::export_document_to_png_file_with_base_dir(
-                        &doc,
-                        base_dir.as_deref(),
-                        export_size,
-                        &path,
-                        cx,
-                    ) {
-                        Ok(dims) => Ok(dims),
-                        Err(offscreen_err) => {
-                            if can_crop_main_preview
-                                && let Some(bounds) = fallback_bounds
-                            {
-                                let scale = window.scale_factor();
-                                window
-                                    .render_to_image()
-                                    .map_err(|err| {
-                                        format!("{offscreen_err}; fallback failed: {err}")
-                                    })
-                                    .and_then(|img| {
-                                        crate::export::crop_rgba_image(&img, bounds, scale)
-                                    })
-                                    .and_then(|cropped| {
-                                        crate::export::write_rgba_as_png(&cropped, &path)
-                                    })
-                            } else {
-                                Err(offscreen_err)
-                            }
+                let res: Result<(u32, u32), String> = match offscreen_res {
+                    Ok(dims) => Ok(dims),
+                    Err(offscreen_err) => {
+                        if can_crop_main_preview
+                            && let Some(bounds) = fallback_bounds
+                        {
+                            let scale = window.scale_factor();
+                            window
+                                .render_to_image()
+                                .map_err(|err| {
+                                    format!("{offscreen_err}; fallback failed: {err}")
+                                })
+                                .and_then(|img| {
+                                    crate::export::crop_rgba_image(&img, bounds, scale)
+                                })
+                                .and_then(|cropped| {
+                                    crate::export::write_rgba_as_png(&cropped, &path)
+                                })
+                        } else {
+                            Err(offscreen_err)
                         }
                     }
                 };
@@ -2748,7 +2747,7 @@ impl Render for Workbench {
         let status_right = if let Some(err) = &self.xml_error {
             format!("XML Error: {err}")
         } else {
-            format!("gpui-kit 0.12.0 · {:?}", self.center_mode)
+            format!("gpui-kit 0.13.0 · {:?}", self.center_mode)
         };
 
         v_flex()

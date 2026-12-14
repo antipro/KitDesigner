@@ -2,10 +2,10 @@
   "name": "TitleBar",
   "xml_tag": "TitleBar",
   "category": "Navigation",
-  "crate": "gpui-kit@0.12.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/title_bar/struct.TitleBar.html",
+  "crate": "gpui-kit@0.13.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/title_bar/struct.TitleBar.html",
   "constructor": "gpui_kit::component::title_bar::TitleBar",
-  "available_in_0_12_0": true,
+  "available_in_0_13_0": true,
   "accepts_children": true,
   "child_tags": [],
   "state_model": "configured_element",
@@ -305,6 +305,15 @@
       "group": "Content",
       "storage": "attribute",
       "rust": ".child(value)"
+    },
+    {
+      "key": "window_controls",
+      "label": "Window controls",
+      "type": "boolean",
+      "default": true,
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".window_controls(value)"
     }
   ],
   "shortcuts": [],

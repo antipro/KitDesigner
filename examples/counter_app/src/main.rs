@@ -1,6 +1,6 @@
 use gpui_kit::{
-    App, AppContext as _, Bounds, TitlebarOptions, Window, WindowBounds, WindowOptions,
-    application, init, open_window, px, size,
+    App, AppContext as _, Bounds, TaskExt as _, TitlebarOptions, Window, WindowBounds,
+    WindowOptions, application, init, open_window, px, size,
 };
 use gxml_render::{GxmlController, GxmlEventContext, GxmlEventPayload, GxmlView};
 
@@ -70,7 +70,7 @@ fn main() {
         .run(|cx| {
             init(cx);
             let bounds = Bounds::centered(None, size(px(520.), px(420.)), cx);
-            let _ = open_window(
+            open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     titlebar: Some(TitlebarOptions {
@@ -82,7 +82,8 @@ fn main() {
                 },
                 cx,
                 |_, cx| cx.new(|_| build_counter_view()),
-            );
+            )
+            .detach_and_log_err(cx);
         });
 }
 
@@ -95,37 +96,18 @@ mod tests {
     #[gpui_kit::test]
     fn counter_example_renders_and_handles_gxml_events(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(gpui_kit::Bounds::centered(
-                        None,
-                        size(px(520.), px(420.)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                cx,
-                |_, cx| cx.new(|_| build_counter_view()),
-            )
-            .expect("open example window")
-        });
+        let mut view = None;
+        let handle: gpui_kit::AnyWindowHandle = cx
+            .open_window(size(px(520.), px(420.)), |window, cx| {
+                let entity = cx.new(|_| build_counter_view());
+                view = Some(entity.clone());
+                gpui_kit::base::Root::new(entity, window, cx)
+            })
+            .into();
+        let view = view.expect("open example window");
 
-        let button_elem_id = |doc: &gxml_render::GxmlDocument, target_id: &str| {
-            fn walk(node: &gxml_render::GxmlNode, path: &str, id: &str) -> Option<gpui_kit::ElementId> {
-                if node.id() == Some(id) {
-                    return Some(gpui_kit::ElementId::Name(
-                        format!("gxml-{}-{}", path, node.uid).into(),
-                    ));
-                }
-                for (i, c) in node.children.iter().enumerate() {
-                    if let Some(found) = walk(c, &format!("{path}.{i}"), id) {
-                        return Some(found);
-                    }
-                }
-                None
-            }
-            walk(&doc.root, "0", target_id).expect("node id exists")
+        let button_elem_id = |_doc: &gxml_render::GxmlDocument, target_id: &'static str| {
+            gpui_kit::ElementId::Name(target_id.into())
         };
 
         let (inc_id, dec_id, reset_id) = cx.read(|cx| {

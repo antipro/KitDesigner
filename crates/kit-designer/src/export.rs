@@ -2,9 +2,9 @@ use crate::ui::ViewportPreset;
 use gxml_render::{GxmlDocument, GxmlRuntime};
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::{
-    App, AppContext as _, Bounds, Context, IntoElement, ParentElement as _, Pixels, Point, Render,
-    Size, Styled as _, Window, WindowBounds, WindowKind, WindowOptions, div, open_window, px,
-    size,
+    AppContext as _, AsyncApp, Bounds, Context, IntoElement, ParentElement as _, Pixels, Point,
+    Render, Size, Styled as _, Window, WindowBounds, WindowKind, WindowOptions, div, open_window,
+    px, size,
 };
 use image::{ExtendedColorType, ImageEncoder as _, RgbaImage, codecs::png::PngEncoder};
 use std::path::Path;
@@ -112,36 +112,40 @@ pub fn crop_rgba_image(
 }
 
 /// Render `document` cleanly into a hidden offscreen window at `logical_size`.
-pub fn render_document_to_rgba(
+pub async fn render_document_to_rgba(
     document: &GxmlDocument,
     logical_size: Size<Pixels>,
-    cx: &mut App,
+    cx: &mut AsyncApp,
 ) -> Result<RgbaImage, String> {
-    render_document_to_rgba_with_base_dir(document, None, logical_size, cx)
+    render_document_to_rgba_with_base_dir(document, None, logical_size, cx).await
 }
 
-pub fn render_document_to_rgba_with_base_dir(
+pub async fn render_document_to_rgba_with_base_dir(
     document: &GxmlDocument,
     base_dir: Option<&Path>,
     logical_size: Size<Pixels>,
-    cx: &mut App,
+    cx: &mut AsyncApp,
 ) -> Result<RgbaImage, String> {
     let doc = document.clone();
     let base_dir_owned = base_dir.map(Path::to_path_buf);
     let bounds = Bounds::new(Point::default(), logical_size);
-    let (handle, _) = open_window(
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            titlebar: None,
-            focus: false,
-            show: false,
-            kind: WindowKind::PopUp,
-            ..Default::default()
-        },
-        cx,
-        |_, cx| cx.new(|_| ExportCanvasView::new(doc, base_dir_owned.as_deref())),
-    )
-    .map_err(|err| format!("Failed to create export surface: {err}"))?;
+    let (handle, _) = cx
+        .update(|cx| {
+            open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    titlebar: None,
+                    focus: false,
+                    show: false,
+                    kind: WindowKind::PopUp,
+                    ..Default::default()
+                },
+                cx,
+                move |_, cx| cx.new(|_| ExportCanvasView::new(doc, base_dir_owned.as_deref())),
+            )
+        })
+        .await
+        .map_err(|err| format!("Failed to create export surface: {err}"))?;
 
     let capture_res = cx.update_window(handle, |_, window, cx| {
         window.resize(logical_size);
@@ -161,25 +165,25 @@ pub fn render_document_to_rgba_with_base_dir(
 }
 
 /// Export `document` as a clean PNG image file at `path`, returning `(width, height)` in pixels.
-pub fn export_document_to_png_file(
+pub async fn export_document_to_png_file(
     document: &GxmlDocument,
     logical_size: Size<Pixels>,
     path: &Path,
-    cx: &mut App,
+    cx: &mut AsyncApp,
 ) -> Result<(u32, u32), String> {
-    export_document_to_png_file_with_base_dir(document, None, logical_size, path, cx)
+    export_document_to_png_file_with_base_dir(document, None, logical_size, path, cx).await
 }
 
 /// Export `document` as a clean PNG image file at `path` with optional `base_dir` for resolving
 /// relative `stylesheets` paths.
-pub fn export_document_to_png_file_with_base_dir(
+pub async fn export_document_to_png_file_with_base_dir(
     document: &GxmlDocument,
     base_dir: Option<&Path>,
     logical_size: Size<Pixels>,
     path: &Path,
-    cx: &mut App,
+    cx: &mut AsyncApp,
 ) -> Result<(u32, u32), String> {
-    let rgba = render_document_to_rgba_with_base_dir(document, base_dir, logical_size, cx)?;
+    let rgba = render_document_to_rgba_with_base_dir(document, base_dir, logical_size, cx).await?;
     write_rgba_as_png(&rgba, path)
 }
 

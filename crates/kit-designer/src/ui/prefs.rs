@@ -339,7 +339,7 @@ pub fn open_prefs_window(
     workbench: Option<WeakEntity<Workbench>>,
     persist_on_change: bool,
     cx: &mut App,
-) -> (Option<AnyWindowHandle>, Option<WeakEntity<PrefsView>>) {
+) -> gpui_kit::Task<(Option<AnyWindowHandle>, Option<WeakEntity<PrefsView>>)> {
     if let Some(handle) = existing
         && handle
             .update(cx, |_, window, _| {
@@ -347,12 +347,11 @@ pub fn open_prefs_window(
             })
             .is_ok()
     {
-        return (Some(handle), existing_view);
+        return gpui_kit::Task::ready((Some(handle), existing_view));
     }
 
-    let mut created_view: Option<WeakEntity<PrefsView>> = None;
     let bounds = Bounds::centered(None, size(px(540.), px(630.)), cx);
-    let handle = open_window(
+    let task = open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             is_resizable: false,
@@ -364,13 +363,10 @@ pub fn open_prefs_window(
             ..Default::default()
         },
         cx,
-        |window, cx| {
-            let view = cx.new(|cx| PrefsView::new(workbench, persist_on_change, window, cx));
-            created_view = Some(view.downgrade());
-            view
-        },
-    )
-    .ok()
-    .map(|(handle, _)| handle);
-    (handle, created_view)
+        move |window, cx| cx.new(|cx| PrefsView::new(workbench, persist_on_change, window, cx)),
+    );
+    cx.spawn(async move |_| match task.await {
+        Ok((handle, view)) => (Some(handle), Some(view.downgrade())),
+        Err(_) => (None, None),
+    })
 }

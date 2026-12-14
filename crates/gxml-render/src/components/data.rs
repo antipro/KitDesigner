@@ -9,6 +9,7 @@ use gpui_kit::component::{
     diff::Diff,
     group_box::GroupBoxVariant,
     list::List,
+    scroll::ScrollbarMode,
     setting::{
         NumberFieldOptions, SettingField, SettingGroup, SettingItem, SettingPage, SettingSection,
         Settings,
@@ -67,7 +68,9 @@ fn render_declarative_table(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    let mut table = Table::new().with_size(parse_size(node.attr("size")));
+    let mut table = Table::new()
+        .id(ctx.node_element_id(node, path))
+        .with_size(parse_size(node.attr("size")));
     let mut has_parts = false;
 
     for (idx, child) in node.children.iter().enumerate() {
@@ -477,6 +480,9 @@ fn render_command(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) ->
     if let Some(ph) = node.attr("placeholder").filter(|s| !s.is_empty()) {
         cmd = cmd.placeholder(ph.to_owned());
     }
+    if let Some(aria) = node.attr("aria_label").filter(|s| !s.is_empty()) {
+        cmd = cmd.aria_label(aria.to_owned());
+    }
     for child in &node.children {
         if child.tag.eq_ignore_ascii_case("CommandGroup") || child.tag.eq_ignore_ascii_case("Group") {
             let mut group = CommandGroup::new();
@@ -508,6 +514,17 @@ fn render_diff(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> An
     let mut diff = Diff::new(state).w(px(460.)).h(px(180.));
     if let Some(sticky) = node.attr_bool(&["sticky_header"]) {
         diff = diff.sticky_header(sticky);
+    }
+    if let Some(mode) = node.attr("horizontal_scrollbar_mode") {
+        let parsed = match mode {
+            "hover" => Some(ScrollbarMode::Hover),
+            "always" => Some(ScrollbarMode::Always),
+            "scrolling" => Some(ScrollbarMode::Scrolling),
+            _ => None,
+        };
+        if let Some(mode) = parsed {
+            diff = diff.horizontal_scrollbar_mode(mode);
+        }
     }
     apply_common_style(diff, node, cx, ctx.include_margin).into_any_element()
 }
@@ -615,6 +632,9 @@ fn build_setting_item(node: &GxmlNode) -> SettingItem {
             )
         }
     };
+    if let Some(id) = node.id() {
+        item = item.id(SharedString::from(id.to_owned()));
+    }
     if let Some(desc) = node.attr("description").filter(|s| !s.is_empty()) {
         item = item.description(desc.to_owned());
     }

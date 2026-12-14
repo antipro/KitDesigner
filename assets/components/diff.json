@@ -2,10 +2,10 @@
   "name": "Diff",
   "xml_tag": "Diff",
   "category": "Advanced",
-  "crate": "gpui-kit@0.12.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.12.0/gpui_component/diff/struct.Diff.html",
+  "crate": "gpui-kit@0.13.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/diff/struct.Diff.html",
   "constructor": "gpui_kit::component::diff::Diff",
-  "available_in_0_12_0": true,
+  "available_in_0_13_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "retained_state",
@@ -305,6 +305,20 @@
       "group": "Behavior",
       "storage": "attribute",
       "rust": ".sticky_header(value)"
+    },
+    {
+      "key": "horizontal_scrollbar_mode",
+      "label": "H scrollbar mode",
+      "type": "enum",
+      "default": "scrolling",
+      "options": [
+        "scrolling",
+        "hover",
+        "always"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".horizontal_scrollbar_mode(ScrollbarMode::...)"
     }
   ],
   "shortcuts": [],
