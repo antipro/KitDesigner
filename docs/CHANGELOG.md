@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.11.0] - 2026-12-19
+
+### Added
+
+- **Embedded Fallback Stylesheets**: Added `set_fallback_stylesheet` / `clear_fallback_stylesheets` on [`StylesheetManager`](../crates/gxml-render/src/css.rs) and [`GxmlRuntime`](../crates/gxml-render/src/view.rs) so external `stylesheets="..."` references can fall back to embedded CSS when running outside a local `samples/` directory without recording false file-read errors.
+
+### Fixed
+
+- **CSS Theming Sample in Packaged Builds**: Registered embedded `css_theming.css` and `css_theming_dark.css` fallbacks in [`Workbench::load_sample`](../crates/kit-designer/src/ui/workbench.rs) when no on-disk `samples/` folder is present, surfaced `last_css_errors()` in the workbench status bar, and updated [`samples/css_theming.gxml`](../samples/css_theming.gxml) to use `<Tag variant="success" label="Live CSS" />` instead of `<Badge />`.
+
 ## [v0.10.0] - 2026-12-14
 
 ### Added
