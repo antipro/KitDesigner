@@ -463,6 +463,7 @@ mod tests {
             ("ecommerce_catalog.gxml", include_str!("../../../samples/ecommerce_catalog.gxml")),
             ("crm_directory.gxml", include_str!("../../../samples/crm_directory.gxml")),
             ("analytics_suite.gxml", include_str!("../../../samples/analytics_suite.gxml")),
+            ("css_theming.gxml", include_str!("../../../samples/css_theming.gxml")),
         ];
 
         for (name, xml) in samples {
@@ -2592,5 +2593,120 @@ mod tests {
         .unwrap();
         let is_dark_restored = cx.read(|cx| cx.theme().is_dark());
         assert_eq!(was_dark, is_dark_restored, "second click should restore theme mode");
+    }
+
+    #[gpui_kit::test]
+    fn css_theming_sample_applies_external_stylesheet_and_styles(cx: &mut TestAppContext) {
+        fn find_id_path(node: &GxmlNode, target: &str, path: &str) -> Option<(String, u64)> {
+            if node.id() == Some(target) {
+                return Some((path.to_owned(), node.uid));
+            }
+            for (idx, child) in node.children.iter().enumerate() {
+                if let Some(found) = find_id_path(child, target, &format!("{path}.{idx}")) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        cx.update(crate::init);
+        let (handle, workbench) = open_workbench_window(cx, size(px(1400.), px(880.)));
+
+        let (
+            title_path,
+            title_uid,
+            ftitle_path,
+            ftitle_uid,
+            base_dir,
+            css_errors,
+            styled_root_p,
+            styled_header_bg,
+            badge_tag,
+        ) = cx
+            .update_window(handle, |_, window, cx| {
+                workbench.update(cx, |wb, cx| {
+                    wb.load_sample(include_str!("../../../samples/css_theming.gxml"), window, cx);
+                });
+                window.render_frame(cx);
+                workbench.update(cx, |wb, _| {
+                    let tp = find_id_path(&wb.runtime.document.root, "title", "0")
+                        .expect("title in css_theming");
+                    let fp = find_id_path(&wb.runtime.document.root, "featured_title", "0")
+                        .expect("featured_title in css_theming");
+                    let styled = wb
+                        .runtime
+                        .stylesheets
+                        .resolve_document(&wb.runtime.document, wb.runtime.base_dir.as_deref());
+                    let root_p = styled
+                        .as_ref()
+                        .and_then(|r| r.attr("p"))
+                        .map(str::to_owned);
+                    let header_bg = styled
+                        .as_ref()
+                        .and_then(|r| r.children.first())
+                        .and_then(|h| h.attr("bg"))
+                        .map(str::to_owned);
+                    let badge_tag = styled
+                        .as_ref()
+                        .and_then(|r| r.children.first())
+                        .and_then(|h| h.children.first())
+                        .and_then(|row| row.children.get(1))
+                        .map(|n| n.tag.clone());
+                    (
+                        tp.0,
+                        tp.1,
+                        fp.0,
+                        fp.1,
+                        wb.runtime.base_dir.clone(),
+                        wb.runtime.last_css_errors().to_vec(),
+                        root_p,
+                        header_bg,
+                        badge_tag,
+                    )
+                })
+            })
+            .unwrap();
+
+        assert!(base_dir.is_some(), "base_dir should be set for samples");
+        assert!(css_errors.is_empty(), "unexpected css errors: {css_errors:?}");
+        assert_eq!(styled_root_p.as_deref(), Some("28px"));
+        assert_eq!(styled_header_bg.as_deref(), Some("#ffffff"));
+        assert_eq!(badge_tag.as_deref(), Some("Tag"));
+
+        let title_el = gpui_kit::ElementId::Name(format!("gxml-{title_path}-{title_uid}").into());
+        let ftitle_el =
+            gpui_kit::ElementId::Name(format!("gxml-{ftitle_path}-{ftitle_uid}").into());
+        let (title_bounds, ftitle_bounds) = cx
+            .update_window(handle, |_, window, _| {
+                (
+                    window.find(title_el).bounds(),
+                    window.find(ftitle_el).bounds(),
+                )
+            })
+            .unwrap();
+        assert!(
+            ftitle_bounds.origin.y > title_bounds.origin.y + px(80.0),
+            "expected CSS spacing between header title and card title: title={title_bounds:?}, ftitle={ftitle_bounds:?}"
+        );
+
+        // Verify fallback stylesheets work even when base_dir is None (e.g., packaged app).
+        let mut runtime = gxml_render::GxmlRuntime::from_str(include_str!(
+            "../../../samples/css_theming.gxml"
+        ))
+        .expect("parse css_theming");
+        runtime.set_fallback_stylesheet(
+            "css_theming.css",
+            include_str!("../../../samples/css_theming.css"),
+        );
+        let fallback_styled = runtime
+            .stylesheets
+            .resolve_document(&runtime.document, None)
+            .expect("fallback stylesheet should resolve");
+        assert!(
+            runtime.last_css_errors().is_empty(),
+            "fallback stylesheet should not record file errors: {:?}",
+            runtime.last_css_errors()
+        );
+        assert_eq!(fallback_styled.attr("p"), Some("28px"));
+        assert_eq!(fallback_styled.attr("bg"), Some("#f8fafc"));
     }
 }

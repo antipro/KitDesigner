@@ -1516,6 +1516,15 @@ impl Workbench {
             .find(|p| p.is_dir());
             if samples_dir.is_some() {
                 self.runtime.set_base_dir(samples_dir);
+            } else {
+                self.runtime.set_fallback_stylesheet(
+                    "css_theming.css",
+                    include_str!("../../../../samples/css_theming.css"),
+                );
+                self.runtime.set_fallback_stylesheet(
+                    "css_theming_dark.css",
+                    include_str!("../../../../samples/css_theming_dark.css"),
+                );
             }
         }
     }
@@ -1546,6 +1555,7 @@ impl Workbench {
         cx: &mut Context<Self>,
     ) {
         self.selected_uid = doc.root.uid;
+        self.runtime.clear_fallback_stylesheets();
         self.runtime.set_base_dir(
             path.as_deref()
                 .and_then(Path::parent)
@@ -2746,6 +2756,8 @@ impl Render for Workbench {
         });
         let status_right = if let Some(err) = &self.xml_error {
             format!("XML Error: {err}")
+        } else if let Some(css_err) = self.runtime.last_css_errors().first() {
+            format!("CSS Error: {css_err}")
         } else {
             format!("gpui-kit 0.13.0 · {:?}", self.center_mode)
         };

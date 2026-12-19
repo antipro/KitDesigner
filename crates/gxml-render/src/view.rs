@@ -146,6 +146,16 @@ impl GxmlRuntime {
         self.stylesheets.clear_runtime_stylesheets();
     }
 
+    /// Register an embedded fallback stylesheet used when `spec` cannot be read from disk.
+    pub fn set_fallback_stylesheet(&mut self, spec: impl Into<String>, css: &str) {
+        self.stylesheets.set_fallback_stylesheet(spec, css);
+    }
+
+    /// Remove all registered fallback stylesheets.
+    pub fn clear_fallback_stylesheets(&mut self) {
+        self.stylesheets.clear_fallback_stylesheets();
+    }
+
     /// Force-reload all external `.css` files referenced by `stylesheets` attributes.
     pub fn reload_stylesheets(&mut self) {
         self.stylesheets.invalidate_file_cache();

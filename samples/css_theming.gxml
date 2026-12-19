@@ -3,7 +3,7 @@
     <VStack id="header" class="page-header">
       <HStack justify="between" items="center">
         <Label id="title" class="title" label="External CSS Styling Demo" />
-        <Badge id="badge_live" variant="success" label="Live CSS" />
+        <Tag id="badge_live" variant="success" label="Live CSS" />
       </HStack>
       <Label id="subtitle" class="subtitle" label="Edit samples/css_theming.css to see styles update in real time." />
     </VStack>

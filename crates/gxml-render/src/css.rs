@@ -782,6 +782,7 @@ pub struct StylesheetManager {
     files: HashMap<PathBuf, CachedFileStylesheet>,
     extra_files: Vec<String>,
     runtime_sheets: Vec<(String, Stylesheet)>,
+    fallbacks: HashMap<String, Stylesheet>,
     last_errors: Vec<String>,
 }
 
@@ -845,6 +846,16 @@ impl StylesheetManager {
         self.runtime_sheets.clear();
     }
 
+    /// Register an embedded fallback stylesheet used when `spec` cannot be read from disk.
+    pub fn set_fallback_stylesheet(&mut self, spec: impl Into<String>, css: &str) {
+        self.fallbacks.insert(spec.into(), Stylesheet::parse(css));
+    }
+
+    /// Remove all registered fallback stylesheets.
+    pub fn clear_fallback_stylesheets(&mut self) {
+        self.fallbacks.clear();
+    }
+
     /// Clear cached file stylesheets so they are re-read from disk on next render.
     pub fn invalidate_file_cache(&mut self) {
         self.files.clear();
@@ -904,7 +915,7 @@ impl StylesheetManager {
         changed
     }
 
-    fn ensure_loaded(&mut self, path: &Path) -> Option<Stylesheet> {
+    fn ensure_loaded(&mut self, path: &Path, record_error: bool) -> Option<Stylesheet> {
         if let Some(cached) = self.files.get(path) {
             return cached.exists.then(|| cached.sheet.clone());
         }
@@ -924,8 +935,10 @@ impl StylesheetManager {
                 Some(sheet)
             }
             Err(err) => {
-                self.last_errors
-                    .push(format!("Failed to read CSS {}: {err}", path.display()));
+                if record_error {
+                    self.last_errors
+                        .push(format!("Failed to read CSS {}: {err}", path.display()));
+                }
                 self.files.insert(
                     path.to_path_buf(),
                     CachedFileStylesheet {
@@ -938,6 +951,15 @@ impl StylesheetManager {
                 None
             }
         }
+    }
+
+    fn load_spec(&mut self, spec: &str, base_dir: Option<&Path>) -> Option<Stylesheet> {
+        let path = resolve_stylesheet_path(spec, base_dir);
+        let fallback = self.fallbacks.get(spec).cloned();
+        if let Some(sheet) = self.ensure_loaded(&path, fallback.is_none()) {
+            return Some(sheet);
+        }
+        fallback
     }
 
     /// Resolve all active stylesheets against `doc` and return a styled root node if any
@@ -958,16 +980,14 @@ impl StylesheetManager {
         self.last_errors.clear();
         let mut doc_sheets = Vec::new();
         for spec in &doc.stylesheets {
-            let path = resolve_stylesheet_path(spec, base_dir);
-            if let Some(sheet) = self.ensure_loaded(&path) {
+            if let Some(sheet) = self.load_spec(spec, base_dir) {
                 doc_sheets.push(sheet);
             }
         }
         let extra_specs = self.extra_files.clone();
         let mut extra_sheets = Vec::new();
         for spec in &extra_specs {
-            let path = resolve_stylesheet_path(spec, base_dir);
-            if let Some(sheet) = self.ensure_loaded(&path) {
+            if let Some(sheet) = self.load_spec(spec, base_dir) {
                 extra_sheets.push(sheet);
             }
         }
@@ -990,8 +1010,7 @@ impl StylesheetManager {
             if !refs.is_empty() {
                 let mut combined = inherited_sheets.to_vec();
                 for spec in refs {
-                    let path = resolve_stylesheet_path(&spec, base_dir);
-                    if let Some(sheet) = self.ensure_loaded(&path) {
+                    if let Some(sheet) = self.load_spec(&spec, base_dir) {
                         combined.push(sheet);
                     }
                 }
