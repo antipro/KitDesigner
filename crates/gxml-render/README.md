@@ -1,6 +1,6 @@
 # gxml-render
 
-GXML (GPUI Markup XML) declarative UI parser, serializer, retained component state store, controller/event dispatcher, and live widget renderer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **0.13.0**.
+GXML (GPUI Markup XML) declarative UI parser, serializer, retained component state store, controller/event dispatcher, and live widget renderer built for [`gpui-kit`](https://crates.io/crates/gpui-kit) **1.0.0**.
 
 ## Development Tool: Kit Designer
 
@@ -32,7 +32,7 @@ cargo run -p kit-designer -- --check path/to/layout.gxml
 
 1. File readability and UTF-8 XML well-formedness (with line/column diagnostics).
 2. Non-empty `<Gxml>` document envelope.
-3. Valid `gpui-kit 0.13.0` component tags (after canonical alias normalization).
+3. Valid `gpui-kit 1.0.0` component tags (after canonical alias normalization).
 4. Unique `id` attributes within each document (for `StateStore` and event lookups).
 5. Structural warnings when leaf components or restricted containers receive unexpected child tags.
 

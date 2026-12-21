@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.12.0] - 2026-12-21
+
+### Changed
+
+- **Upgraded to `gpui-kit 1.0.0`**: Updated workspace, `gxml-render`, `kit-designer`, and [`examples/counter_app`](../examples/counter_app/Cargo.toml) dependencies from `gpui-kit 0.13.0` to `gpui-kit 1.0.0` (which moves the default backend from `gpui-pre` snapshots to official standalone `gpui 0.3.0`, alongside `gpui-component 1.0.0`, `gpui-base 1.0.0`, `gpui-kit-assets 1.0.0`, and `gpui-fast 0.1.23`), and regenerated all **99** component specs in [`assets/component-properties.json`](../assets/component-properties.json) and [`assets/components/`](../assets/components).
+- **Updated Spec Generator & Metadata**: Updated [`tools/generate_component_specs.py`](../tools/generate_component_specs.py), [`catalog.rs`](../crates/kit-designer/src/catalog.rs) (`available_in_1_0_0`), [`i18n.rs`](../crates/kit-designer/src/i18n.rs), [`about.gxml`](../crates/kit-designer/src/ui/about.gxml), [`docs/SKILL.md`](../docs/SKILL.md), and README documentation to target `gpui-kit 1.0.0`.
+
 ## [v0.11.0] - 2026-12-19
 
 ### Added

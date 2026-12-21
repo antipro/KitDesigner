@@ -2,10 +2,10 @@
   "name": "Button",
   "xml_tag": "Button",
   "category": "Basic",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/button/struct.Button.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.Button.html",
   "constructor": "gpui_kit::component::button::Button",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -528,6 +528,7 @@
         "Undo",
         "Undo2",
         "User",
+        "WholeWord",
         "WindowClose",
         "WindowMaximize",
         "WindowMinimize",
@@ -554,7 +555,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "outline",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     },
     {
       "key": "compact",
@@ -562,7 +563,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "compact",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     }
   ],
   "api_attributes": [
@@ -676,6 +677,19 @@
       "editor": "readonly"
     },
     {
+      "key": "aria_selected",
+      "label": "Expose whether this button is the selected item of a set, such as the current page of a pagination control",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "aria_selected",
+      "rust_type": "bool",
+      "description": "Expose whether this button is the selected item of a set, such as the current page of a pagination control.  When unset, the button does not expose a selected state. This is separate from [`Selectable::selected`], which controls the button's visual selected style.",
+      "editor": "readonly"
+    },
+    {
       "key": "tab_index",
       "label": "Set the tab index of the button, it will be used to focus the button by tab key",
       "type": "number",
@@ -727,6 +741,10 @@
     {
       "method": "on_hover",
       "description": "Add hover handler, the bool parameter indicates whether the mouse is hovering."
+    },
+    {
+      "method": "active",
+      "description": "Set the style applied while the button is pressed, extending the variant's pressed colors. For example, `.active(|this| this.shadow(pressed_shadow))` can give a tactile button a sunken edge.  Also applies to selected buttons and open popup triggers, preserving their selected colors unless the refinement overrides them. Never applies while disabled or loading. By default, no additional pressed style is applied. Calling this again replaces the previous custom pressed style."
     }
   ]
 }

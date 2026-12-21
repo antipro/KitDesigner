@@ -2,10 +2,10 @@
   "name": "Settings",
   "xml_tag": "Settings",
   "category": "Advanced",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.Settings.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/setting/struct.Settings.html",
   "constructor": "gpui_kit::component::setting::Settings",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": true,
   "child_tags": [
     "SettingPage",
@@ -324,8 +324,78 @@
       "rust_method": "with_group_variant"
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "key": "selected_index",
+      "label": "The page on display, and the group the sidebar marks in it",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "selected_index",
+      "source": "gpui-component@1.0.0"
+    },
+    {
+      "key": "page_ix",
+      "label": "Page ix",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "page_ix",
+      "source": "gpui-component@1.0.0"
+    },
+    {
+      "key": "group_ix",
+      "label": "Group ix",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "group_ix",
+      "source": "gpui-component@1.0.0"
+    },
+    {
+      "key": "item_ix",
+      "label": "Item ix",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "item_ix",
+      "source": "gpui-component@1.0.0"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "size",
+      "source": "gpui-component@1.0.0"
+    },
+    {
+      "key": "group_variant",
+      "label": "Group variant",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "group_variant",
+      "source": "gpui-component@1.0.0"
+    },
+    {
+      "key": "layout",
+      "label": "Layout",
+      "type": "boolean",
+      "value": true,
+      "rust_method": "layout",
+      "source": "gpui-component@1.0.0"
+    }
+  ],
   "api_attributes": [
+    {
+      "key": "searchable",
+      "label": "Set whether the sidebar shows the search field, default is `true`",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "searchable",
+      "rust_type": "bool",
+      "description": "Set whether the sidebar shows the search field, default is `true`.  A settings view with a handful of pages may not need one. With `false` the header with the search field is left out; a query set through [`SettingsState`] still filters the pages, and focusing the state focuses the page list.",
+      "editor": "readonly"
+    },
     {
       "key": "sidebar_size_range",
       "label": "Set the resize range of the sidebar, default is `160px",
@@ -445,6 +515,166 @@
       "rust_method": "state",
       "rust_type": "&Entity<SettingsState>",
       "description": "Use a [`SettingsState`] owned by the application, to select a page, reveal an item or search from outside the settings, and to read the page on display.  Without it, the settings keep their own state.",
+      "editor": "readonly"
+    },
+    {
+      "key": "page",
+      "label": "Add a page to the section",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "page",
+      "rust_type": "SettingPage",
+      "description": "Add a page to the section.",
+      "editor": "readonly"
+    },
+    {
+      "key": "pages",
+      "label": "Add pages to the section",
+      "type": "content",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "pages",
+      "rust_type": "impl IntoIterator<Item = SettingPage>",
+      "description": "Add pages to the section.",
+      "editor": "readonly"
+    },
+    {
+      "key": "set_selected_index",
+      "label": "Show a page, scrolled to the given group if any",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "set_selected_index",
+      "rust_type": "SelectIndex",
+      "description": "Show a page, scrolled to the given group if any.  While a search hides the page or the group, the first page that matches is shown, as when the selected page stops matching.",
+      "editor": "readonly"
+    },
+    {
+      "key": "reveal_item",
+      "label": "Show the item with the given [id](crate::setting::SettingItem::id): select its page, scroll the item into view and tint it",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "reveal_item",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Show the item with the given [id](crate::setting::SettingItem::id): select its page, scroll the item into view and tint it.  The request is carried out after the settings next render, so it can be made as soon as the state is created. A search that hides the item is cleared. Keyboard focus stays where it is; assistive technology announces the item instead.  The tint holds until the user presses a key, clicks or scrolls in the settings, or for at most 10 seconds once the window is active, then fades.  Revealing is best effort: an id that no item has is ignored, and a later request replaces one that has not been carried out yet.",
+      "editor": "readonly"
+    },
+    {
+      "key": "set_query",
+      "label": "Search the settings for the given text, as if typed in the search box",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "set_query",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Search the settings for the given text, as if typed in the search box.  `set_value` does not emit [`InputEvent::Change`], so this notifies the state itself, and an observer follows the query however it was set.",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_page_ix",
+      "label": "With page ix",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_page_ix",
+      "rust_type": "usize",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_group_ix",
+      "label": "With group ix",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_group_ix",
+      "rust_type": "usize",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_item_ix",
+      "label": "With item ix",
+      "type": "number",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_item_ix",
+      "rust_type": "usize",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_size",
+      "label": "With size",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_size",
+      "rust_type": "Size",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_group_variant",
+      "label": "With group variant",
+      "type": "enum",
+      "default": null,
+      "options": [
+        "normal",
+        "fill",
+        "outline"
+      ],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_group_variant",
+      "rust_type": "GroupBoxVariant",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_layout",
+      "label": "With layout",
+      "type": "enum_or_custom",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_layout",
+      "rust_type": "Axis",
+      "description": "",
+      "editor": "readonly"
+    },
+    {
+      "key": "with_disabled",
+      "label": "With disabled",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "with_disabled",
+      "rust_type": "bool",
+      "description": "",
       "editor": "readonly"
     }
   ],

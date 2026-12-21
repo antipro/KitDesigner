@@ -2,10 +2,10 @@
   "name": "Breadcrumb",
   "xml_tag": "Breadcrumb",
   "category": "Navigation",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/breadcrumb/struct.Breadcrumb.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/breadcrumb/struct.Breadcrumb.html",
   "constructor": "gpui_kit::component::breadcrumb::Breadcrumb",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": true,
   "child_tags": [
     "BreadcrumbItem"
@@ -302,6 +302,19 @@
   ],
   "shortcuts": [],
   "api_attributes": [
+    {
+      "key": "id",
+      "label": "Set the breadcrumb's element id, replacing the default taken from where [`Breadcrumb::new`] was called",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "id",
+      "rust_type": "impl Into<ElementId>",
+      "description": "Set the breadcrumb's element id, replacing the default taken from where [`Breadcrumb::new`] was called.  Pass one where a single `Breadcrumb::new` renders several breadcrumbs as siblings, such as in a loop: they share the default id, so assistive technology gets only the first of them, and GPUI's debug builds panic on the duplicate while it is connected.",
+      "editor": "readonly"
+    },
     {
       "key": "child",
       "label": "Add an [`BreadcrumbItem`] to the breadcrumb",

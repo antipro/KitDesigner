@@ -242,9 +242,9 @@ mod tests {
     }
 
     #[test]
-    fn catalog_loads_all_upgraded_0_13_0_specs() {
+    fn catalog_loads_all_upgraded_1_0_0_specs() {
         let cat = catalog::catalog();
-        assert_eq!(cat.api, "gpui-kit 0.13.0");
+        assert_eq!(cat.api, "gpui-kit 1.0.0");
         assert_eq!(cat.components.len(), 99);
         assert!(!cat.components.contains_key("Chart"));
         for required in [
@@ -335,7 +335,7 @@ mod tests {
         }
         assert_eq!(
             catalog::component_spec("VStack").map(|s| s.docs.as_str()),
-            Some("https://docs.rs/gpui-component/0.13.0/gpui_component/fn.v_flex.html")
+            Some("https://docs.rs/gpui-component/1.0.0/gpui_component/fn.v_flex.html")
         );
     }
 

@@ -2,10 +2,10 @@
   "name": "Menu",
   "xml_tag": "Menu",
   "category": "Navigation",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/menu/struct.PopupMenu.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/menu/struct.PopupMenu.html",
   "constructor": "gpui_kit::component::menu::PopupMenu",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -305,7 +305,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "separator",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     }
   ],
   "api_attributes": [

@@ -2,10 +2,10 @@
   "name": "LiveRegion",
   "xml_tag": "LiveRegion",
   "category": "Feedback",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/live_region/struct.LiveRegion.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/live_region/struct.LiveRegion.html",
   "constructor": "gpui_kit::component::live_region::LiveRegion",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -323,7 +323,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "assertive",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     }
   ],
   "api_attributes": [],

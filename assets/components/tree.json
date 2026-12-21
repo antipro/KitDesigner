@@ -2,10 +2,10 @@
   "name": "Tree",
   "xml_tag": "Tree",
   "category": "Advanced",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/tree/struct.Tree.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/tree/struct.Tree.html",
   "constructor": "gpui_kit::component::tree::Tree",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": false,
   "child_tags": [
     "TreeItem"

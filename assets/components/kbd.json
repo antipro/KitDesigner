@@ -2,10 +2,10 @@
   "name": "Kbd",
   "xml_tag": "Kbd",
   "category": "Basic",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/kbd/struct.Kbd.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/kbd/struct.Kbd.html",
   "constructor": "gpui_kit::component::kbd::Kbd",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -341,7 +341,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "outline",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     }
   ],
   "api_attributes": [],

@@ -384,7 +384,7 @@ fn render_description_list(
     }
     if !has_items {
         list = list
-            .item("Version", "0.13.0", 1)
+            .item("Version", "1.0.0", 1)
             .item("Status", "Active", 1);
     }
 

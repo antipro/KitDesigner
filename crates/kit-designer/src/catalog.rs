@@ -32,7 +32,7 @@ pub struct ComponentSpec {
     pub crate_name: String,
     pub docs: String,
     pub constructor: String,
-    pub available_in_0_13_0: bool,
+    pub available_in_1_0_0: bool,
     pub accepts_children: bool,
     #[serde(default)]
     pub child_tags: Vec<String>,

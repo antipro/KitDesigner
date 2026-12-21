@@ -71,7 +71,7 @@ impl<'a> RenderCtx<'a> {
 
 pub type ChildRenderer<'a> = &'a dyn Fn(&GxmlNode, &str, &mut Window, &mut App) -> AnyElement;
 
-/// Dispatch a GXML node to its authentic `gpui-kit 0.13.0` component renderer.
+/// Dispatch a GXML node to its authentic `gpui-kit 1.0.0` component renderer.
 pub fn dispatch_component(
     node: &GxmlNode,
     path: &str,

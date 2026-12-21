@@ -13,7 +13,7 @@
 
     <DescriptionList id="about_specs" layout="horizontal" size="sm" bordered="true" columns="1">
       <Item id="spec_engine" label="Render Engine" value="gxml-render" />
-      <Item id="spec_uikit" label="UI Kit" value="gpui-kit 0.13.0" />
+      <Item id="spec_uikit" label="UI Kit" value="gpui-kit 1.0.0" />
       <Item id="spec_catalog" label="Catalog" value="99 components" />
       <Item id="spec_license" label="License" value="Apache-2.0" />
     </DescriptionList>

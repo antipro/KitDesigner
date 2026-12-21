@@ -2,10 +2,10 @@
   "name": "Field",
   "xml_tag": "Field",
   "category": "Form",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/form/struct.Field.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/form/struct.Field.html",
   "constructor": "gpui_kit::component::form::Field",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": true,
   "child_tags": [],
   "state_model": "configured_element",
@@ -332,7 +332,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "items_start",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     },
     {
       "key": "items_end",
@@ -340,7 +340,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "items_end",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     },
     {
       "key": "items_center",
@@ -348,7 +348,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "items_center",
-      "source": "gpui-component@0.13.0"
+      "source": "gpui-component@1.0.0"
     }
   ],
   "api_attributes": [
@@ -389,6 +389,19 @@
       "rust_method": "description_fn",
       "rust_type": "F",
       "description": "Sets the description for the form field using a function.",
+      "editor": "readonly"
+    },
+    {
+      "key": "error",
+      "label": "Shows a validation error for the field, such as \"Enter a valid address\"",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "error",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Shows a validation error for the field, such as \"Enter a valid address\".  The error takes the place of the description while it is set, and is drawn in the danger color with an icon, so it does not rely on color alone. Pass it only while the value is invalid, for example with `.when_some(error, |field, error| field.error(error))`.",
       "editor": "readonly"
     },
     {

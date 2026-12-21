@@ -2,10 +2,10 @@
   "name": "DatePicker",
   "xml_tag": "DatePicker",
   "category": "Form",
-  "crate": "gpui-kit@0.13.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/date_picker/struct.DatePicker.html",
+  "crate": "gpui-kit@1.0.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/date_picker/struct.DatePicker.html",
   "constructor": "gpui_kit::component::time::DatePicker",
-  "available_in_0_13_0": true,
+  "available_in_1_0_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "retained_state",
@@ -341,7 +341,7 @@
     },
     {
       "key": "number_of_months",
-      "label": "Set number of months to display in the calendar, default is 1",
+      "label": "Set number of months to display in the calendar, overriding [`DatePickerState::number_of_months`]",
       "type": "number",
       "default": null,
       "options": [],
@@ -349,7 +349,7 @@
       "storage": "attribute",
       "rust_method": "number_of_months",
       "rust_type": "usize",
-      "description": "Set number of months to display in the calendar, default is 1.",
+      "description": "Set number of months to display in the calendar, overriding [`DatePickerState::number_of_months`].",
       "editor": "readonly"
     },
     {

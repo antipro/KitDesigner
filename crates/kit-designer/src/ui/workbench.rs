@@ -2759,7 +2759,7 @@ impl Render for Workbench {
         } else if let Some(css_err) = self.runtime.last_css_errors().first() {
             format!("CSS Error: {css_err}")
         } else {
-            format!("gpui-kit 0.13.0 · {:?}", self.center_mode)
+            format!("gpui-kit 1.0.0 · {:?}", self.center_mode)
         };
 
         v_flex()

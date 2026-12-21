@@ -1,15 +1,15 @@
 {
   "version": 2,
-  "api": "gpui-kit 0.13.0",
+  "api": "gpui-kit 1.0.0",
   "components": {
     "Div": {
       "name": "Div",
       "xml_tag": "Div",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui)",
-      "docs": "https://docs.rs/gpui-kit/0.13.0/gpui_kit/struct.Div.html",
+      "crate": "gpui-kit@1.0.0 (gpui)",
+      "docs": "https://docs.rs/gpui-kit/1.0.0/gpui_kit/struct.Div.html",
       "constructor": "gpui_kit::div()",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -310,10 +310,10 @@
       "name": "VStack",
       "xml_tag": "VStack",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/fn.v_flex.html",
+      "crate": "gpui-kit@1.0.0 (gpui)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/fn.v_flex.html",
       "constructor": "gpui_kit::component::v_flex()",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -614,10 +614,10 @@
       "name": "HStack",
       "xml_tag": "HStack",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/fn.h_flex.html",
+      "crate": "gpui-kit@1.0.0 (gpui)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/fn.h_flex.html",
       "constructor": "gpui_kit::component::h_flex()",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -918,10 +918,10 @@
       "name": "GroupBox",
       "xml_tag": "GroupBox",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/group_box/struct.GroupBox.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/group_box/struct.GroupBox.html",
       "constructor": "gpui_kit::component::group_box::GroupBox",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -1298,10 +1298,10 @@
       "name": "Collapsible",
       "xml_tag": "Collapsible",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/collapsible/struct.Collapsible.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/collapsible/struct.Collapsible.html",
       "constructor": "gpui_kit::component::collapsible::Collapsible",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Trigger",
@@ -1650,10 +1650,10 @@
       "name": "Scrollable",
       "xml_tag": "Scrollable",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/scroll/struct.Scrollable.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/scroll/struct.Scrollable.html",
       "constructor": "gpui_kit::component::scroll::Scrollable",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -1981,10 +1981,10 @@
       "name": "Resizable",
       "xml_tag": "Resizable",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/resizable/struct.ResizablePanelGroup.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/resizable/struct.ResizablePanelGroup.html",
       "constructor": "gpui_kit::component::resizable::ResizablePanelGroup",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "ResizablePanel"
@@ -2287,10 +2287,10 @@
       "name": "GridLayout",
       "xml_tag": "GridLayout",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/grid_layout/struct.GridLayout.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/grid_layout/struct.GridLayout.html",
       "constructor": "gpui_kit::component::grid_layout::GridLayout",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "GridItem"
@@ -2593,10 +2593,10 @@
       "name": "Separator",
       "xml_tag": "Separator",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/separator/struct.Separator.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/separator/struct.Separator.html",
       "constructor": "gpui_kit::component::separator::Separator",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -2936,7 +2936,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "dashed",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [],
@@ -2946,10 +2946,10 @@
       "name": "DescriptionList",
       "xml_tag": "DescriptionList",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/description_list/struct.DescriptionList.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/description_list/struct.DescriptionList.html",
       "constructor": "gpui_kit::component::description_list::DescriptionList",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "DescriptionItem"
@@ -3251,7 +3251,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "separator",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -3353,10 +3353,10 @@
       "name": "Empty",
       "xml_tag": "Empty",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/empty/struct.Empty.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/empty/struct.Empty.html",
       "constructor": "gpui_kit::component::empty::Empty",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "EmptyHeader",
@@ -3779,6 +3779,7 @@
             "Undo",
             "Undo2",
             "User",
+            "WholeWord",
             "WindowClose",
             "WindowMaximize",
             "WindowMinimize",
@@ -3824,10 +3825,10 @@
       "name": "Theme",
       "xml_tag": "Theme",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/theme/struct.Theme.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/theme/struct.Theme.html",
       "constructor": "gpui_kit::component::theme::Theme",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -4128,10 +4129,10 @@
       "name": "Root",
       "xml_tag": "Root",
       "category": "Layout",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/struct.Root.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/struct.Root.html",
       "constructor": "gpui_kit::component::Root",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -4432,10 +4433,10 @@
       "name": "Button",
       "xml_tag": "Button",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/button/struct.Button.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.Button.html",
       "constructor": "gpui_kit::component::button::Button",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -4958,6 +4959,7 @@
             "Undo",
             "Undo2",
             "User",
+            "WholeWord",
             "WindowClose",
             "WindowMaximize",
             "WindowMinimize",
@@ -4984,7 +4986,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "outline",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "compact",
@@ -4992,7 +4994,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "compact",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -5106,6 +5108,19 @@
           "editor": "readonly"
         },
         {
+          "key": "aria_selected",
+          "label": "Expose whether this button is the selected item of a set, such as the current page of a pagination control",
+          "type": "boolean",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "aria_selected",
+          "rust_type": "bool",
+          "description": "Expose whether this button is the selected item of a set, such as the current page of a pagination control.  When unset, the button does not expose a selected state. This is separate from [`Selectable::selected`], which controls the button's visual selected style.",
+          "editor": "readonly"
+        },
+        {
           "key": "tab_index",
           "label": "Set the tab index of the button, it will be used to focus the button by tab key",
           "type": "number",
@@ -5157,6 +5172,10 @@
         {
           "method": "on_hover",
           "description": "Add hover handler, the bool parameter indicates whether the mouse is hovering."
+        },
+        {
+          "method": "active",
+          "description": "Set the style applied while the button is pressed, extending the variant's pressed colors. For example, `.active(|this| this.shadow(pressed_shadow))` can give a tactile button a sunken edge.  Also applies to selected buttons and open popup triggers, preserving their selected colors unless the refinement overrides them. Never applies while disabled or loading. By default, no additional pressed style is applied. Calling this again replaces the previous custom pressed style."
         }
       ]
     },
@@ -5164,10 +5183,10 @@
       "name": "ButtonGroup",
       "xml_tag": "ButtonGroup",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/button/struct.ButtonGroup.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.ButtonGroup.html",
       "constructor": "gpui_kit::component::button::ButtonGroup",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Button"
@@ -5509,7 +5528,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "compact",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "outline",
@@ -5517,7 +5536,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "outline",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -5559,10 +5578,10 @@
       "name": "ButtonIcon",
       "xml_tag": "ButtonIcon",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/button/struct.Button.html#method.icon",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.Button.html#method.icon",
       "constructor": "gpui_kit::component::button::ButtonIcon",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -5962,6 +5981,7 @@
             "Undo",
             "Undo2",
             "User",
+            "WholeWord",
             "WindowClose",
             "WindowMaximize",
             "WindowMinimize",
@@ -6029,10 +6049,10 @@
       "name": "DropdownButton",
       "xml_tag": "DropdownButton",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/button/struct.DropdownButton.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.DropdownButton.html",
       "constructor": "gpui_kit::component::button::DropdownButton",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -6381,7 +6401,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "outline",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -6427,10 +6447,10 @@
       "name": "Toggle",
       "xml_tag": "Toggle",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/button/struct.Toggle.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.Toggle.html",
       "constructor": "gpui_kit::component::button::Toggle",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -6885,6 +6905,7 @@
             "Undo",
             "Undo2",
             "User",
+            "WholeWord",
             "WindowClose",
             "WindowMaximize",
             "WindowMinimize",
@@ -6931,10 +6952,10 @@
       "name": "ToggleGroup",
       "xml_tag": "ToggleGroup",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/button/struct.ToggleGroup.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.ToggleGroup.html",
       "constructor": "gpui_kit::component::button::ToggleGroup",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Toggle"
@@ -7269,7 +7290,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "segmented",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "single",
@@ -7277,7 +7298,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "single",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -7306,6 +7327,19 @@
           "rust_type": "impl IntoIterator<Item = impl Into<Toggle>>",
           "description": "Add multiple [`Toggle`]s to the group.",
           "editor": "readonly"
+        },
+        {
+          "key": "accessibility_label",
+          "label": "Set the name a screen reader announces for the group, such as \"Working days\" for a row of weekday toggles",
+          "type": "string",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "accessibility_label",
+          "rust_type": "impl Into<SharedString>",
+          "description": "Set the name a screen reader announces for the group, such as \"Working days\" for a row of weekday toggles.  The group is exposed as a toolbar, and each toggle is named on its own; this names what the toggles are for. Nothing is added to the screen.",
+          "editor": "readonly"
         }
       ],
       "callbacks": [
@@ -7319,10 +7353,10 @@
       "name": "Label",
       "xml_tag": "Label",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/label/struct.Label.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/label/struct.Label.html",
       "constructor": "gpui_kit::component::label::Label",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -7673,10 +7707,10 @@
       "name": "Text",
       "xml_tag": "Text",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui)",
-      "docs": "https://docs.rs/gpui-kit/0.13.0/gpui_kit/struct.Text.html",
+      "crate": "gpui-kit@1.0.0 (gpui)",
+      "docs": "https://docs.rs/gpui-kit/1.0.0/gpui_kit/struct.Text.html",
       "constructor": "gpui_kit::div().child(...)",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -8026,10 +8060,10 @@
       "name": "Link",
       "xml_tag": "Link",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/link/struct.Link.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/link/struct.Link.html",
       "constructor": "gpui_kit::component::link::Link",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -8371,10 +8405,10 @@
       "name": "Icon",
       "xml_tag": "Icon",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/icon/struct.Icon.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/icon/struct.Icon.html",
       "constructor": "gpui_kit::component::icon::Icon",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -8774,6 +8808,7 @@
             "Undo",
             "Undo2",
             "User",
+            "WholeWord",
             "WindowClose",
             "WindowMaximize",
             "WindowMinimize",
@@ -8856,10 +8891,10 @@
       "name": "Image",
       "xml_tag": "Image",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui)",
-      "docs": "https://docs.rs/gpui-kit/0.13.0/gpui_kit/fn.img.html",
+      "crate": "gpui-kit@1.0.0 (gpui)",
+      "docs": "https://docs.rs/gpui-kit/1.0.0/gpui_kit/fn.img.html",
       "constructor": "gpui_kit::img(source)",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -9169,10 +9204,10 @@
       "name": "Badge",
       "xml_tag": "Badge",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/badge/struct.Badge.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/badge/struct.Badge.html",
       "constructor": "gpui_kit::component::badge::Badge",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -9624,6 +9659,7 @@
             "Undo",
             "Undo2",
             "User",
+            "WholeWord",
             "WindowClose",
             "WindowMaximize",
             "WindowMinimize",
@@ -9641,7 +9677,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "dot",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [],
@@ -9651,10 +9687,10 @@
       "name": "Tag",
       "xml_tag": "Tag",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/tag/struct.Tag.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/tag/struct.Tag.html",
       "constructor": "gpui_kit::component::tag::Tag",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -10004,7 +10040,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "outline",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "rounded_full",
@@ -10012,7 +10048,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "rounded_full",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -10049,10 +10085,10 @@
       "name": "Kbd",
       "xml_tag": "Kbd",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/kbd/struct.Kbd.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/kbd/struct.Kbd.html",
       "constructor": "gpui_kit::component::kbd::Kbd",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -10388,7 +10424,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "outline",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [],
@@ -10398,10 +10434,10 @@
       "name": "Avatar",
       "xml_tag": "Avatar",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/avatar/struct.Avatar.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/avatar/struct.Avatar.html",
       "constructor": "gpui_kit::component::avatar::Avatar",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -10749,10 +10785,10 @@
       "name": "AvatarGroup",
       "xml_tag": "AvatarGroup",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/avatar/struct.AvatarGroup.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/avatar/struct.AvatarGroup.html",
       "constructor": "gpui_kit::component::avatar::AvatarGroup",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Avatar"
@@ -11054,7 +11090,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "ellipsis",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -11104,10 +11140,10 @@
       "name": "Spinner",
       "xml_tag": "Spinner",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/spinner/struct.Spinner.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/spinner/struct.Spinner.html",
       "constructor": "gpui_kit::component::spinner::Spinner",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -11531,6 +11567,7 @@
             "Undo",
             "Undo2",
             "User",
+            "WholeWord",
             "WindowClose",
             "WindowMaximize",
             "WindowMinimize",
@@ -11563,10 +11600,10 @@
       "name": "Skeleton",
       "xml_tag": "Skeleton",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/skeleton/struct.Skeleton.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/skeleton/struct.Skeleton.html",
       "constructor": "gpui_kit::component::skeleton::Skeleton",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -11875,7 +11912,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "secondary",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [],
@@ -11885,10 +11922,10 @@
       "name": "ShimmerText",
       "xml_tag": "ShimmerText",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/shimmer/struct.ShimmerText.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/shimmer/struct.ShimmerText.html",
       "constructor": "gpui_kit::component::shimmer::ShimmerText",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -12286,10 +12323,10 @@
       "name": "Progress",
       "xml_tag": "Progress",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/progress/struct.Progress.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/progress/struct.Progress.html",
       "constructor": "gpui_kit::component::progress::Progress",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -12635,10 +12672,10 @@
       "name": "ProgressCircle",
       "xml_tag": "ProgressCircle",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/progress/struct.ProgressCircle.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/progress/struct.ProgressCircle.html",
       "constructor": "gpui_kit::component::progress::ProgressCircle",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -12999,10 +13036,10 @@
       "name": "Rating",
       "xml_tag": "Rating",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/rating/struct.Rating.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/rating/struct.Rating.html",
       "constructor": "gpui_kit::component::rating::Rating",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -13384,10 +13421,10 @@
       "name": "Clipboard",
       "xml_tag": "Clipboard",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/clipboard/struct.Clipboard.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/clipboard/struct.Clipboard.html",
       "constructor": "gpui_kit::component::clipboard::Clipboard",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -13760,10 +13797,10 @@
       "name": "Checkbox",
       "xml_tag": "Checkbox",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/checkbox/struct.Checkbox.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/checkbox/struct.Checkbox.html",
       "constructor": "gpui_kit::component::checkbox::Checkbox",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -14212,10 +14249,10 @@
       "name": "Radio",
       "xml_tag": "Radio",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/radio/struct.Radio.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/radio/struct.Radio.html",
       "constructor": "gpui_kit::component::radio::Radio",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -14618,10 +14655,10 @@
       "name": "RadioGroup",
       "xml_tag": "RadioGroup",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/radio/struct.RadioGroup.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/radio/struct.RadioGroup.html",
       "constructor": "gpui_kit::component::radio::RadioGroup",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Radio"
@@ -15005,10 +15042,10 @@
       "name": "Switch",
       "xml_tag": "Switch",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/switch/struct.Switch.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/switch/struct.Switch.html",
       "constructor": "gpui_kit::component::switch::Switch",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -15461,10 +15498,10 @@
       "name": "Slider",
       "xml_tag": "Slider",
       "category": "Basic",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/slider/struct.Slider.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/slider/struct.Slider.html",
       "constructor": "gpui_kit::component::slider::Slider",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -15822,7 +15859,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "horizontal",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "vertical",
@@ -15830,7 +15867,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "vertical",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "reverse",
@@ -15838,7 +15875,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "reverse",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -15888,10 +15925,10 @@
       "name": "Input",
       "xml_tag": "Input",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/input/struct.Input.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.Input.html",
       "constructor": "gpui_kit::component::input::Input",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -16269,7 +16306,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "h_full",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "mask_toggle",
@@ -16277,7 +16314,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "mask_toggle",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -16524,10 +16561,10 @@
       "name": "Textarea",
       "xml_tag": "Textarea",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/input/struct.Textarea.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.Textarea.html",
       "constructor": "gpui_kit::component::input::Textarea",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -16988,10 +17025,10 @@
       "name": "Editor",
       "xml_tag": "Editor",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/input/struct.Editor.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.Editor.html",
       "constructor": "gpui_kit::component::input::Editor",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -17446,10 +17483,10 @@
       "name": "NumberInput",
       "xml_tag": "NumberInput",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/input/struct.NumberInput.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.NumberInput.html",
       "constructor": "gpui_kit::component::input::NumberInput",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -17858,10 +17895,10 @@
       "name": "OtpInput",
       "xml_tag": "OtpInput",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/input/struct.OtpInput.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.OtpInput.html",
       "constructor": "gpui_kit::component::input::OtpInput",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -18205,10 +18242,10 @@
       "name": "InputGroup",
       "xml_tag": "InputGroup",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/input/struct.InputGroup.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.InputGroup.html",
       "constructor": "gpui_kit::component::input::InputGroup",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Input",
@@ -18593,10 +18630,10 @@
       "name": "Select",
       "xml_tag": "Select",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/select/struct.Select.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/select/struct.Select.html",
       "constructor": "gpui_kit::component::select::Select",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [
         "Item",
@@ -19087,10 +19124,10 @@
       "name": "Combobox",
       "xml_tag": "Combobox",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/combobox/struct.Combobox.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/combobox/struct.Combobox.html",
       "constructor": "gpui_kit::component::combobox::Combobox",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [
         "Item",
@@ -19541,10 +19578,10 @@
       "name": "DatePicker",
       "xml_tag": "DatePicker",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/date_picker/struct.DatePicker.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/date_picker/struct.DatePicker.html",
       "constructor": "gpui_kit::component::time::DatePicker",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -19880,7 +19917,7 @@
         },
         {
           "key": "number_of_months",
-          "label": "Set number of months to display in the calendar, default is 1",
+          "label": "Set number of months to display in the calendar, overriding [`DatePickerState::number_of_months`]",
           "type": "number",
           "default": null,
           "options": [],
@@ -19888,7 +19925,7 @@
           "storage": "attribute",
           "rust_method": "number_of_months",
           "rust_type": "usize",
-          "description": "Set number of months to display in the calendar, default is 1.",
+          "description": "Set number of months to display in the calendar, overriding [`DatePickerState::number_of_months`].",
           "editor": "readonly"
         },
         {
@@ -19911,10 +19948,10 @@
       "name": "TimeField",
       "xml_tag": "TimeField",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/time_field/struct.TimeField.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/time_field/struct.TimeField.html",
       "constructor": "gpui_kit::component::time::TimeField",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -20229,10 +20266,10 @@
       "name": "Calendar",
       "xml_tag": "Calendar",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/calendar/struct.Calendar.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/calendar/struct.Calendar.html",
       "constructor": "gpui_kit::component::time::Calendar",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -20560,10 +20597,10 @@
       "name": "ColorPicker",
       "xml_tag": "ColorPicker",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/color_picker/struct.ColorPicker.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/color_picker/struct.ColorPicker.html",
       "constructor": "gpui_kit::component::color_picker::ColorPicker",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -20944,10 +20981,10 @@
       "name": "Form",
       "xml_tag": "Form",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/form/struct.Form.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/form/struct.Form.html",
       "constructor": "gpui_kit::component::form::Form",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Field"
@@ -21353,10 +21390,10 @@
       "name": "Field",
       "xml_tag": "Field",
       "category": "Form",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/form/struct.Field.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/form/struct.Field.html",
       "constructor": "gpui_kit::component::form::Field",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -21683,7 +21720,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "items_start",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "items_end",
@@ -21691,7 +21728,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "items_end",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "items_center",
@@ -21699,7 +21736,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "items_center",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -21740,6 +21777,19 @@
           "rust_method": "description_fn",
           "rust_type": "F",
           "description": "Sets the description for the form field using a function.",
+          "editor": "readonly"
+        },
+        {
+          "key": "error",
+          "label": "Shows a validation error for the field, such as \"Enter a valid address\"",
+          "type": "string",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "error",
+          "rust_type": "impl Into<SharedString>",
+          "description": "Shows a validation error for the field, such as \"Enter a valid address\".  The error takes the place of the description while it is set, and is drawn in the danger color with an icon, so it does not rely on color alone. Pass it only while the value is invalid, for example with `.when_some(error, |field, error| field.error(error))`.",
           "editor": "readonly"
         },
         {
@@ -21801,10 +21851,10 @@
       "name": "Accordion",
       "xml_tag": "Accordion",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/accordion/struct.Accordion.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/accordion/struct.Accordion.html",
       "constructor": "gpui_kit::component::accordion::Accordion",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "AccordionItem"
@@ -22168,10 +22218,10 @@
       "name": "TabBar",
       "xml_tag": "TabBar",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/tab/struct.TabBar.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/tab/struct.TabBar.html",
       "constructor": "gpui_kit::component::tab::TabBar",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Tab"
@@ -22524,7 +22574,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "pill",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "outline",
@@ -22532,7 +22582,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "outline",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "segmented",
@@ -22540,7 +22590,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "segmented",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "underline",
@@ -22548,7 +22598,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "underline",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "folder",
@@ -22556,7 +22606,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "folder",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -22696,10 +22746,10 @@
       "name": "Breadcrumb",
       "xml_tag": "Breadcrumb",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/breadcrumb/struct.Breadcrumb.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/breadcrumb/struct.Breadcrumb.html",
       "constructor": "gpui_kit::component::breadcrumb::Breadcrumb",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "BreadcrumbItem"
@@ -22997,6 +23047,19 @@
       "shortcuts": [],
       "api_attributes": [
         {
+          "key": "id",
+          "label": "Set the breadcrumb's element id, replacing the default taken from where [`Breadcrumb::new`] was called",
+          "type": "string",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "id",
+          "rust_type": "impl Into<ElementId>",
+          "description": "Set the breadcrumb's element id, replacing the default taken from where [`Breadcrumb::new`] was called.  Pass one where a single `Breadcrumb::new` renders several breadcrumbs as siblings, such as in a loop: they share the default id, so assistive technology gets only the first of them, and GPUI's debug builds panic on the duplicate while it is connected.",
+          "editor": "readonly"
+        },
+        {
           "key": "child",
           "label": "Add an [`BreadcrumbItem`] to the breadcrumb",
           "type": "string",
@@ -23029,10 +23092,10 @@
       "name": "Pagination",
       "xml_tag": "Pagination",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/pagination/struct.Pagination.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/pagination/struct.Pagination.html",
       "constructor": "gpui_kit::component::pagination::Pagination",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -23361,7 +23424,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "compact",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -23390,10 +23453,10 @@
       "name": "Stepper",
       "xml_tag": "Stepper",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/stepper/struct.Stepper.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/stepper/struct.Stepper.html",
       "constructor": "gpui_kit::component::stepper::Stepper",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "StepperItem"
@@ -23727,7 +23790,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "vertical",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -23782,10 +23845,10 @@
       "name": "Sidebar",
       "xml_tag": "Sidebar",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/sidebar/struct.Sidebar.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/sidebar/struct.Sidebar.html",
       "constructor": "gpui_kit::component::sidebar::Sidebar",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -24170,10 +24233,10 @@
       "name": "Toolbar",
       "xml_tag": "Toolbar",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/toolbar/struct.Toolbar.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/toolbar/struct.Toolbar.html",
       "constructor": "gpui_kit::component::toolbar::Toolbar",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -24540,10 +24603,10 @@
       "name": "TitleBar",
       "xml_tag": "TitleBar",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/title_bar/struct.TitleBar.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/title_bar/struct.TitleBar.html",
       "constructor": "gpui_kit::component::title_bar::TitleBar",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -24867,10 +24930,10 @@
       "name": "StatusBar",
       "xml_tag": "StatusBar",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/status_bar/struct.StatusBar.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/status_bar/struct.StatusBar.html",
       "constructor": "gpui_kit::component::status_bar::StatusBar",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Left",
@@ -25201,10 +25264,10 @@
       "name": "Menu",
       "xml_tag": "Menu",
       "category": "Navigation",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/menu/struct.PopupMenu.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/menu/struct.PopupMenu.html",
       "constructor": "gpui_kit::component::menu::PopupMenu",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -25504,7 +25567,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "separator",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -25744,10 +25807,10 @@
       "name": "Alert",
       "xml_tag": "Alert",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/alert/struct.Alert.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/alert/struct.Alert.html",
       "constructor": "gpui_kit::component::alert::Alert",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -26114,7 +26177,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "banner",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -26162,10 +26225,10 @@
       "name": "Tooltip",
       "xml_tag": "Tooltip",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/tooltip/struct.Tooltip.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/tooltip/struct.Tooltip.html",
       "constructor": "gpui_kit::component::tooltip::Tooltip",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -26498,10 +26561,10 @@
       "name": "Popover",
       "xml_tag": "Popover",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/popover/struct.Popover.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/popover/struct.Popover.html",
       "constructor": "gpui_kit::component::popover::Popover",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Trigger",
@@ -26980,10 +27043,10 @@
       "name": "HoverCard",
       "xml_tag": "HoverCard",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/hover_card/struct.HoverCard.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/hover_card/struct.HoverCard.html",
       "constructor": "gpui_kit::component::hover_card::HoverCard",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Trigger",
@@ -27384,10 +27447,10 @@
       "name": "Dialog",
       "xml_tag": "Dialog",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/dialog/struct.Dialog.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/dialog/struct.Dialog.html",
       "constructor": "gpui_kit::component::dialog::Dialog",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -27687,7 +27750,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "centered",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -27898,10 +27961,10 @@
       "name": "AlertDialog",
       "xml_tag": "AlertDialog",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/dialog/struct.AlertDialog.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/dialog/struct.AlertDialog.html",
       "constructor": "gpui_kit::component::dialog::AlertDialog",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -28320,7 +28383,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "confirm",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "centered",
@@ -28328,7 +28391,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "centered",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -28386,7 +28449,7 @@
         },
         {
           "key": "width",
-          "label": "Sets the width of the alert dialog, defaults to 420px",
+          "label": "Sets the width of the alert dialog",
           "type": "number",
           "default": null,
           "options": [],
@@ -28394,7 +28457,7 @@
           "storage": "attribute",
           "rust_method": "width",
           "rust_type": "impl Into<Pixels>",
-          "description": "Sets the width of the alert dialog, defaults to 420px.",
+          "description": "Sets the width of the alert dialog. Defaults to the [`Dialog`] width, 448px.",
           "editor": "readonly"
         },
         {
@@ -28461,10 +28524,10 @@
       "name": "Sheet",
       "xml_tag": "Sheet",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/sheet/struct.Sheet.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/sheet/struct.Sheet.html",
       "constructor": "gpui_kit::component::sheet::Sheet",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -28768,8 +28831,8 @@
           "group": "Component",
           "storage": "attribute",
           "rust_method": "title",
-          "rust_type": "impl IntoElement",
-          "description": "Sets the title of the sheet.",
+          "rust_type": "impl IntoElement + 'static",
+          "description": "Sets the title of the sheet.  A plain-text title also names the sheet for assistive technology.",
           "editor": "readonly"
         },
         {
@@ -28849,10 +28912,10 @@
       "name": "Notification",
       "xml_tag": "Notification",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/notification/struct.Notification.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/notification/struct.Notification.html",
       "constructor": "gpui_kit::component::notification::Notification",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -29152,7 +29215,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "id",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "system",
@@ -29160,7 +29223,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "system",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "in_app_and_system",
@@ -29168,7 +29231,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "in_app_and_system",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -29305,10 +29368,10 @@
       "name": "Bubble",
       "xml_tag": "Bubble",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/bubble/struct.Bubble.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/bubble/struct.Bubble.html",
       "constructor": "gpui_kit::component::bubble::Bubble",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -29673,10 +29736,10 @@
       "name": "Message",
       "xml_tag": "Message",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/message/struct.Message.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/message/struct.Message.html",
       "constructor": "gpui_kit::component::message::Message",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "configured_element",
@@ -30098,10 +30161,10 @@
       "name": "MessageScroller",
       "xml_tag": "MessageScroller",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/message_scroller/struct.MessageScroller.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/message_scroller/struct.MessageScroller.html",
       "constructor": "gpui_kit::component::message_scroller::MessageScroller",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -30525,10 +30588,10 @@
       "name": "Attachment",
       "xml_tag": "Attachment",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/attachment/struct.Attachment.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/attachment/struct.Attachment.html",
       "constructor": "gpui_kit::component::attachment::Attachment",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -30951,10 +31014,10 @@
       "name": "Marker",
       "xml_tag": "Marker",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/marker/struct.Marker.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/marker/struct.Marker.html",
       "constructor": "gpui_kit::component::marker::Marker",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -31397,10 +31460,10 @@
       "name": "LiveRegion",
       "xml_tag": "LiveRegion",
       "category": "Feedback",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/live_region/struct.LiveRegion.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/live_region/struct.LiveRegion.html",
       "constructor": "gpui_kit::component::live_region::LiveRegion",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -31718,7 +31781,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "assertive",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [],
@@ -31728,10 +31791,10 @@
       "name": "Table",
       "xml_tag": "Table",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/table/struct.Table.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/table/struct.Table.html",
       "constructor": "gpui_kit::component::table::Table",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "TableHeader",
@@ -32093,10 +32156,10 @@
       "name": "DataTable",
       "xml_tag": "DataTable",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/table/struct.DataTable.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/table/struct.DataTable.html",
       "constructor": "gpui_kit::component::table::DataTable",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [
         "Column",
@@ -32509,10 +32572,10 @@
       "name": "List",
       "xml_tag": "List",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/list/struct.List.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/list/struct.List.html",
       "constructor": "gpui_kit::component::list::List",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [
         "Item"
@@ -32855,10 +32918,10 @@
       "name": "Tree",
       "xml_tag": "Tree",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/tree/struct.Tree.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/tree/struct.Tree.html",
       "constructor": "gpui_kit::component::tree::Tree",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [
         "TreeItem"
@@ -33188,10 +33251,10 @@
       "name": "TextView",
       "xml_tag": "TextView",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/text/struct.TextView.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/text/struct.TextView.html",
       "constructor": "gpui_kit::component::text::TextView",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -33509,7 +33572,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "markdown_mdx",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -33618,7 +33681,7 @@
           "storage": "attribute",
           "rust_method": "stream_fade",
           "rust_type": "bool",
-          "description": "Fades streamed text in the way Claude reveals a reply: the words a `set_text` or `push_str` adds start transparent and light up one after another, each reaching full color over 280 ms. A chunk far larger than one keystroke burst -- a backfill, a replay -- fades as a whole instead, since nobody typed it. Text that replaces rather than extends the current content shows at once, and reduced motion disables the fade. Use [`Self::motion`] for other timing.",
+          "description": "Fades streamed text in the way Claude reveals a reply: the words a `set_text` or `push_str` adds start transparent and light up one after another, each reaching full color over 280 ms. A long update compresses the stagger so the last word still starts within the 280 ms fade. Text that replaces rather than extends the current content shows at once, and reduced motion disables the fade. Use [`Self::motion`] for other timing.",
           "editor": "readonly"
         },
         {
@@ -33771,10 +33834,10 @@
       "name": "LineChart",
       "xml_tag": "LineChart",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/chart/struct.LineChart.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/chart/struct.LineChart.html",
       "constructor": "gpui_kit::component::chart::LineChart",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Point"
@@ -34162,7 +34225,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "natural",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "linear",
@@ -34170,7 +34233,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "linear",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "step_after",
@@ -34178,7 +34241,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "step_after",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "dot",
@@ -34186,7 +34249,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "dot",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -34447,10 +34510,10 @@
       "name": "BarChart",
       "xml_tag": "BarChart",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/chart/struct.BarChart.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/chart/struct.BarChart.html",
       "constructor": "gpui_kit::component::chart::BarChart",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Point"
@@ -35107,10 +35170,10 @@
       "name": "AreaChart",
       "xml_tag": "AreaChart",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/chart/struct.AreaChart.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/chart/struct.AreaChart.html",
       "constructor": "gpui_kit::component::chart::AreaChart",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Point"
@@ -35498,7 +35561,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "natural",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "linear",
@@ -35506,7 +35569,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "linear",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         },
         {
           "key": "step_after",
@@ -35514,7 +35577,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "step_after",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -35775,10 +35838,10 @@
       "name": "PieChart",
       "xml_tag": "PieChart",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/chart/struct.PieChart.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/chart/struct.PieChart.html",
       "constructor": "gpui_kit::component::chart::PieChart",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "Point"
@@ -36323,10 +36386,10 @@
       "name": "Carousel",
       "xml_tag": "Carousel",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/carousel/struct.Carousel.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/carousel/struct.Carousel.html",
       "constructor": "gpui_kit::component::carousel::Carousel",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [],
       "state_model": "retained_state",
@@ -36641,10 +36704,10 @@
       "name": "Command",
       "xml_tag": "Command",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/command/struct.Command.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/command/struct.Command.html",
       "constructor": "gpui_kit::component::command::Command",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -36962,7 +37025,7 @@
           "type": "boolean",
           "value": true,
           "rust_method": "separator",
-          "source": "gpui-component@0.13.0"
+          "source": "gpui-component@1.0.0"
         }
       ],
       "api_attributes": [
@@ -37146,10 +37209,10 @@
       "name": "Diff",
       "xml_tag": "Diff",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/diff/struct.Diff.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/diff/struct.Diff.html",
       "constructor": "gpui_kit::component::diff::Diff",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -37728,6 +37791,19 @@
           "editor": "readonly"
         },
         {
+          "key": "notice",
+          "label": "Replaces the notice shown for a file without source rows",
+          "type": "enum_or_custom",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "notice",
+          "rust_type": "F",
+          "description": "Replaces the notice shown for a file without source rows.  Return `None` to keep the default message.",
+          "editor": "readonly"
+        },
+        {
           "key": "annotation_content",
           "label": "Compatibility alias for [`Self::render_annotation`]",
           "type": "enum_or_custom",
@@ -37833,10 +37909,10 @@
       "name": "Dock",
       "xml_tag": "Dock",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/dock/struct.DockArea.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/dock/struct.DockArea.html",
       "constructor": "gpui_kit::component::dock::DockArea",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -38137,10 +38213,10 @@
       "name": "Settings",
       "xml_tag": "Settings",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.Settings.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/setting/struct.Settings.html",
       "constructor": "gpui_kit::component::setting::Settings",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "SettingPage",
@@ -38459,8 +38535,78 @@
           "rust_method": "with_group_variant"
         }
       ],
-      "shortcuts": [],
+      "shortcuts": [
+        {
+          "key": "selected_index",
+          "label": "The page on display, and the group the sidebar marks in it",
+          "type": "boolean",
+          "value": true,
+          "rust_method": "selected_index",
+          "source": "gpui-component@1.0.0"
+        },
+        {
+          "key": "page_ix",
+          "label": "Page ix",
+          "type": "boolean",
+          "value": true,
+          "rust_method": "page_ix",
+          "source": "gpui-component@1.0.0"
+        },
+        {
+          "key": "group_ix",
+          "label": "Group ix",
+          "type": "boolean",
+          "value": true,
+          "rust_method": "group_ix",
+          "source": "gpui-component@1.0.0"
+        },
+        {
+          "key": "item_ix",
+          "label": "Item ix",
+          "type": "boolean",
+          "value": true,
+          "rust_method": "item_ix",
+          "source": "gpui-component@1.0.0"
+        },
+        {
+          "key": "size",
+          "label": "Size",
+          "type": "boolean",
+          "value": true,
+          "rust_method": "size",
+          "source": "gpui-component@1.0.0"
+        },
+        {
+          "key": "group_variant",
+          "label": "Group variant",
+          "type": "boolean",
+          "value": true,
+          "rust_method": "group_variant",
+          "source": "gpui-component@1.0.0"
+        },
+        {
+          "key": "layout",
+          "label": "Layout",
+          "type": "boolean",
+          "value": true,
+          "rust_method": "layout",
+          "source": "gpui-component@1.0.0"
+        }
+      ],
       "api_attributes": [
+        {
+          "key": "searchable",
+          "label": "Set whether the sidebar shows the search field, default is `true`",
+          "type": "boolean",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "searchable",
+          "rust_type": "bool",
+          "description": "Set whether the sidebar shows the search field, default is `true`.  A settings view with a handful of pages may not need one. With `false` the header with the search field is left out; a query set through [`SettingsState`] still filters the pages, and focusing the state focuses the page list.",
+          "editor": "readonly"
+        },
         {
           "key": "sidebar_size_range",
           "label": "Set the resize range of the sidebar, default is `160px",
@@ -38581,6 +38727,166 @@
           "rust_type": "&Entity<SettingsState>",
           "description": "Use a [`SettingsState`] owned by the application, to select a page, reveal an item or search from outside the settings, and to read the page on display.  Without it, the settings keep their own state.",
           "editor": "readonly"
+        },
+        {
+          "key": "page",
+          "label": "Add a page to the section",
+          "type": "enum_or_custom",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "page",
+          "rust_type": "SettingPage",
+          "description": "Add a page to the section.",
+          "editor": "readonly"
+        },
+        {
+          "key": "pages",
+          "label": "Add pages to the section",
+          "type": "content",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "pages",
+          "rust_type": "impl IntoIterator<Item = SettingPage>",
+          "description": "Add pages to the section.",
+          "editor": "readonly"
+        },
+        {
+          "key": "set_selected_index",
+          "label": "Show a page, scrolled to the given group if any",
+          "type": "enum_or_custom",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "set_selected_index",
+          "rust_type": "SelectIndex",
+          "description": "Show a page, scrolled to the given group if any.  While a search hides the page or the group, the first page that matches is shown, as when the selected page stops matching.",
+          "editor": "readonly"
+        },
+        {
+          "key": "reveal_item",
+          "label": "Show the item with the given [id](crate::setting::SettingItem::id): select its page, scroll the item into view and tint it",
+          "type": "string",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "reveal_item",
+          "rust_type": "impl Into<ElementId>",
+          "description": "Show the item with the given [id](crate::setting::SettingItem::id): select its page, scroll the item into view and tint it.  The request is carried out after the settings next render, so it can be made as soon as the state is created. A search that hides the item is cleared. Keyboard focus stays where it is; assistive technology announces the item instead.  The tint holds until the user presses a key, clicks or scrolls in the settings, or for at most 10 seconds once the window is active, then fades.  Revealing is best effort: an id that no item has is ignored, and a later request replaces one that has not been carried out yet.",
+          "editor": "readonly"
+        },
+        {
+          "key": "set_query",
+          "label": "Search the settings for the given text, as if typed in the search box",
+          "type": "string",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "set_query",
+          "rust_type": "impl Into<SharedString>",
+          "description": "Search the settings for the given text, as if typed in the search box.  `set_value` does not emit [`InputEvent::Change`], so this notifies the state itself, and an observer follows the query however it was set.",
+          "editor": "readonly"
+        },
+        {
+          "key": "with_page_ix",
+          "label": "With page ix",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "with_page_ix",
+          "rust_type": "usize",
+          "description": "",
+          "editor": "readonly"
+        },
+        {
+          "key": "with_group_ix",
+          "label": "With group ix",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "with_group_ix",
+          "rust_type": "usize",
+          "description": "",
+          "editor": "readonly"
+        },
+        {
+          "key": "with_item_ix",
+          "label": "With item ix",
+          "type": "number",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "with_item_ix",
+          "rust_type": "usize",
+          "description": "",
+          "editor": "readonly"
+        },
+        {
+          "key": "with_size",
+          "label": "With size",
+          "type": "enum_or_custom",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "with_size",
+          "rust_type": "Size",
+          "description": "",
+          "editor": "readonly"
+        },
+        {
+          "key": "with_group_variant",
+          "label": "With group variant",
+          "type": "enum",
+          "default": null,
+          "options": [
+            "normal",
+            "fill",
+            "outline"
+          ],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "with_group_variant",
+          "rust_type": "GroupBoxVariant",
+          "description": "",
+          "editor": "readonly"
+        },
+        {
+          "key": "with_layout",
+          "label": "With layout",
+          "type": "enum_or_custom",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "with_layout",
+          "rust_type": "Axis",
+          "description": "",
+          "editor": "readonly"
+        },
+        {
+          "key": "with_disabled",
+          "label": "With disabled",
+          "type": "boolean",
+          "default": null,
+          "options": [],
+          "group": "Component",
+          "storage": "attribute",
+          "rust_method": "with_disabled",
+          "rust_type": "bool",
+          "description": "",
+          "editor": "readonly"
         }
       ],
       "callbacks": []
@@ -38589,10 +38895,10 @@
       "name": "SettingSection",
       "xml_tag": "SettingSection",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.SettingSection.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/setting/struct.SettingSection.html",
       "constructor": "gpui_kit::component::setting::SettingSection",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "SettingPage"
@@ -38931,10 +39237,10 @@
       "name": "SettingPage",
       "xml_tag": "SettingPage",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.SettingPage.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/setting/struct.SettingPage.html",
       "constructor": "gpui_kit::component::setting::SettingPage",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "SettingGroup"
@@ -39335,10 +39641,10 @@
       "name": "SettingGroup",
       "xml_tag": "SettingGroup",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.SettingGroup.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/setting/struct.SettingGroup.html",
       "constructor": "gpui_kit::component::setting::SettingGroup",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": true,
       "child_tags": [
         "SettingItem"
@@ -39713,10 +40019,10 @@
       "name": "SettingItem",
       "xml_tag": "SettingItem",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/setting/struct.SettingItem.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/setting/struct.SettingItem.html",
       "constructor": "gpui_kit::component::setting::SettingItem",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "configured_element",
@@ -40123,10 +40429,10 @@
       "name": "Questionnaire",
       "xml_tag": "Questionnaire",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/questionnaire/struct.Questionnaire.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/questionnaire/struct.Questionnaire.html",
       "constructor": "gpui_kit::component::questionnaire::Questionnaire",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",
@@ -40427,10 +40733,10 @@
       "name": "VirtualList",
       "xml_tag": "VirtualList",
       "category": "Advanced",
-      "crate": "gpui-kit@0.13.0 (gpui-component)",
-      "docs": "https://docs.rs/gpui-component/0.13.0/gpui_component/virtual_list/struct.VirtualList.html",
+      "crate": "gpui-kit@1.0.0 (gpui-component)",
+      "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/virtual_list/struct.VirtualList.html",
       "constructor": "gpui_kit::component::virtual_list::VirtualList",
-      "available_in_0_13_0": true,
+      "available_in_1_0_0": true,
       "accepts_children": false,
       "child_tags": [],
       "state_model": "retained_state",

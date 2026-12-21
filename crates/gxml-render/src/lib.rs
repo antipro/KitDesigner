@@ -1,4 +1,4 @@
-//! GXML (GPUI Markup XML) render engine for `gpui-kit` 0.13.0.
+//! GXML (GPUI Markup XML) render engine for `gpui-kit` 1.0.0.
 
 pub mod ast;
 pub mod binding;
@@ -289,7 +289,7 @@ mod tests {
           </SettingPage>
         </SettingSection>
       </Settings>
-      <StatusBar left="Ready" right="v0.13.0" />
+      <StatusBar left="Ready" right="v1.0.0" />
     </VStack>
   </Scrollable>
 </Gxml>
