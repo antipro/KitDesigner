@@ -1,4 +1,4 @@
-"""Generate Kit Designer component metadata JSON from gpui-kit 1.0.0 sources.
+"""Generate Kit Designer component metadata JSON from gpui-kit 1.1.0 sources.
 
 The output is checked in under assets/components/ and assets/component-properties.json
 and consumed by the designer at runtime. Run with:
@@ -18,12 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CARGO_HOME = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
 CRATES_CACHE = ROOT / ".cache/crates-io"
-COMPONENT_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-component-1.0.0/src"))
-BASE_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-base-1.0.0/src"))
-ASSETS_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-kit-assets-1.0.0"))
+COMPONENT_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-component-1.1.0/src"))
+BASE_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-base-1.1.0/src"))
+ASSETS_CANDIDATES = sorted((CARGO_HOME / "registry/src").glob("*/gpui-kit-assets-1.1.0"))
 
 
-def fetch_crate_src(crate_name: str, version: str = "1.0.0") -> Path:
+def fetch_crate_src(crate_name: str, version: str = "1.1.0") -> Path:
     dest_root = CRATES_CACHE / f"{crate_name}-{version}"
     src_dir = dest_root / "src"
     if src_dir.exists():
@@ -42,12 +42,12 @@ def fetch_crate_src(crate_name: str, version: str = "1.0.0") -> Path:
 COMPONENT_SRC = (
     COMPONENT_CANDIDATES[0]
     if COMPONENT_CANDIDATES
-    else CARGO_HOME / "registry/src/gpui-component-1.0.0/src"
+    else CARGO_HOME / "registry/src/gpui-component-1.1.0/src"
 )
 BASE_SRC = (
     BASE_CANDIDATES[0]
     if BASE_CANDIDATES
-    else CARGO_HOME / "registry/src/gpui-base-1.0.0/src"
+    else CARGO_HOME / "registry/src/gpui-base-1.1.0/src"
 )
 ASSETS_PKG = ASSETS_CANDIDATES[0] if ASSETS_CANDIDATES else None
 
@@ -637,6 +637,7 @@ SPECIAL_ATTRIBUTES = {
         {"key": "secondary", "label": "Secondary text", "type": "string", "default": None, "group": "Content", "storage": "attribute", "rust": ".secondary(value)"},
         {"key": "masked", "label": "Masked", "type": "boolean", "default": False, "group": "Appearance", "storage": "attribute", "rust": ".masked(value)"},
         {"key": "highlights", "label": "Highlight text", "type": "string", "default": None, "group": "Appearance", "storage": "attribute", "rust": ".highlights(value)"},
+        {"key": "selectable", "label": "Selectable", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".selectable(value)"},
     ],
     "Icon": [
         {"key": "icon", "label": "Icon name", "type": "enum", "default": "CircleCheck", "options": ICON_OPTIONS, "group": "Content", "storage": "attribute", "rust": "Icon::new(IconName::...)"},
@@ -664,6 +665,7 @@ SPECIAL_ATTRIBUTES = {
         {"key": "selected_index", "label": "Selected index", "type": "integer", "default": 0, "min": 0, "group": "Behavior", "storage": "attribute", "rust": ".selected_index(Some(value))"},
         {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
         {"key": "menu", "label": "Overflow menu", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".menu(value)"},
+        {"key": "on_reorder", "label": "On reorder handler", "type": "string", "default": None, "group": "Events", "storage": "attribute", "rust": ".on_reorder(...)"},
     ],
     "Accordion": [
         {"key": "multiple", "label": "Allow multiple open", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".multiple(value)"},
@@ -823,6 +825,22 @@ SPECIAL_ATTRIBUTES = {
         {"key": "options", "label": "Dropdown options", "type": "string", "default": None, "group": "Component", "storage": "attribute", "rust_method": "options"},
         {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Component", "storage": "attribute", "rust_method": "disabled"},
         {"key": "layout", "label": "Layout", "type": "enum", "default": "horizontal", "options": ["horizontal", "vertical"], "group": "Component", "storage": "attribute", "rust_method": "layout"},
+    ],
+    "DataTable": [
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "multiple", "label": "Multiple selection", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": "TableState::multiple(value)"},
+    ],
+    "List": [
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "multiple", "label": "Multiple selection", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": "ListState::multiple(value)"},
+    ],
+    "Tree": [
+        {"key": "multiple", "label": "Multiple selection", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": "TreeState::multiple(value)"},
+    ],
+    "DatePicker": [
+        {"key": "size", "label": "Size", "type": "enum", "default": "medium", "options": ["xsmall", "small", "medium", "large"], "group": "Appearance", "storage": "attribute", "rust": ".with_size(...)"},
+        {"key": "disabled", "label": "Disabled", "type": "boolean", "default": False, "group": "Behavior", "storage": "attribute", "rust": ".disabled(value)"},
+        {"key": "accessibility_label", "label": "Accessibility label", "type": "string", "default": None, "group": "Behavior", "storage": "attribute", "rust": ".accessibility_label(value)"},
     ],
 }
 
@@ -987,14 +1005,14 @@ def extract_api(path: str, type_name: str, sources: dict[str, str], enums: dict[
 
 
 DOCS_URL_OVERRIDES = {
-    "VStack": "https://docs.rs/gpui-component/1.0.0/gpui_component/fn.v_flex.html",
-    "HStack": "https://docs.rs/gpui-component/1.0.0/gpui_component/fn.h_flex.html",
-    "Root": "https://docs.rs/gpui-component/1.0.0/gpui_component/struct.Root.html",
-    "ButtonIcon": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.Button.html#method.icon",
-    "Image": "https://docs.rs/gpui-kit/1.0.0/gpui_kit/fn.img.html",
-    "DatePicker": "https://docs.rs/gpui-component/1.0.0/gpui_component/date_picker/struct.DatePicker.html",
-    "TimeField": "https://docs.rs/gpui-component/1.0.0/gpui_component/time_field/struct.TimeField.html",
-    "Calendar": "https://docs.rs/gpui-component/1.0.0/gpui_component/calendar/struct.Calendar.html",
+    "VStack": "https://docs.rs/gpui-component/1.1.0/gpui_component/fn.v_flex.html",
+    "HStack": "https://docs.rs/gpui-component/1.1.0/gpui_component/fn.h_flex.html",
+    "Root": "https://docs.rs/gpui-component/1.1.0/gpui_component/struct.Root.html",
+    "ButtonIcon": "https://docs.rs/gpui-component/1.1.0/gpui_component/button/struct.Button.html#method.icon",
+    "Image": "https://docs.rs/gpui-kit/1.1.0/gpui_kit/fn.img.html",
+    "DatePicker": "https://docs.rs/gpui-component/1.1.0/gpui_component/date_picker/struct.DatePicker.html",
+    "TimeField": "https://docs.rs/gpui-component/1.1.0/gpui_component/time_field/struct.TimeField.html",
+    "Calendar": "https://docs.rs/gpui-component/1.1.0/gpui_component/calendar/struct.Calendar.html",
 }
 
 
@@ -1008,7 +1026,7 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
     attributes, callbacks = extract_api(path, rust_type, sources, enums) if crate_component else ([], [])
 
     shortcuts = [
-        {"key": item["method"], "label": item["label"], "type": "boolean", "value": True, "rust_method": item["method"], "source": "gpui-component@1.0.0"}
+        {"key": item["method"], "label": item["label"], "type": "boolean", "value": True, "rust_method": item["method"], "source": "gpui-component@1.1.0"}
         for item in attributes if item.get("kind") == "shortcut"
     ]
     attributes = [item for item in attributes if item.get("kind") != "shortcut"]
@@ -1018,8 +1036,8 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
     api_attributes = [item for item in attributes if item["key"] not in keys]
 
     if name in GPUI_PRIMITIVES:
-        crate_name = "gpui-kit@1.0.0 (gpui)"
-        docs_url = f"https://docs.rs/gpui-kit/1.0.0/gpui_kit/struct.{rust_type}.html"
+        crate_name = "gpui-kit@1.1.0 (gpui)"
+        docs_url = f"https://docs.rs/gpui-kit/1.1.0/gpui_kit/struct.{rust_type}.html"
         constructor = {
             "Div": "gpui_kit::div()",
             "VStack": "gpui_kit::component::v_flex()",
@@ -1028,18 +1046,18 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
             "Image": "gpui_kit::img(source)",
         }[name]
     else:
-        crate_name = "gpui-kit@1.0.0 (gpui-component)"
+        crate_name = "gpui-kit@1.1.0 (gpui-component)"
         if path:
             source = Path(path)
             docs_module = source.parent.as_posix()
             if docs_module == ".":
                 docs_module = "" if source.stem == "mod" else source.stem
             prefix = f"{docs_module}/" if docs_module else ""
-            docs_url = f"https://docs.rs/gpui-component/1.0.0/gpui_component/{prefix}struct.{rust_type}.html"
+            docs_url = f"https://docs.rs/gpui-component/1.1.0/gpui_component/{prefix}struct.{rust_type}.html"
             mod_prefix = f"{docs_module.replace('/', '::')}::" if docs_module else ""
             constructor = f"gpui_kit::component::{mod_prefix}{rust_type}"
         else:
-            docs_url = f"https://docs.rs/gpui-component/1.0.0/gpui_component/{name.lower()}/struct.{rust_type}.html"
+            docs_url = f"https://docs.rs/gpui-component/1.1.0/gpui_component/{name.lower()}/struct.{rust_type}.html"
             constructor = f"gpui_kit::component::{name}"
 
     docs_url = DOCS_URL_OVERRIDES.get(name, docs_url)
@@ -1059,7 +1077,7 @@ def normalize_component(name: str, category: str, sources: dict[str, str], struc
         "crate": crate_name,
         "docs": docs_url,
         "constructor": constructor,
-        "available_in_1_0_0": crate_component or name in GPUI_PRIMITIVES or name in PUBLIC_REEXPORTS,
+        "available_in_1_1_0": crate_component or name in GPUI_PRIMITIVES or name in PUBLIC_REEXPORTS,
         "accepts_children": name in CONTAINERS,
         "child_tags": CHILD_TAGS.get(name, []),
         "state_model": "retained_state" if name in RETAINED_STATE else "configured_element",
@@ -1126,7 +1144,7 @@ def main():
 
     INDEX.write_text(
         json.dumps(
-            {"version": 2, "api": "gpui-kit 1.0.0", "components": components},
+            {"version": 2, "api": "gpui-kit 1.1.0", "components": components},
             ensure_ascii=False,
             indent=2,
         )

@@ -2,10 +2,10 @@
   "name": "TabBar",
   "xml_tag": "TabBar",
   "category": "Navigation",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/tab/struct.TabBar.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/tab/struct.TabBar.html",
   "constructor": "gpui_kit::component::tab::TabBar",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": true,
   "child_tags": [
     "Tab"
@@ -349,6 +349,15 @@
       "group": "Behavior",
       "storage": "attribute",
       "rust": ".menu(value)"
+    },
+    {
+      "key": "on_reorder",
+      "label": "On reorder handler",
+      "type": "string",
+      "default": null,
+      "group": "Events",
+      "storage": "attribute",
+      "rust": ".on_reorder(...)"
     }
   ],
   "shortcuts": [
@@ -358,7 +367,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "pill",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "outline",
@@ -366,7 +375,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "outline",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "segmented",
@@ -374,7 +383,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "segmented",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "underline",
@@ -382,7 +391,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "underline",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "folder",
@@ -390,7 +399,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "folder",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     }
   ],
   "api_attributes": [
@@ -523,6 +532,10 @@
     {
       "method": "on_click",
       "description": "Set the on_click callback of the TabBar, the first parameter is the index of the clicked tab.  When this is set, the children's on_click will be ignored."
+    },
+    {
+      "method": "on_reorder",
+      "description": "Let the user rearrange the tabs by dragging one onto another, the way browser tabs reorder. The callback's presence turns reordering on, the way SwiftUI's `.onMove` gates list moves; there is no separate flag. The bar itself stays stateless: on the drop it calls back with the dragged tab's index and the index that tab should occupy once the move has removed it from its old position, and the caller applies the order. The drop lands on the side of the target the pointer is on, so dragging onto the last tab's far half reaches the end of the bar. Disabled tabs never start a drag. The drag ghost and the drop-side insertion line come with the callback and cannot be turned off separately."
     }
   ]
 }

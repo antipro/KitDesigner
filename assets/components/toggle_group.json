@@ -2,10 +2,10 @@
   "name": "ToggleGroup",
   "xml_tag": "ToggleGroup",
   "category": "Basic",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/button/struct.ToggleGroup.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/button/struct.ToggleGroup.html",
   "constructor": "gpui_kit::component::button::ToggleGroup",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": true,
   "child_tags": [
     "Toggle"
@@ -340,7 +340,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "segmented",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "single",
@@ -348,7 +348,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "single",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     }
   ],
   "api_attributes": [
@@ -389,6 +389,19 @@
       "rust_method": "accessibility_label",
       "rust_type": "impl Into<SharedString>",
       "description": "Set the name a screen reader announces for the group, such as \"Working days\" for a row of weekday toggles.  The group is exposed as a toolbar, and each toggle is named on its own; this names what the toggles are for. Nothing is added to the screen.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_id",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux).",
       "editor": "readonly"
     }
   ],

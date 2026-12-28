@@ -2,10 +2,10 @@
   "name": "Settings",
   "xml_tag": "Settings",
   "category": "Advanced",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/setting/struct.Settings.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/setting/struct.Settings.html",
   "constructor": "gpui_kit::component::setting::Settings",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": true,
   "child_tags": [
     "SettingPage",
@@ -331,7 +331,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "selected_index",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "page_ix",
@@ -339,7 +339,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "page_ix",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "group_ix",
@@ -347,7 +347,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "group_ix",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "item_ix",
@@ -355,7 +355,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "item_ix",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "size",
@@ -363,7 +363,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "size",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "group_variant",
@@ -371,7 +371,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "group_variant",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "layout",
@@ -379,7 +379,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "layout",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     }
   ],
   "api_attributes": [

@@ -2,10 +2,10 @@
   "name": "Notification",
   "xml_tag": "Notification",
   "category": "Feedback",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/notification/struct.Notification.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/notification/struct.Notification.html",
   "constructor": "gpui_kit::component::notification::Notification",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": true,
   "child_tags": [],
   "state_model": "configured_element",
@@ -305,7 +305,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "id",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "system",
@@ -313,7 +313,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "system",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     },
     {
       "key": "in_app_and_system",
@@ -321,7 +321,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "in_app_and_system",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     }
   ],
   "api_attributes": [
@@ -436,6 +436,19 @@
       "rust_method": "autohide",
       "rust_type": "bool",
       "description": "Set the auto hide of the notification, default is true.",
+      "editor": "readonly"
+    },
+    {
+      "key": "closable",
+      "label": "Set whether the user can dismiss the in-app toast, default is true",
+      "type": "boolean",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "closable",
+      "rust_type": "bool",
+      "description": "Set whether the user can dismiss the in-app toast, default is true.  When false, the close button is hidden and middle-click is ignored. An [`Notification::on_click`] handler, autohide and programmatic close still dismiss it. It has no effect on the system notification, which the OS notification center lets the user clear.",
       "editor": "readonly"
     }
   ],

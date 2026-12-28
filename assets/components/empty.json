@@ -2,10 +2,10 @@
   "name": "Empty",
   "xml_tag": "Empty",
   "category": "Layout",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/empty/struct.Empty.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/empty/struct.Empty.html",
   "constructor": "gpui_kit::component::empty::Empty",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": true,
   "child_tags": [
     "EmptyHeader",

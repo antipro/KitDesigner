@@ -142,8 +142,11 @@ pub struct StateStore {
     pub carousels: HashMap<String, Entity<CarouselState>>,
     pub commands: HashMap<String, Entity<CommandState>>,
     pub lists: HashMap<String, (Entity<ListState<GxmlListDelegate>>, GxmlListDelegate)>,
+    list_multiple: HashMap<String, bool>,
     pub tables: HashMap<String, (Entity<TableState<GxmlTableDelegate>>, GxmlTableDelegate)>,
+    table_multiple: HashMap<String, bool>,
     pub trees: HashMap<String, (Entity<TreeState>, Vec<(String, String, bool, bool)>)>,
+    tree_multiple: HashMap<String, bool>,
     pub diffs: HashMap<String, Entity<DiffState>>,
     pub grids: HashMap<String, Entity<GridLayoutState>>,
     grid_signatures: HashMap<String, (usize, Vec<GridArea>, bool, bool)>,
@@ -257,7 +260,7 @@ impl StateStore {
             "Tree" => self.sync_tree(&key, node, cx),
             "Diff" => {
                 self.diffs.entry(key.clone()).or_insert_with(|| {
-                    let default_patch = "--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1,3 +1,3 @@\n fn hello() {\n-    println!(\"old\");\n+    println!(\"gpui-kit 1.0.0\");\n }\n";
+                    let default_patch = "--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1,3 +1,3 @@\n fn hello() {\n-    println!(\"old\");\n+    println!(\"gpui-kit 1.1.0\");\n }\n";
                     let patch = node
                         .attr("patch")
                         .or(node.text.as_deref())
@@ -714,12 +717,15 @@ impl StateStore {
 
     fn sync_list(&mut self, key: &str, node: &GxmlNode, window: &mut Window, cx: &mut App) {
         let delegate = GxmlListDelegate::from_node(node);
+        let multiple = node.attr_bool(&["multiple"]).unwrap_or(false);
         let measure_row = delegate
             .items
             .iter()
             .position(|item| item.subtitle.is_some())
             .unwrap_or(0);
-        if let Some((entity, cached)) = self.lists.get_mut(key) {
+        if self.list_multiple.get(key).copied() == Some(multiple)
+            && let Some((entity, cached)) = self.lists.get_mut(key)
+        {
             if *cached != delegate {
                 *cached = delegate.clone();
                 entity.update(cx, |state, cx| {
@@ -731,18 +737,22 @@ impl StateStore {
             return;
         }
         let entity = cx.new(|cx| {
-            let mut state = ListState::new(delegate.clone(), window, cx);
+            let mut state = ListState::new(delegate.clone(), window, cx).multiple(multiple);
             if measure_row > 0 {
                 state.set_item_to_measure_index(IndexPath::default().row(measure_row), window, cx);
             }
             state
         });
         self.lists.insert(key.to_owned(), (entity, delegate));
+        self.list_multiple.insert(key.to_owned(), multiple);
     }
 
     fn sync_table(&mut self, key: &str, node: &GxmlNode, window: &mut Window, cx: &mut App) {
         let delegate = GxmlTableDelegate::from_node(node);
-        if let Some((entity, cached)) = self.tables.get_mut(key) {
+        let multiple = node.attr_bool(&["multiple"]).unwrap_or(false);
+        if self.table_multiple.get(key).copied() == Some(multiple)
+            && let Some((entity, cached)) = self.tables.get_mut(key)
+        {
             if *cached != delegate {
                 *cached = delegate.clone();
                 entity.update(cx, |state, cx| {
@@ -752,8 +762,9 @@ impl StateStore {
             }
             return;
         }
-        let entity = cx.new(|cx| TableState::new(delegate.clone(), window, cx));
+        let entity = cx.new(|cx| TableState::new(delegate.clone(), window, cx).multiple(multiple));
         self.tables.insert(key.to_owned(), (entity, delegate));
+        self.table_multiple.insert(key.to_owned(), multiple);
     }
 
     fn sync_tree(&mut self, key: &str, node: &GxmlNode, cx: &mut App) {
@@ -770,9 +781,12 @@ impl StateStore {
                 }
             }
         }
+        let multiple = node.attr_bool(&["multiple"]).unwrap_or(false);
         let mut snap = Vec::new();
         snapshot(node, &mut snap);
-        if let Some((entity, prev)) = self.trees.get_mut(key) {
+        if self.tree_multiple.get(key).copied() == Some(multiple)
+            && let Some((entity, prev)) = self.trees.get_mut(key)
+        {
             if *prev != snap {
                 *prev = snap;
                 let items = extract_tree_items(node);
@@ -781,8 +795,9 @@ impl StateStore {
             return;
         }
         let items = extract_tree_items(node);
-        let entity = cx.new(|cx| TreeState::new(cx).items(items));
+        let entity = cx.new(|cx| TreeState::new(cx).items(items).multiple(multiple));
         self.trees.insert(key.to_owned(), (entity, snap));
+        self.tree_multiple.insert(key.to_owned(), multiple);
     }
 
     fn retain_active(&mut self, active: &HashSet<String>) {
@@ -800,8 +815,11 @@ impl StateStore {
         self.carousels.retain(|k, _| active.contains(k));
         self.commands.retain(|k, _| active.contains(k));
         self.lists.retain(|k, _| active.contains(k));
+        self.list_multiple.retain(|k, _| active.contains(k));
         self.tables.retain(|k, _| active.contains(k));
+        self.table_multiple.retain(|k, _| active.contains(k));
         self.trees.retain(|k, _| active.contains(k));
+        self.tree_multiple.retain(|k, _| active.contains(k));
         self.diffs.retain(|k, _| active.contains(k));
         self.grids.retain(|k, _| active.contains(k));
         self.grid_signatures.retain(|k, _| active.contains(k));

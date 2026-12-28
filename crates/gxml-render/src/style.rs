@@ -262,6 +262,31 @@ pub fn apply_common_style<T: Styled>(
     cx: &App,
     include_margin: bool,
 ) -> T {
+    apply_style_refinement(el.style(), node, cx, include_margin);
+    el
+}
+
+/// Apply common GPUI `Styled` attributes directly onto a [`gpui_kit::StyleRefinement`].
+fn apply_style_refinement(
+    target: &mut gpui_kit::StyleRefinement,
+    node: &GxmlNode,
+    cx: &App,
+    include_margin: bool,
+) {
+    let mut style = std::mem::take(target);
+    style = apply_sizing_and_spacing(style, node, include_margin);
+    style = apply_flex_layout(style, node);
+    style = apply_visual_style(style, node, cx);
+    style = apply_typography(style, node);
+    *target = style;
+}
+
+#[inline(never)]
+fn apply_sizing_and_spacing(
+    mut el: gpui_kit::StyleRefinement,
+    node: &GxmlNode,
+    include_margin: bool,
+) -> gpui_kit::StyleRefinement {
     if let Some(w) = node.attr_any(&["w", "width"]).and_then(parse_length) {
         el = el.w(w);
     }
@@ -304,9 +329,16 @@ pub fn apply_common_style<T: Styled>(
     }
 
     if include_margin {
-        el = apply_margin(el, node);
+        el = apply_margin_refinement(el, node);
     }
+    el
+}
 
+#[inline(never)]
+fn apply_flex_layout(
+    mut el: gpui_kit::StyleRefinement,
+    node: &GxmlNode,
+) -> gpui_kit::StyleRefinement {
     if let Some(gap) = node.attr_f32(&["gap", "spacing"]) {
         el = el.gap(px(gap));
     }
@@ -361,7 +393,15 @@ pub fn apply_common_style<T: Styled>(
             _ => el,
         };
     }
+    el
+}
 
+#[inline(never)]
+fn apply_visual_style(
+    mut el: gpui_kit::StyleRefinement,
+    node: &GxmlNode,
+    cx: &App,
+) -> gpui_kit::StyleRefinement {
     if let Some(bg) = node.attr_any(&["bg", "bg_color"]).and_then(|s| resolve_color(s, cx)) {
         el = el.bg(bg);
     }
@@ -405,7 +445,14 @@ pub fn apply_common_style<T: Styled>(
     if let Some(opacity) = node.attr_f32(&["opacity"]) {
         el = el.opacity(opacity.clamp(0.0, 1.0));
     }
+    el
+}
 
+#[inline(never)]
+fn apply_typography(
+    mut el: gpui_kit::StyleRefinement,
+    node: &GxmlNode,
+) -> gpui_kit::StyleRefinement {
     if let Some(ts) = node.attr_f32(&["text_size", "font_size"]) {
         el = el.text_size(px(ts));
     }
@@ -454,6 +501,16 @@ pub fn apply_common_style<T: Styled>(
 
 /// Apply margin attributes onto an element (used directly or on a placement frame).
 pub fn apply_margin<T: Styled>(mut el: T, node: &GxmlNode) -> T {
+    let s = std::mem::take(el.style());
+    *el.style() = apply_margin_refinement(s, node);
+    el
+}
+
+#[inline(never)]
+fn apply_margin_refinement(
+    mut el: gpui_kit::StyleRefinement,
+    node: &GxmlNode,
+) -> gpui_kit::StyleRefinement {
     if let Some(m) = node.attr_f32(&["m", "margin"]) {
         el = el.m(px(m));
     }

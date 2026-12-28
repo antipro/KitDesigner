@@ -2,10 +2,10 @@
   "name": "Clipboard",
   "xml_tag": "Clipboard",
   "category": "Basic",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/clipboard/struct.Clipboard.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/clipboard/struct.Clipboard.html",
   "constructor": "gpui_kit::component::clipboard::Clipboard",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -351,6 +351,19 @@
       "rust_method": "accessibility_label",
       "rust_type": "impl Into<SharedString>",
       "description": "Set the name a screen reader announces. Defaults to the localized \"Copy\".  The clipboard button shows only an icon, so it has no visible label to read, and its tooltip is a hint rather than a name.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_id",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux).",
       "editor": "readonly"
     },
     {

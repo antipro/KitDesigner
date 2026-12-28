@@ -68,9 +68,12 @@ fn render_declarative_table(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    let mut table = Table::new()
-        .id(ctx.node_element_id(node, path))
-        .with_size(parse_size(node.attr("size")));
+    let mut table = crate::apply_accessibility_id!(
+        Table::new()
+            .id(ctx.node_element_id(node, path))
+            .with_size(parse_size(node.attr("size"))),
+        node
+    );
     let mut has_parts = false;
 
     for (idx, child) in node.children.iter().enumerate() {
@@ -161,7 +164,10 @@ fn render_data_table(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App)
     let Some((state, _)) = ctx.states.tables.get(&key) else {
         return div().into_any_element();
     };
-    let dt = DataTable::new(state).with_size(parse_size(node.attr("size")));
+    let dt = crate::apply_accessibility_id!(
+        DataTable::new(state).with_size(parse_size(node.attr("size"))),
+        node
+    );
     let host = div()
         .id(ctx.node_element_id(node, path))
         .w(px(420.))
@@ -256,12 +262,15 @@ fn render_carousel(
         }
     }
 
-    let carousel = Carousel::new(ctx.node_element_id(node, path), state)
-        .w(px(320.))
-        .h(px(140.))
-        .child(content)
-        .child(CarouselPrevious::new(state))
-        .child(CarouselNext::new(state));
+    let carousel = crate::apply_accessibility_id!(
+        Carousel::new(ctx.node_element_id(node, path), state)
+            .w(px(320.))
+            .h(px(140.))
+            .child(content)
+            .child(CarouselPrevious::new(state))
+            .child(CarouselNext::new(state)),
+        node
+    );
     apply_common_style(carousel, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -483,6 +492,7 @@ fn render_command(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) ->
     if let Some(aria) = node.attr("aria_label").filter(|s| !s.is_empty()) {
         cmd = cmd.aria_label(aria.to_owned());
     }
+    cmd = crate::apply_accessibility_id!(cmd, node);
     for child in &node.children {
         if child.tag.eq_ignore_ascii_case("CommandGroup") || child.tag.eq_ignore_ascii_case("Group") {
             let mut group = CommandGroup::new();

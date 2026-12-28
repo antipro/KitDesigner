@@ -2,10 +2,10 @@
   "name": "NumberInput",
   "xml_tag": "NumberInput",
   "category": "Form",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.NumberInput.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/input/struct.NumberInput.html",
   "constructor": "gpui_kit::component::input::NumberInput",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "retained_state",
@@ -392,6 +392,19 @@
       "rust_method": "accessibility_label",
       "rust_type": "impl Into<SharedString>",
       "description": "Set the name a screen reader announces.  A number input has no visible text of its own to be named by, so set this whenever it is shown without one, for example next to a separate label. This does not change what is displayed.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_id",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux).",
       "editor": "readonly"
     },
     {

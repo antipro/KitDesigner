@@ -2,10 +2,10 @@
   "name": "Marker",
   "xml_tag": "Marker",
   "category": "Feedback",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/marker/struct.Marker.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/marker/struct.Marker.html",
   "constructor": "gpui_kit::component::marker::Marker",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -323,7 +323,7 @@
       "storage": "attribute",
       "rust_method": "role",
       "rust_type": "impl Into<RoleOverride>",
-      "description": "Set the accessibility role announced for this marker.  A marker is presentational by default. Set [`gpui::Role::Status`] on a row that reports streaming or loading progress so assistive technology announces its updates. Accessibility nodes need a stable identity, so the role takes effect only together with [`Self::id`].",
+      "description": "Set the accessibility role announced for this marker.  A marker is presentational by default. Set [`gpui::Role::Status`] on a row that reports streaming or loading progress to announce updates to [`MarkerContent::text`]. Accessibility nodes need a stable identity, so the role takes effect only together with [`Self::id`].",
       "editor": "readonly"
     },
     {

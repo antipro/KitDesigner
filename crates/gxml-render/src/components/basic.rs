@@ -143,6 +143,7 @@ fn build_button(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> B
     if let Some(icon) = icon {
         btn = btn.icon(icon);
     }
+    btn = crate::apply_accessibility_id!(btn, node);
     if ctx.interactive
         && let Some(handler) = node.attr("on_click").filter(|s| !s.is_empty())
     {
@@ -204,6 +205,7 @@ fn render_button_icon(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App
     if node.attr_bool(&["disabled"]).unwrap_or(false) {
         btn = btn.disabled(true);
     }
+    btn = crate::apply_accessibility_id!(btn, node);
     if ctx.interactive
         && let Some(handler) = node.attr("on_click").filter(|s| !s.is_empty())
     {
@@ -293,6 +295,7 @@ fn render_toggle_group(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &Ap
     if node.attr_bool(&["single"]).unwrap_or(true) {
         group = group.single();
     }
+    group = crate::apply_accessibility_id!(group, node);
     if node.children.is_empty() {
         group = group
             .child(Toggle::new("tg-1").label("Left"))
@@ -322,6 +325,9 @@ fn render_label(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> A
     }
     if let Some(highlights) = node.attr("highlights").filter(|s| !s.is_empty()) {
         label = label.highlights(highlights.to_owned());
+    }
+    if let Some(selectable) = node.attr_bool(&["selectable"]) {
+        label = label.selectable(selectable);
     }
     apply_common_style(label, node, cx, ctx.include_margin).into_any_element()
 }
@@ -531,6 +537,7 @@ fn render_progress(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -
     if let Some(color) = node.attr("color").and_then(|s| resolve_color(s, cx)) {
         prog = prog.color(color);
     }
+    prog = crate::apply_accessibility_id!(prog, node);
     apply_common_style(prog, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -545,6 +552,7 @@ fn render_progress_circle(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: 
     if let Some(color) = node.attr("color").and_then(|s| resolve_color(s, cx)) {
         prog = prog.color(color);
     }
+    prog = crate::apply_accessibility_id!(prog, node);
     apply_common_style(prog, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -586,6 +594,7 @@ fn render_clipboard(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) 
     if let Some(tooltip) = node.attr("tooltip").filter(|s| !s.is_empty()) {
         clip = clip.tooltip(tooltip.to_owned());
     }
+    clip = crate::apply_accessibility_id!(clip, node);
     let host = div().id(format!("clip-host-{}", node.uid)).child(clip);
     apply_common_style(host, node, cx, ctx.include_margin).into_any_element()
 }

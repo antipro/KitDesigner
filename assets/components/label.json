@@ -2,10 +2,10 @@
   "name": "Label",
   "xml_tag": "Label",
   "category": "Basic",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/label/struct.Label.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/label/struct.Label.html",
   "constructor": "gpui_kit::component::label::Label",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -332,6 +332,15 @@
       "group": "Appearance",
       "storage": "attribute",
       "rust": ".highlights(value)"
+    },
+    {
+      "key": "selectable",
+      "label": "Selectable",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": ".selectable(value)"
     }
   ],
   "shortcuts": [],

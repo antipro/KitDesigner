@@ -14,6 +14,7 @@ pub enum GxmlEventPayload {
     Index(usize),
     Slider(f32),
     Select(Option<String>),
+    Reorder { from: usize, to: usize },
 }
 
 /// Context passed into controller callbacks and registered action handlers.

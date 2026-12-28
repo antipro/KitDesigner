@@ -2,10 +2,10 @@
   "name": "Badge",
   "xml_tag": "Badge",
   "category": "Basic",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/badge/struct.Badge.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/badge/struct.Badge.html",
   "constructor": "gpui_kit::component::badge::Badge",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "configured_element",
@@ -475,7 +475,7 @@
       "type": "boolean",
       "value": true,
       "rust_method": "dot",
-      "source": "gpui-component@1.0.0"
+      "source": "gpui-component@1.1.0"
     }
   ],
   "api_attributes": [],

@@ -2,10 +2,10 @@
   "name": "ColorPicker",
   "xml_tag": "ColorPicker",
   "category": "Form",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/color_picker/struct.ColorPicker.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/color_picker/struct.ColorPicker.html",
   "constructor": "gpui_kit::component::color_picker::ColorPicker",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": false,
   "child_tags": [],
   "state_model": "retained_state",
@@ -377,6 +377,19 @@
       "rust_method": "accessibility_label",
       "rust_type": "impl Into<SharedString>",
       "description": "Set the name a screen reader announces, when the visible label is not it.  A color picker's name comes from its [`label`](Self::label) by default. Setting this replaces the announced name without changing the visible label.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_id",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux).",
       "editor": "readonly"
     }
   ],

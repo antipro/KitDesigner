@@ -2,10 +2,10 @@
   "name": "InputGroup",
   "xml_tag": "InputGroup",
   "category": "Form",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/input/struct.InputGroup.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/input/struct.InputGroup.html",
   "constructor": "gpui_kit::component::input::InputGroup",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": true,
   "child_tags": [
     "Input",
@@ -381,6 +381,19 @@
       "rust_method": "aria_label",
       "rust_type": "impl Into<SharedString>",
       "description": "Set a name for the group. Name its text control separately with `aria_label`.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_id",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux).",
       "editor": "readonly"
     }
   ],

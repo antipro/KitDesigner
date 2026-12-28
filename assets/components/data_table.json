@@ -2,10 +2,10 @@
   "name": "DataTable",
   "xml_tag": "DataTable",
   "category": "Advanced",
-  "crate": "gpui-kit@1.0.0 (gpui-component)",
-  "docs": "https://docs.rs/gpui-component/1.0.0/gpui_component/table/struct.DataTable.html",
+  "crate": "gpui-kit@1.1.0 (gpui-component)",
+  "docs": "https://docs.rs/gpui-component/1.1.0/gpui_component/table/struct.DataTable.html",
   "constructor": "gpui_kit::component::table::DataTable",
-  "available_in_1_0_0": true,
+  "available_in_1_1_0": true,
   "accepts_children": false,
   "child_tags": [
     "Column",
@@ -299,6 +299,30 @@
       "group": "Style",
       "storage": "attribute",
       "rust": ".shadow_*()"
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "type": "enum",
+      "default": "medium",
+      "options": [
+        "xsmall",
+        "small",
+        "medium",
+        "large"
+      ],
+      "group": "Appearance",
+      "storage": "attribute",
+      "rust": ".with_size(...)"
+    },
+    {
+      "key": "multiple",
+      "label": "Multiple selection",
+      "type": "boolean",
+      "default": false,
+      "group": "Behavior",
+      "storage": "attribute",
+      "rust": "TableState::multiple(value)"
     }
   ],
   "shortcuts": [],
@@ -314,6 +338,19 @@
       "rust_method": "accessibility_label",
       "rust_type": "impl Into<SharedString>",
       "description": "Sets the label exposed to accessibility clients, the table's name.",
+      "editor": "readonly"
+    },
+    {
+      "key": "accessibility_id",
+      "label": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux)",
+      "type": "string",
+      "default": null,
+      "options": [],
+      "group": "Component",
+      "storage": "attribute",
+      "rust_method": "accessibility_id",
+      "rust_type": "impl Into<SharedString>",
+      "description": "Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux).",
       "editor": "readonly"
     },
     {

@@ -233,6 +233,18 @@ fn render_tab_bar(
                 );
             }
         });
+        if let Some(reorder_handler) = node.attr("on_reorder").filter(|s| !s.is_empty()) {
+            let queue = ctx.events.clone();
+            let nid = node.id().unwrap_or(path).to_owned();
+            let reorder_handler = reorder_handler.to_owned();
+            bar = bar.on_reorder(move |from, to, _, _| {
+                queue.push(
+                    nid.clone(),
+                    reorder_handler.clone(),
+                    GxmlEventPayload::Reorder { from, to },
+                );
+            });
+        }
     }
 
     if let Some(panel_el) = active_panel_content {

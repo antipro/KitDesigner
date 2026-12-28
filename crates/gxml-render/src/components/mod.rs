@@ -15,6 +15,18 @@ pub mod forms;
 pub mod layout;
 pub mod navigation;
 
+#[macro_export]
+#[doc(hidden)]
+macro_rules! apply_accessibility_id {
+    ($el:expr, $node:expr) => {{
+        let mut el = $el;
+        if let Some(aid) = $node.attr("accessibility_id").filter(|s| !s.is_empty()) {
+            el = el.accessibility_id(aid.to_owned());
+        }
+        el
+    }};
+}
+
 /// Shared rendering context available to every component renderer.
 pub struct RenderCtx<'a> {
     pub states: &'a StateStore,
@@ -71,7 +83,7 @@ impl<'a> RenderCtx<'a> {
 
 pub type ChildRenderer<'a> = &'a dyn Fn(&GxmlNode, &str, &mut Window, &mut App) -> AnyElement;
 
-/// Dispatch a GXML node to its authentic `gpui-kit 1.0.0` component renderer.
+/// Dispatch a GXML node to its authentic `gpui-kit 1.1.0` component renderer.
 pub fn dispatch_component(
     node: &GxmlNode,
     path: &str,
@@ -134,15 +146,14 @@ pub fn render_all_children(
     window: &mut Window,
     cx: &mut App,
 ) -> Vec<AnyElement> {
-    node.children
-        .iter()
-        .enumerate()
-        .filter(|(_, child)| child.is_visible())
-        .map(|(idx, child)| {
+    let mut out = Vec::with_capacity(node.children.len());
+    for (idx, child) in node.children.iter().enumerate() {
+        if child.is_visible() {
             let child_path = format!("{path}.{idx}");
-            render_child(child, &child_path, window, cx)
-        })
-        .collect()
+            out.push(render_child(child, &child_path, window, cx));
+        }
+    }
+    out
 }
 
 /// Returns whether a tag accepts arbitrary UI children as a layout/container target.

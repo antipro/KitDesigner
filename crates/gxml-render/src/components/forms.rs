@@ -116,6 +116,7 @@ fn render_switch(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
             gpui_kit::component::Side::Right
         });
     }
+    sw = crate::apply_accessibility_id!(sw, node);
     if ctx.interactive {
         let queue = ctx.events.clone();
         let nid = node.id().unwrap_or(path).to_owned();
@@ -195,6 +196,7 @@ fn render_slider(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
     if vertical {
         slider = slider.vertical();
     }
+    slider = crate::apply_accessibility_id!(slider, node);
     let has_w = node.attr_any(&["w", "width"]).is_some();
     let has_h = node.attr_any(&["h", "height"]).is_some();
     let mut host = div().id(ctx.node_element_id(node, path)).child(slider);
@@ -234,6 +236,7 @@ fn render_input(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> A
     if let Some(suffix_icon) = node.attr("suffix_icon").and_then(resolve_icon) {
         input = input.suffix(suffix_icon);
     }
+    input = crate::apply_accessibility_id!(input, node);
     if node.attr_any(&["w", "width"]).is_some()
         && !node.attr_bool(&["flex_1"]).unwrap_or(false)
         && node.attr_bool(&["flex_shrink_0"]).is_none()
@@ -248,10 +251,13 @@ fn render_textarea(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -
     let Some(entry) = ctx.states.textareas.get(&key) else {
         return div().into_any_element();
     };
-    let textarea = Textarea::new(&entry.entity)
-        .with_size(parse_size(node.attr("size")))
-        .disabled(node.attr_bool(&["disabled"]).unwrap_or(false))
-        .readonly(node.attr_bool(&["readonly"]).unwrap_or(false));
+    let textarea = crate::apply_accessibility_id!(
+        Textarea::new(&entry.entity)
+            .with_size(parse_size(node.attr("size")))
+            .disabled(node.attr_bool(&["disabled"]).unwrap_or(false))
+            .readonly(node.attr_bool(&["readonly"]).unwrap_or(false)),
+        node
+    );
     apply_common_style(textarea, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -260,10 +266,13 @@ fn render_editor(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
     let Some(entry) = ctx.states.editors.get(&key) else {
         return div().into_any_element();
     };
-    let editor = Editor::new(&entry.entity)
-        .w(px(320.))
-        .h(px(160.))
-        .with_size(parse_size(node.attr("size")));
+    let editor = crate::apply_accessibility_id!(
+        Editor::new(&entry.entity)
+            .w(px(320.))
+            .h(px(160.))
+            .with_size(parse_size(node.attr("size"))),
+        node
+    );
     apply_common_style(editor, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -272,9 +281,12 @@ fn render_number_input(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &Ap
     let Some(entry) = ctx.states.inputs.get(&key) else {
         return div().into_any_element();
     };
-    let num = NumberInput::new(&entry.entity)
-        .with_size(parse_size(node.attr("size")))
-        .disabled(node.attr_bool(&["disabled"]).unwrap_or(false));
+    let num = crate::apply_accessibility_id!(
+        NumberInput::new(&entry.entity)
+            .with_size(parse_size(node.attr("size")))
+            .disabled(node.attr_bool(&["disabled"]).unwrap_or(false)),
+        node
+    );
     apply_common_style(num, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -305,9 +317,12 @@ fn render_input_group(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    let mut group = InputGroup::new(ctx.node_element_id(node, path))
-        .with_size(parse_size(node.attr("size")))
-        .disabled(node.attr_bool(&["disabled"]).unwrap_or(false));
+    let mut group = crate::apply_accessibility_id!(
+        InputGroup::new(ctx.node_element_id(node, path))
+            .with_size(parse_size(node.attr("size")))
+            .disabled(node.attr_bool(&["disabled"]).unwrap_or(false)),
+        node
+    );
 
     for (idx, child) in node.children.iter().enumerate() {
         let child_path = format!("{path}.{idx}");
@@ -370,6 +385,7 @@ fn render_select(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App) -> 
     if let Some(mh) = node.attr_f32(&["menu_max_h"]) {
         select = select.menu_max_h(px(mh));
     }
+    select = crate::apply_accessibility_id!(select, node);
     let mut host = div().id(ctx.node_element_id(node, path)).child(select);
     if let Some(id) = node.id().map(str::to_owned) {
         host = host.debug_selector(move || id.clone());
@@ -415,9 +431,13 @@ fn render_date_picker(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &App
     let Some(state) = ctx.states.date_pickers.get(&key) else {
         return div().into_any_element();
     };
-    let picker = DatePicker::new(state)
+    let mut picker = DatePicker::new(state)
         .with_size(parse_size(node.attr("size")))
         .disabled(node.attr_bool(&["disabled"]).unwrap_or(false));
+    if let Some(label) = node.attr("accessibility_label").filter(|s| !s.is_empty()) {
+        picker = picker.accessibility_label(label.to_owned());
+    }
+    picker = crate::apply_accessibility_id!(picker, node);
     apply_common_style(picker, node, cx, ctx.include_margin).into_any_element()
 }
 
@@ -471,6 +491,7 @@ fn render_color_picker(node: &GxmlNode, path: &str, ctx: &RenderCtx<'_>, cx: &Ap
             cp = cp.featured_colors(colors);
         }
     }
+    cp = crate::apply_accessibility_id!(cp, node);
     apply_common_style(cp, node, cx, ctx.include_margin).into_any_element()
 }
 

@@ -1,4 +1,4 @@
-//! GXML (GPUI Markup XML) render engine for `gpui-kit` 1.0.0.
+//! GXML (GPUI Markup XML) render engine for `gpui-kit` 1.1.0.
 
 pub mod ast;
 pub mod binding;
@@ -289,7 +289,7 @@ mod tests {
           </SettingPage>
         </SettingSection>
       </Settings>
-      <StatusBar left="Ready" right="v1.0.0" />
+      <StatusBar left="Ready" right="v1.1.0" />
     </VStack>
   </Scrollable>
 </Gxml>
@@ -835,5 +835,45 @@ mod tests {
         view.read_with(cx, |v, _| {
             assert!(v.runtime.states.input_by_id("num_in").is_some());
         });
+    }
+
+    #[gpui_kit::test]
+    fn gpui_kit_1_1_features_render_and_configure_state(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+        let xml = r#"
+<Gxml version="1">
+  <VStack id="root" p="12" gap="8">
+    <Label id="sel_label" label="Selectable Label" selectable="true" />
+    <Button id="a11y_btn" label="Save" accessibility_id="save.btn" />
+    <DatePicker id="dob" accessibility_label="Birth date" accessibility_id="dob.picker" />
+    <TabBar id="tabs" on_reorder="handle_reorder">
+      <Tab label="One" />
+      <Tab label="Two" />
+    </TabBar>
+    <DataTable id="dt" multiple="true">
+      <Column key="name" title="Name" />
+      <Row name="Alice" />
+      <Row name="Bob" />
+    </DataTable>
+    <List id="lst" multiple="true">
+      <Item label="Alpha" />
+      <Item label="Beta" />
+    </List>
+    <Tree id="tr" multiple="true">
+      <TreeItem id="n1" label="Root" expanded="true">
+        <TreeItem id="n2" label="Child" />
+      </TreeItem>
+    </Tree>
+  </VStack>
+</Gxml>
+"#;
+        let doc = GxmlDocument::from_str(xml).unwrap();
+        let (handle, _) = open_test_window(cx, size(px(640.), px(640.)), |_, cx| {
+            cx.new(|_| GxmlView::new(doc))
+        });
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+        })
+        .unwrap();
     }
 }

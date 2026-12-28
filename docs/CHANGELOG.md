@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.13.0] - 2026-12-28
+
+### Added
+
+- **`gpui-kit 1.1.0` Component Features**:
+  - Added multi-selection (`multiple="true"`) support on `<DataTable>`, `<List>`, and `<Tree>` in [`state.rs`](../crates/gxml-render/src/state.rs).
+  - Added `selectable` attribute support on `<Label>` in [`basic.rs`](../crates/gxml-render/src/components/basic.rs), `accessibility_label` on `<DatePicker>` in [`forms.rs`](../crates/gxml-render/src/components/forms.rs), `on_reorder` (`GxmlEventPayload::Reorder { from, to }`) on `<TabBar>` in [`navigation.rs`](../crates/gxml-render/src/components/navigation.rs) & [`controller.rs`](../crates/gxml-render/src/controller.rs), and `accessibility_id` propagation across `gpui-kit 1.1.0` labelled components.
+
+### Changed
+
+- **Upgraded to `gpui-kit 1.1.0`**: Updated workspace, `gxml-render`, `kit-designer`, and [`examples/counter_app`](../examples/counter_app/Cargo.toml) dependencies from `gpui-kit 1.0.0` to `gpui-kit 1.1.0` (with `gpui-component 1.1.0`, `gpui-base 1.1.0`, `gpui-kit-assets 1.1.0`, and `gpui-fast 0.1.24`), and regenerated all **99** component specs in [`assets/component-properties.json`](../assets/component-properties.json) and [`assets/components/`](../assets/components).
+- **Updated Spec Generator & Metadata**: Updated [`tools/generate_component_specs.py`](../tools/generate_component_specs.py), [`catalog.rs`](../crates/kit-designer/src/catalog.rs) (`available_in_1_1_0`), [`i18n.rs`](../crates/kit-designer/src/i18n.rs), [`about.gxml`](../crates/kit-designer/src/ui/about.gxml), [`docs/SKILL.md`](../docs/SKILL.md), and README documentation to target `gpui-kit 1.1.0`.
+
+### Fixed
+
+- **Debug Stack Usage in Style Application**: Refactored `apply_common_style` and `apply_margin` in [`style.rs`](../crates/gxml-render/src/style.rs) to mutate `StyleRefinement` via non-generic helpers and replaced iterator adapter chaining in [`render_all_children`](../crates/gxml-render/src/components/mod.rs) with a direct loop, preventing debug-build stack overflows on deeply nested layouts.
+
 ## [v0.12.0] - 2026-12-21
 
 ### Changed
